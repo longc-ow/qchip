@@ -6,6 +6,8 @@ A from-scratch quantum circuit simulator (NumPy) used to study **how well
 machine-learned decoders correct errors on a small noisy quantum chip**,
 compared with the textbook decoder.
 
+**[Interactive demo](https://longc-ow.github.io/qchip/)**: step through noisy runs and watch the decoders at work, or explore the results.
+
 ![Decoder comparison](results/d5/decoder_comparison.png)
 
 ## What's in it
@@ -22,6 +24,8 @@ compared with the textbook decoder.
 | `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
 | `scripts/ml_study.py` | Learning curves, validation-set hyperparameter search across model families, and a noise-drift test |
 | `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
+| `scripts/export_demo_data.py` | Exports the committed results, plus lookup tables and sample shots, for the demo page |
+| `docs/` | The static demo page (plain HTML, CSS and JavaScript; served by GitHub Pages) |
 | `tests/` | Tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour, plus cross-checks against Qiskit and PyMatching (skipped if those aren't installed) |
 
 ## Quick start

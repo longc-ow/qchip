@@ -1,0 +1,245 @@
+/* qchip demo page. Plain CSS, light and dark themes via prefers-color-scheme. */
+
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --text: #1d2228;
+  --muted: #5b6470;
+  --line: #e3e0d8;
+  --accent: #2f5bd3;
+  --accent-ink: #ffffff;
+  --ok: #2f8f4e;
+  --bad: #c8382f;
+  --lit: #e8a317;
+  --lit-soft: #fdf0d2;
+  --shadow: 0 1px 2px rgba(20, 24, 30, 0.06), 0 4px 16px rgba(20, 24, 30, 0.05);
+  --radius: 10px;
+  --mono: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+  /* Series colours: the same as the matplotlib figures in the repository. */
+  --c-physical: #9aa0a6;
+  --c-minweight: #1f77b4;
+  --c-lookup: #2ca02c;
+  --c-nn: #d62728;
+  --c-matching: #ff7f0e;
+  --c-boosting: #8c564b;
+  --c-logistic: #9467bd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c;
+    --surface: #1c2027;
+    --text: #e8eaee;
+    --muted: #a0a8b4;
+    --line: #2e343e;
+    --accent: #7ea2ff;
+    --accent-ink: #0f1420;
+    --ok: #5cc47f;
+    --bad: #ff6b60;
+    --lit: #f2b632;
+    --lit-soft: #3a2f14;
+    --shadow: none;
+    --c-physical: #8a919b;
+    --c-minweight: #5aa6e6;
+    --c-lookup: #55c66a;
+    --c-nn: #ff6b6b;
+    --c-matching: #ffa23a;
+    --c-boosting: #c49a80;
+    --c-logistic: #b89ae6;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Horizontal padding only, so it doesn't cancel the sections' vertical padding. */
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.narrow { max-width: 760px; }
+
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; margin: 0 0 0.4rem; }
+h3 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.9em; }
+
+section { padding: 56px 0 8px; }
+.section-lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+.small { font-size: 0.875rem; color: var(--muted); }
+
+/* ---------------------------------------------------------------- hero */
+.hero { padding: 64px 0 40px; border-bottom: 1px solid var(--line); }
+.eyebrow {
+  text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem;
+  color: var(--muted); margin: 0;
+}
+.hero h1 { font-size: clamp(2.6rem, 6vw, 3.6rem); margin: 6px 0 8px; font-family: var(--mono); }
+.lede { font-size: 1.2rem; max-width: 46ch; margin: 0 0 24px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 36px; }
+
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0;
+}
+.stats div {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.stats dt { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats dd { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+
+/* ------------------------------------------------------------- buttons */
+.button {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem;
+  text-decoration: none; cursor: pointer;
+}
+.button:hover { border-color: var(--accent); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.button:focus-visible, select:focus-visible, .segmented button:focus-visible,
+.tabs button:focus-visible, .qubit:focus-visible, .check:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 16px; }
+.controls label { max-width: 100%; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; }
+/* Let dropdowns shrink inside their flex label on narrow screens. */
+.controls label select { min-width: 0; flex: 1 1 auto; }
+select {
+  max-width: 100%;
+  font: inherit; font-size: 0.95rem; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}
+
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.segmented button {
+  font: inherit; font-size: 0.9rem; padding: 7px 12px; border: 0; cursor: pointer;
+  background: var(--surface); color: var(--text); border-right: 1px solid var(--line);
+}
+.segmented button:last-child { border-right: 0; }
+.segmented button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* ----------------------------------------------------------- playground */
+.chip-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px 20px 12px; box-shadow: var(--shadow);
+}
+.chip-caption { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
+.chip { display: flex; align-items: center; justify-content: center; gap: 0; padding: 18px 0 8px; overflow-x: auto; }
+.qubit, .check { font-family: var(--mono); border: 0; cursor: pointer; padding: 0; }
+.qubit {
+  width: 64px; height: 64px; border-radius: 50%; flex: none;
+  font-size: 1.5rem; font-weight: 700;
+  background: var(--surface); color: var(--ok); box-shadow: inset 0 0 0 3px var(--ok);
+}
+.qubit.bad { color: var(--bad); box-shadow: inset 0 0 0 3px var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+.qubit .label, .check .label { display: block; font-size: 0.65rem; font-weight: 400; color: var(--muted); }
+.link { width: 26px; height: 2px; background: var(--line); flex: none; }
+.check {
+  width: 40px; height: 40px; border-radius: 6px; flex: none; font-size: 1rem;
+  background: var(--surface); color: var(--muted); box-shadow: inset 0 0 0 2px var(--line);
+}
+.check.lit { background: var(--lit-soft); color: var(--text); box-shadow: inset 0 0 0 2px var(--lit); }
+.check.misread { outline: 2px dashed var(--bad); outline-offset: 3px; }
+
+.legend-line { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; font-size: 0.8rem; color: var(--muted); margin: 8px 0 0; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 2px var(--ok); }
+.dot.bad { box-shadow: inset 0 0 0 2px var(--bad); }
+.sq { width: 12px; height: 12px; border-radius: 3px; display: inline-block; box-shadow: inset 0 0 0 2px var(--line); }
+.sq.lit { background: var(--lit-soft); box-shadow: inset 0 0 0 2px var(--lit); }
+.sq.misread { outline: 2px dashed var(--bad); outline-offset: 1px; }
+
+.decoders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 0; }
+.decoder {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; box-shadow: var(--shadow); border-top: 4px solid var(--c-minweight);
+}
+.decoder.learned { border-top-color: var(--c-lookup); }
+.decoder h3 { margin: 0; }
+.decoder .rule { color: var(--muted); font-size: 0.85rem; margin: 2px 0 12px; }
+.bits { display: flex; gap: 6px; align-items: center; margin: 4px 0; font-family: var(--mono); }
+.bits .name { width: 92px; font-family: system-ui, sans-serif; font-size: 0.8rem; color: var(--muted); }
+.bit {
+  width: 28px; height: 28px; border-radius: 6px; display: inline-grid; place-items: center;
+  font-size: 0.9rem; background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.bit.flip { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.bit.bad { color: var(--bad); font-weight: 700; }
+.verdict { margin: 12px 0 0; font-weight: 600; }
+.verdict.ok { color: var(--ok); }
+.verdict.fail { color: var(--bad); }
+.verdict .why { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+
+.disagree {
+  margin: 16px 0 0; padding: 16px 18px; border-radius: var(--radius);
+  border: 1px dashed var(--line);
+}
+.disagree ul { margin: 8px 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.disagree li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.92rem; }
+.disagree .why { flex-basis: 100%; color: var(--muted); font-size: 0.85rem; margin-top: -4px; }
+.syn { font-family: var(--mono); letter-spacing: 0.15em; background: var(--lit-soft); padding: 2px 8px; border-radius: 6px; }
+
+/* ---------------------------------------------------------------- tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 0 18px; }
+.tabs button {
+  font: inherit; background: none; border: 0; padding: 10px 14px; cursor: pointer;
+  color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+
+.chart {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 12px 4px; box-shadow: var(--shadow);
+}
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .axis text { fill: var(--muted); font-size: 14px; }
+.chart .axis line, .chart .grid line { stroke: var(--line); }
+.chart .axis-title { fill: var(--muted); font-size: 14px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 4px 8px 10px; font-size: 0.85rem; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
+.swatch.dashed { border-top-style: dashed; }
+.finding { max-width: 75ch; margin: 14px 0 0; }
+
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 10;
+  background: var(--text); color: var(--bg); padding: 6px 10px; border-radius: 6px;
+  font-size: 0.8rem; line-height: 1.4; max-width: 260px; white-space: pre-line;
+}
+
+/* ------------------------------------------------------------ findings */
+.findings { padding-left: 1.1rem; }
+.findings li { margin: 0 0 10px; }
+
+footer { padding: 48px 24px 64px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); margin-top: 56px; }
+
+/* --------------------------------------------------------------- mobile */
+@media (max-width: 760px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats dt { font-size: 1.3rem; }
+  .stats dd { overflow-wrap: anywhere; }
+  .decoders { grid-template-columns: 1fr; }
+  .qubit { width: 48px; height: 48px; font-size: 1.15rem; }
+  .check { width: 32px; height: 32px; font-size: 0.85rem; }
+  .link { width: 10px; }
+}
+
+/* Phones: fit the whole qubit row without sideways scrolling. */
+@media (max-width: 480px) {
+  .chip-card { padding: 14px 10px 10px; }
+  .qubit { width: 36px; height: 36px; font-size: 0.95rem; box-shadow: inset 0 0 0 2px var(--ok); }
+  .qubit.bad { box-shadow: inset 0 0 0 2px var(--bad); }
+  .check { width: 26px; height: 26px; font-size: 0.75rem; }
+  .qubit .label, .check .label { font-size: 0.55rem; }
+  .link { width: 2px; }
+  .bit { width: 24px; height: 24px; }
+  .bits .name { width: 56px; }
+}

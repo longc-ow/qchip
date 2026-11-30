@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>qchip: when do learned decoders beat the textbook?</title>
+  <meta name="description" content="A from-scratch noisy quantum chip simulator in NumPy, used to test when machine-learned error-correction decoders beat the textbook decoder.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Quantum error correction · machine learning · NumPy</p>
+      <h1>qchip</h1>
+      <p class="lede">A noisy quantum chip simulator written from scratch, used to find out
+        <strong>when machine-learned decoders beat the textbook one</strong>, and when they don't.</p>
+      <p class="links">
+        <a class="button primary" href="https://github.com/longc-ow/qchip">Code on GitHub</a>
+        <a class="button" href="#playground">Try the decoder</a>
+        <a class="button" href="#results">Explore the results</a>
+      </p>
+      <dl class="stats">
+        <div><dt>19%</dt><dd>fewer logical errors than textbook decoding (5 qubits, independent noise)</dd></div>
+        <div><dt>27%</dt><dd>fewer than PyMatching, the standard tool, under correlated crosstalk (5 measurement rounds)</dd></div>
+        <div><dt>1e-10</dt><dd>agreement with Qiskit on random circuits (cross-check)</dd></div>
+        <div><dt>50 qubits</dt><dd>in 6.5 ms with the SVD-based matrix-product-state backend</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <main>
+    <section id="idea" class="wrap narrow">
+      <h2>The idea in one minute</h2>
+      <p>Qubits are fragile. A <em>repetition code</em> stores one bit in five qubits
+        (00000 or 11111). Extra "check" qubits measure whether neighbours agree, without
+        reading the stored value. That pattern of agreements is the <em>syndrome</em>.</p>
+      <p>A <em>decoder</em> looks at the syndrome and guesses which qubits flipped. Any
+        syndrome has exactly two explanations, a pattern of flips or its exact opposite, so
+        decoding is a yes/no choice: a <strong>binary classification</strong> problem.
+        The textbook decoder always picks the explanation with fewer flips. A learned
+        decoder picks whatever worked most often in simulated training data.</p>
+    </section>
+
+    <section id="playground" class="wrap">
+      <h2>Try the decoder</h2>
+      <p class="section-lede">Step through real noisy runs from the simulator (error-free runs are
+        skipped), or flip qubits yourself: click a data qubit to flip it, or a check to make it misread.</p>
+
+      <div class="controls" role="group" aria-label="Playground settings">
+        <label>Noise
+          <select id="pg-scenario"></select>
+        </label>
+        <div class="segmented" role="radiogroup" aria-label="Physical error rate" id="pg-p"></div>
+        <button id="pg-next" class="button primary">Next noisy shot</button>
+        <button id="pg-manual" class="button">Clear (flip qubits yourself)</button>
+      </div>
+
+      <div class="chip-card">
+        <p class="chip-caption" id="pg-caption"></p>
+        <div id="pg-chip" class="chip" aria-live="polite"></div>
+        <p class="legend-line">
+          <span class="key"><span class="dot ok"></span>agrees with stored value</span>
+          <span class="key"><span class="dot bad"></span>flipped by noise</span>
+          <span class="key"><span class="sq lit"></span>check fired (neighbours disagree)</span>
+          <span class="key"><span class="sq misread"></span>check misread</span>
+        </p>
+      </div>
+
+      <div class="decoders">
+        <article class="decoder" id="pg-mw"></article>
+        <article class="decoder" id="pg-lut"></article>
+      </div>
+
+      <div class="disagree">
+        <h3>Where learning changes the answer</h3>
+        <p id="pg-disagree-intro"></p>
+        <ul id="pg-disagree"></ul>
+        <p class="small" id="pg-sample-stats"></p>
+      </div>
+    </section>
+
+    <section id="results" class="wrap">
+      <h2>Explore the results</h2>
+      <p class="section-lede">Every number here comes from a committed simulation run in the
+        repository. Hover over a point to read its value.</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="tab-compare">Decoder comparison</button>
+        <button role="tab" aria-selected="false" data-tab="tab-distance">Bigger codes</button>
+        <button role="tab" aria-selected="false" data-tab="tab-ml">Machine learning</button>
+      </div>
+
+      <div class="tab" id="tab-compare">
+        <div class="controls">
+          <label>Noise <select id="cmp-scenario"></select></label>
+          <label>Code <select id="cmp-setting"></select></label>
+          <div class="segmented" role="radiogroup" aria-label="Chart view" id="cmp-view"></div>
+        </div>
+        <div class="chart" id="cmp-chart"></div>
+        <p class="finding" id="cmp-finding"></p>
+      </div>
+
+      <div class="tab" id="tab-distance" hidden>
+        <div class="controls">
+          <div class="segmented" role="radiogroup" aria-label="Noise model" id="dist-model"></div>
+        </div>
+        <div class="chart" id="dist-chart"></div>
+        <p class="finding" id="dist-finding"></p>
+      </div>
+
+      <div class="tab" id="tab-ml" hidden>
+        <div class="controls">
+          <label>Noise <select id="ml-scenario"></select></label>
+        </div>
+        <div class="chart" id="ml-chart"></div>
+        <p class="finding" id="ml-finding"></p>
+      </div>
+    </section>
+
+    <section id="findings" class="wrap narrow">
+      <h2>What I found, including what didn't work</h2>
+      <ul class="findings">
+        <li><strong>Learned decoders win where the textbook's assumptions break:</strong>
+          errors while measuring the syndrome, one unreliable qubit, correlated crosstalk.</li>
+        <li><strong>A bigger code did not help.</strong> Going from 5 to 7 qubits made things
+          worse in most settings. An ablation traced it to gate errors spreading through the
+          encoding circuit, which is not fault-tolerant. With memory noise alone, the
+          textbook improvement appears as expected.</li>
+        <li><strong>Neural networks matter once a lookup table can't cover the data:</strong>
+          with 5 rounds of syndrome measurement (2<sup>20</sup> possible histories), the
+          network beat the table by 11–19%.</li>
+        <li><strong>But the standard tool still won under independent noise.</strong>
+          PyMatching beat every learned decoder there, even with 100,000 training shots.
+          Learning paid off under correlated noise, which matching doesn't model.</li>
+        <li><strong>A linear model can't decode at all:</strong> logistic regression is worse
+          than the textbook decoder, because decoding depends on parities of syndrome bits.</li>
+      </ul>
+      <p>The <a href="https://github.com/longc-ow/qchip#readme">README</a> has the full write-up,
+        method, limitations, and the cross-checks against Qiskit and PyMatching.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Built from scratch with NumPy, scikit-learn and Matplotlib. This page is static: its data is
+      exported from the repository's results by <code>scripts/export_demo_data.py</code>.</p>
+  </footer>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
