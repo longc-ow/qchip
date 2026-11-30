@@ -43,8 +43,40 @@
 
     <section id="playground" class="wrap">
       <h2>Decoder playground</h2>
-      <p class="section-lede">Step through simulated shots, or set errors by hand: click a data
-        qubit to flip it, or a check to misread it.</p>
+      <p class="section-lede">Step through simulated shots, or set errors by hand, and compare what
+        each decoder does.</p>
+
+      <div class="howto">
+        <div>
+          <h3>How to use it</h3>
+          <ol>
+            <li>Choose a noise model and error rate. Each setting has its own lookup table, trained
+              on 20,000 simulated shots.</li>
+            <li><b>Next shot</b> shows a run from the simulator (runs with no errors are skipped).
+              <b>Clear</b> removes all errors so you can set your own.</li>
+            <li>Click a data qubit (circle) to flip it. Click a check (square) to make it misread.</li>
+            <li>Each decoder panel shows the qubits it flips (<b>Correction</b>), the result
+              (<b>After correction</b>), and whether the majority vote recovers the stored value.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Reading the diagram</h3>
+          <ul>
+            <li>Circles are data qubits. Red: different from the stored value.</li>
+            <li>Squares are checks: 1 (filled) if the two neighbouring qubits differ.</li>
+            <li>Dashed red border: the check was misread.</li>
+            <li>In the panels, blue bits are flipped by the decoder; red bits are still wrong.</li>
+          </ul>
+          <h3>Things to try</h3>
+          <ul>
+            <li>Clear, then flip q0: both decoders correct it.</li>
+            <li>Flip q1, q2 and q3: both fail, since three of five qubits are wrong.</li>
+            <li>Independent noise, p = 0.06: flip q0, q3 and q4. Minimum-weight fails; the lookup
+              table recovers, because it learned this pattern comes from one encoding error.</li>
+            <li>One bad qubit, p = 0.1: flip q0, q1 and q2. Only the lookup table recovers.</li>
+          </ul>
+        </div>
+      </div>
 
       <div class="controls">
         <label>Noise <select id="pg-scenario"></select></label>

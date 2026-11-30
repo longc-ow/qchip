@@ -78,6 +78,16 @@ button { cursor: pointer; }
 button:hover, select:hover { border-color: var(--text); }
 
 /* ---------------------------------------------------------- playground */
+.howto {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  padding: 16px 0 4px; margin: 4px 0 8px; font-size: 0.93rem;
+}
+.howto h3 { margin: 0 0 6px; font-size: 0.98rem; }
+.howto ol, .howto ul { margin: 0 0 14px; padding-left: 1.2rem; }
+.howto li { margin: 0 0 5px; }
+.howto b { font-weight: 600; }
+
 .chip-panel { padding: 16px 20px 14px; }
 .chip-caption { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .chip-wrap { display: flex; justify-content: center; padding: 22px 0 14px; }
@@ -166,6 +176,7 @@ footer { margin-top: 56px; padding-top: 18px; padding-bottom: 48px; border-top: 
 @media (max-width: 860px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .decoders { grid-template-columns: 1fr; }
+  .howto { grid-template-columns: 1fr; }
   .chip { --q: 48px; --c: 32px; --gap: 12px; }
 }
 
