@@ -28,8 +28,6 @@ function fmt(y) {
   return y.toFixed(3);
 }
 
-function percent(x) { return `${Math.round(100 * x)}%`; }
-
 /* ===================================================================
  * Decoding rules (mirror qchip/decoders.py)
  * =================================================================== */
@@ -64,9 +62,9 @@ function applyDecision(flip, data, s) {
 const PG = DATA.playground;
 const D = PG.d;
 const SCENARIO_LABELS = {
-  "Independent noise": "Independent noise",
-  "One bad qubit (5x error rate)": "One bad qubit (middle one fails 5× more)",
-  "Correlated crosstalk": "Correlated crosstalk (neighbours flip together)",
+  "Independent noise": "Independent",
+  "One bad qubit (5x error rate)": "One bad qubit (q2, 5× error rate)",
+  "Correlated crosstalk": "Correlated crosstalk",
 };
 
 const pg = {
@@ -77,6 +75,8 @@ const pg = {
   manual: { stored: 0, flips: Array(D).fill(0), misread: Array(D - 1).fill(0) },
   note: "",                 // explains a constructed example, shown in the caption
 };
+
+function config() { return PG.configs[pg.scenario][pg.p]; }
 
 /** True if anything went wrong in this shot (a flipped qubit or a fired check). */
 function isNoisy([data, syn, logical]) {
@@ -92,8 +92,6 @@ function nextNoisyShot(from) {
   }
   return 0;
 }
-
-function config() { return PG.configs[pg.scenario][pg.p]; }
 
 /** The current data bits, syndrome and stored value, whichever mode we're in. */
 function currentRun() {
@@ -124,8 +122,9 @@ function renderChip(run) {
   for (let q = 0; q < D; q++) {
     const bad = run.flips[q] === 1;
     chip.append(el("button", {
+      type: "button",
       class: `qubit${bad ? " bad" : ""}`,
-      "aria-label": `Data qubit ${q}: reads ${run.data[q]}${bad ? ", flipped by noise" : ""}. Click to flip.`,
+      "aria-label": `Data qubit ${q}: reads ${run.data[q]}${bad ? ", flipped" : ""}. Click to flip.`,
       onclick: () => { toManual(); pg.note = ""; pg.manual.flips[q] ^= 1; renderPlayground(); },
     }, [String(run.data[q]), el("span", { class: "label", text: `q${q}` })]));
     if (q < D - 1) {
@@ -133,9 +132,10 @@ function renderChip(run) {
       const lit = run.syn[q] === 1;
       const misread = run.misread[q] === 1;
       chip.append(el("button", {
+        type: "button",
         class: `check${lit ? " lit" : ""}${misread ? " misread" : ""}`,
-        "aria-label": `Check ${q} between q${q} and q${q + 1}: ${lit ? "fired" : "quiet"}` +
-          `${misread ? " (misread)" : ""}. Click to toggle a misread.`,
+        "aria-label": `Check ${q} on q${q} and q${q + 1}: ${run.syn[q]}${misread ? ", misread" : ""}. ` +
+          "Click to toggle a misread.",
         onclick: () => { toManual(); pg.note = ""; pg.manual.misread[q] ^= 1; renderPlayground(); },
       }, [String(run.syn[q]), el("span", { class: "label", text: `c${q}` })]));
       chip.append(el("span", { class: "link", "aria-hidden": "true" }));
@@ -143,113 +143,99 @@ function renderChip(run) {
   }
 }
 
-function bitRow(name, bits, cls) {
-  return el("div", { class: "bits" }, [
-    el("span", { class: "name", text: name }),
-    ...bits.map((b, i) => el("span", { class: `bit ${cls(b, i)}`, text: String(b) })),
-  ]);
+/** Bits as monospace text, with per-bit classes. */
+function bitsCell(bits, cls) {
+  return el("td", { class: "bits" }, bits.map((b, i) => el("span", { class: cls(b, i), text: String(b) })));
 }
 
-function renderDecoder(target, title, rule, flip, run, learned) {
+function decoderRow(name, flip, run) {
   const result = applyDecision(flip, run.data, run.syn);
   const ok = result.decoded === run.logical;
-  const node = $(target);
-  node.className = `decoder${learned ? " learned" : ""}`;
-  const nFlips = result.correction.reduce((a, b) => a + b, 0);
-  node.replaceChildren(
-    el("h3", { text: title }),
-    el("p", { class: "rule", text: rule }),
-    bitRow("Flips", result.correction, (b) => (b ? "flip" : "")),
-    bitRow("After", result.corrected, (b) => (b !== run.logical ? "bad" : "")),
-    el("p", { class: `verdict ${ok ? "ok" : "fail"}` }, [
-      ok ? `✓ Recovers the stored ${run.logical}` : `✗ Decodes ${result.decoded}, but ${run.logical} was stored`,
-      el("span", { class: "why", text: `It flips ${nFlips} qubit${nFlips === 1 ? "" : "s"}; the majority of the result is then read out.` }),
-    ]),
-  );
+  return el("tr", {}, [
+    el("td", { text: name }),
+    bitsCell(result.correction, (b) => (b ? "flip" : "")),
+    bitsCell(result.corrected, (b) => (b !== run.logical ? "wrong" : "")),
+    el("td", { class: `result ${ok ? "ok" : "fail"}`, text: ok ? "Correct" : `Wrong (reads ${result.decoded})` }),
+  ]);
 }
 
 /** Syndromes seen fewer times than this in training are a coin flip, not learning. */
 const MIN_SEEN = 10;
 
 /**
- * A physical reason for the learned choice, when the pattern it bets on has a
- * clear one. `flips` is the correction the learned table applies. Each reason
- * is only given when its condition actually holds for that pattern.
+ * A physical reason for the lookup table's choice, when the pattern it bets on
+ * has a clear one. `flips` is the correction the table applies. Each reason is
+ * only given when its condition actually holds for that pattern.
  */
 function whyLearned(scenario, flips) {
   const flipped = flips.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
+  const names = flipped.map((q) => `q${q}`).join(", ");
   if (scenario.startsWith("Independent") && flips[0] === 1 && flipped.length > 1) {
     // Encoding is CNOT(q0, q1), CNOT(q0, q2), ... so an X error on q0 after
-    // CNOT(q0, qj) is copied onto every qubit encoded later: q0 + a run up to q4.
+    // CNOT(q0, qj) is copied onto every qubit encoded later: q0 + a run up to the last qubit.
     const rest = flipped.slice(1);
     const isSuffix = rest[rest.length - 1] === D - 1 && rest.every((q, i) => i === 0 || q === rest[i - 1] + 1);
     if (isSuffix) {
-      return `It bets on ${flipped.length} flips (${flipped.map((q) => `q${q}`).join(", ")}): one gate ` +
-        "error on q0 during encoding, copied onto the qubits encoded after it. That is the same " +
-        "fault that stops bigger codes from helping.";
+      return `Corrects ${names}: a single gate error on q0 during encoding, copied to ` +
+        `${rest.map((q) => `q${q}`).join(" and ")}.`;
     }
   }
   const middle = Math.floor(D / 2);
   if (scenario.startsWith("One bad qubit") && flips[middle] === 1) {
-    return `It blames the unreliable middle qubit q${middle}, which it learned fails 5× more often.`;
+    return `Corrects ${names}, including q${middle}, the unreliable qubit.`;
   }
   if (scenario.startsWith("Correlated")) {
     const pair = flips.findIndex((b, i) => i < D - 1 && b === 1 && flips[i + 1] === 1);
     if (pair >= 0) {
-      return `It bets on neighbours q${pair} and q${pair + 1} flipping together: one crosstalk ` +
-        "event, likelier than its flip count suggests.";
+      return `Corrects ${names}, including the adjacent pair q${pair}, q${pair + 1}, ` +
+        "which flips together under crosstalk.";
     }
   }
-  return "";
+  return `Corrects ${names}.`;
 }
 
-function renderDisagreements() {
+function renderOverrides() {
   const cfg = config();
   const list = $("pg-disagree");
   list.replaceChildren();
-  const n = cfg.lookup.length;
-  const all = [...Array(n).keys()].filter((k) => cfg.lookup[k] !== cfg.minweight[k]);
+  const all = [...Array(cfg.lookup.length).keys()].filter((k) => cfg.lookup[k] !== cfg.minweight[k]);
   const keys = all.filter((k) => cfg.seen[k] >= MIN_SEEN);
   const rare = all.length - keys.length;
-  const trained = `Trained on ${PG.train_shots.toLocaleString()} simulated shots, the learned table`;
-  const rareNote = rare === 0 ? "" : ` (Not counted: ${rare} syndrome${rare === 1 ? "" : "s"} seen ` +
-    `fewer than ${MIN_SEEN} times in training, where its choice is a coin flip.)`;
-  $("pg-disagree-intro").textContent = keys.length === 0
-    ? `${trained} makes the same choice as the textbook on every syndrome it saw often, so here ` +
-      `the two decoders behave alike. Try another noise type or error rate.${rareNote}`
-    : `${trained} overrules the textbook on ${keys.length} of the 16 possible syndromes:${rareNote}`;
+  const rareNote = rare === 0 ? "" : ` ${rare} syndrome${rare === 1 ? "" : "s"} seen fewer than ` +
+    `${MIN_SEEN} times in training ${rare === 1 ? "is" : "are"} excluded.`;
+  $("pg-disagree-intro").textContent = (keys.length === 0
+    ? "None at this setting."
+    : `${keys.length} of 16 syndromes at this setting.`) + rareNote;
+
   for (const k of keys) {
     const s = syndromeFromKey(k, D - 1);
     const seen = cfg.seen[k];
     const votes = cfg.flip_votes[k];                // shots where the complement was right
     const right = (choice) => (choice ? votes : seen - votes);
-    const why = whyLearned(pg.scenario, canonical(s).map((b) => b ^ cfg.lookup[k]));
+    const flips = canonical(s).map((b) => b ^ cfg.lookup[k]);
     list.append(el("li", {}, [
-      el("span", { class: "syn", title: "checks c0 c1 c2 c3", text: s.join("") }),
-      el("span", {
-        text: `seen ${seen.toLocaleString()} times in training: the textbook choice was right ` +
-          `${right(cfg.minweight[k]).toLocaleString()} times, the learned choice ` +
-          `${right(cfg.lookup[k]).toLocaleString()} times.`,
-      }),
-      el("button", { class: "button", text: "Show me", onclick: () => showSyndrome(s) }),
-      ...(why ? [el("span", { class: "why", text: why })] : []),
+      "Syndrome ", el("span", { class: "syn", text: s.join("") }),
+      el("button", { type: "button", text: "Show", onclick: () => showSyndrome(s) }),
+      el("span", { class: "why", text: whyLearned(pg.scenario, flips) }),
+      el("span", { class: "why", text: `Seen ${seen.toLocaleString()} times in training. Minimum-weight ` +
+        `correct ${right(cfg.minweight[k]).toLocaleString()} times, lookup table ` +
+        `${right(cfg.lookup[k]).toLocaleString()} times.` }),
     ]));
   }
-  // How the two decoders do on the 300 sample shots for this setting.
+
   let mwFail = 0, lutFail = 0;
   for (const [data, syn, logical] of cfg.shots) {
     const k = syndromeKey(syn);
     if (applyDecision(cfg.minweight[k], data, syn).decoded !== logical) mwFail++;
     if (applyDecision(cfg.lookup[k], data, syn).decoded !== logical) lutFail++;
   }
-  $("pg-sample-stats").textContent = `On the ${cfg.shots.length} sample shots for this setting: ` +
-    `textbook fails ${mwFail}, learned table fails ${lutFail}. ` +
-    "(A small sample; the charts below use 20,000 or more shots per point.)";
+  $("pg-sample-stats").textContent = `On the ${cfg.shots.length} sample shots: minimum-weight fails ` +
+    `${mwFail}, lookup table fails ${lutFail}. Too few shots to compare; see Results.`;
 }
 
 /** Show a simulated shot with this syndrome if there is one. Otherwise build
  *  the error pattern that most often caused it in training (the explanation
- *  the learned table bets on), and say so in the caption. */
+ *  the lookup table bets on), and say so in the caption. */
 function showSyndrome(s) {
   const cfg = config();
   const k = syndromeKey(s);
@@ -263,8 +249,8 @@ function showSyndrome(s) {
     const right = flip ? cfg.flip_votes[k] : cfg.seen[k] - cfg.flip_votes[k];
     pg.mode = "manual";
     pg.manual = { stored: 0, flips: canonical(s).map((b) => b ^ flip), misread: Array(D - 1).fill(0) };
-    pg.note = `None of the 300 sample shots has syndrome ${s.join("")}, so this is the error ` +
-      `pattern that caused it most often in training (${right} of ${cfg.seen[k]} times)`;
+    pg.note = `Constructed example: the most common cause of syndrome ${s.join("")} in training ` +
+      `(${right} of ${cfg.seen[k]}). No sample shot has this syndrome.`;
   }
   renderPlayground();
   $("pg-chip").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -273,32 +259,30 @@ function showSyndrome(s) {
 function renderPlayground() {
   const cfg = config();
   const run = currentRun();
-  const where = `${SCENARIO_LABELS[pg.scenario]}, p = ${pg.p}`;
   $("pg-caption").textContent = pg.mode === "shot"
-    ? `Simulated shot ${pg.shot + 1} of ${cfg.shots.length} · ${where} · stored value ${run.logical}`
-    : pg.note
-      ? `${pg.note} · ${where}`
-      : `Your own error pattern · stored value ${run.logical} · ${where}`;
+    ? `Simulated shot ${pg.shot + 1} of ${cfg.shots.length}. Stored value: ${run.logical}.`
+    : pg.note || `Manual errors. Stored value: ${run.logical}.`;
   renderChip(run);
   const k = syndromeKey(run.syn);
-  renderDecoder("pg-mw", "Textbook (minimum-weight)", "Assumes the fewest flips happened.",
-    cfg.minweight[k], run, false);
-  renderDecoder("pg-lut", "Learned lookup table",
-    `Picks what worked most often for this syndrome in ${PG.train_shots.toLocaleString()} training shots.`,
-    cfg.lookup[k], run, true);
+  $("pg-decoders").replaceChildren(
+    decoderRow("Minimum-weight", cfg.minweight[k], run),
+    decoderRow("Lookup table", cfg.lookup[k], run),
+  );
+}
+
+function resetToFirstShot() {
+  pg.mode = "shot";
+  pg.note = "";
+  pg.shot = nextNoisyShot(-1);
+  renderPlayground();
+  renderOverrides();
 }
 
 function setupPlayground() {
-  const select = $("pg-scenario");
-  for (const name of Object.keys(PG.configs)) {
-    select.append(el("option", { value: name, text: SCENARIO_LABELS[name] || name }));
-  }
-  select.addEventListener("change", () => {
-    pg.scenario = select.value; resetToFirstShot();
-  });
-  segmented($("pg-p"), PG.ps.map((p) => ({ value: String(p), label: `p = ${p}` })), pg.p, (v) => {
-    pg.p = v; resetToFirstShot();
-  });
+  fillSelect($("pg-scenario"), Object.keys(PG.configs).map((name) => ({ value: name, label: SCENARIO_LABELS[name] || name })),
+    pg.scenario, (v) => { pg.scenario = v; resetToFirstShot(); });
+  fillSelect($("pg-p"), PG.ps.map((p) => ({ value: String(p), label: `p = ${p}` })),
+    pg.p, (v) => { pg.p = v; resetToFirstShot(); });
   $("pg-next").addEventListener("click", () => {
     pg.shot = nextNoisyShot(pg.shot);
     pg.mode = "shot";
@@ -314,35 +298,9 @@ function setupPlayground() {
   resetToFirstShot();
 }
 
-function resetToFirstShot() {
-  pg.mode = "shot";
-  pg.note = "";
-  pg.shot = nextNoisyShot(-1);
-  renderPlayground();
-  renderDisagreements();
-}
-
-/* ===================================================================
- * Small helpers for controls
- * =================================================================== */
-
-function segmented(container, options, initial, onChange) {
-  container.replaceChildren();
-  for (const opt of options) {
-    const button = el("button", {
-      role: "radio", "aria-checked": String(opt.value === initial), text: opt.label,
-      onclick: () => {
-        for (const b of container.children) b.setAttribute("aria-checked", "false");
-        button.setAttribute("aria-checked", "true");
-        onChange(opt.value);
-      },
-    });
-    container.append(button);
-  }
-}
-
-function fillSelect(select, options, onChange) {
+function fillSelect(select, options, initial, onChange) {
   select.replaceChildren(...options.map((o) => el("option", { value: o.value, text: o.label })));
+  select.value = initial;
   select.addEventListener("change", () => onChange(select.value));
 }
 
@@ -369,12 +327,6 @@ function logTicks(lo, hi) {
   return ticks;
 }
 
-function tickLabel(v) {
-  if (v >= 1000) return `${v / 1000}k`;
-  if (v >= 1) return String(v);
-  return String(Number(v.toPrecision(2)));
-}
-
 /** Evenly spaced "nice" ticks (steps of 1, 2 or 5 x 10^k) covering [lo, hi]. */
 function linearTicks(lo, hi) {
   const raw = (hi - lo) / 5;
@@ -387,9 +339,15 @@ function linearTicks(lo, hi) {
   return ticks;
 }
 
+function tickLabel(v) {
+  if (v >= 1000) return `${v / 1000}k`;
+  if (v >= 1) return String(v);
+  return String(Number(v.toPrecision(2)));
+}
+
 /**
  * series: [{ name, color, dashed, points: [{ x, y, tip }] }]
- * refs:   [{ name, color, y, legend, note }]   horizontal reference lines
+ * refs:   [{ name, color, y, note }]   horizontal reference lines
  * The x axis is logarithmic. The y axis is logarithmic unless `linear` is set.
  */
 function lineChart(container, { series, refs = [], xLabel, yLabel, xTicks, linear = false, yUnit = "" }) {
@@ -436,30 +394,28 @@ function lineChart(container, { series, refs = [], xLabel, yLabel, xTicks, linea
 
   for (const r of refs) {
     const line = svg("line", { x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y),
-      style: `stroke:${r.color};stroke-width:2;stroke-dasharray:6 5` });
-    hover(line, r.note || `${r.name}: ${fmt(r.y)} (needs no training)`);
+      style: `stroke:${r.color};stroke-width:1.75;stroke-dasharray:6 5` });
+    hover(line, r.note || `${r.name}: ${fmt(r.y)} (no training)`);
     root.append(line);
   }
   for (const s of series) {
     const visible = s.points.filter(keep);
     const d = visible.map((p, i) => `${i ? "L" : "M"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
     root.append(svg("path", { d, fill: "none",
-      style: `stroke:${s.color};stroke-width:2.2;${s.dashed ? "stroke-dasharray:6 5;" : ""}` }));
+      style: `stroke:${s.color};stroke-width:1.75;${s.dashed ? "stroke-dasharray:6 5;" : ""}` }));
     for (const p of visible) {
-      const dot = svg("circle", { cx: X(p.x), cy: Y(p.y), r: 4, style: `fill:${s.color}` });
+      const dot = svg("circle", { cx: X(p.x), cy: Y(p.y), r: 3, style: `fill:${s.color}` });
       const hit = svg("circle", { cx: X(p.x), cy: Y(p.y), r: 11, style: "fill:transparent" });
-      hover(hit, `${s.name}
-${p.tip}`);
+      hover(hit, `${s.name}\n${p.tip}`);
       root.append(dot, hit);
     }
   }
 
-  const legend = el("div", { class: "chart-legend" }, [
+  const legend = el("figcaption", { class: "chart-legend" }, [
     ...series.map((s) => el("span", {}, [
       el("i", { class: `swatch${s.dashed ? " dashed" : ""}`, style: `border-color:${s.color}` }), s.name])),
     ...refs.map((r) => el("span", {}, [
-      el("i", { class: "swatch dashed", style: `border-color:${r.color}` }),
-      r.legend || `${r.name} (no training)`])),
+      el("i", { class: "swatch dashed", style: `border-color:${r.color}` }), r.legend || r.name])),
   ]);
   container.replaceChildren(legend, root);
 }
@@ -483,31 +439,27 @@ const COLOR = {
 
 /* ---------------------------------------------------- decoder comparison */
 const SETTINGS = [
-  { value: "d5_r1", label: "5 qubits, 1 measurement round",
-    finding: "With one round, the learned decoders make about 20% fewer logical errors than the " +
-      "textbook under independent noise at low p (they learn to discount errors in the syndrome " +
-      "measurement itself), and up to ~12% with one bad qubit. PyMatching gives exactly the " +
-      "textbook answer here, as theory says it should." },
-  { value: "d5_r3", label: "5 qubits, 3 measurement rounds",
-    finding: "With 3 rounds the decoders can see errors over time. PyMatching, which uses that " +
-      "history, wins under independent noise. Under crosstalk the learned decoders win: 25% fewer " +
-      "errors than matching at p = 0.04." },
-  { value: "d5_r5", label: "5 qubits, 5 measurement rounds",
-    finding: "Five rounds give 2^20 possible syndrome histories, too many for the lookup table to " +
-      "cover. The neural network now beats it by 11–19% (independent and bad-qubit noise), but " +
-      "PyMatching still beats both unless the noise is correlated." },
-  { value: "d7_r1", label: "7 qubits, 1 measurement round",
-    finding: "A bigger code should help, but here it mostly doesn't: logical error rates are " +
-      "similar to or worse than with 5 qubits, because gate errors spread through the encoding " +
-      "circuit. See the 'Bigger codes' tab." },
+  { value: "d5_r1", label: "5 qubits, 1 round",
+    finding: "One round. Learned decoders reduce logical errors by about 20% at low p under " +
+      "independent noise, and by up to 12% with one bad qubit. PyMatching is identical to " +
+      "minimum-weight for a single round." },
+  { value: "d5_r3", label: "5 qubits, 3 rounds",
+    finding: "Three rounds. PyMatching, which uses the syndrome history, is best under independent " +
+      "noise. Under crosstalk the learned decoders are best: 25% fewer errors than PyMatching at " +
+      "p = 0.04." },
+  { value: "d5_r5", label: "5 qubits, 5 rounds",
+    finding: "Five rounds (2^20 possible histories). The lookup table no longer covers the data, " +
+      "and the neural network beats it by 11–19%. PyMatching remains best unless noise is correlated." },
+  { value: "d7_r1", label: "7 qubits, 1 round",
+    finding: "Seven qubits, one round. No improvement over five qubits in most settings; see Code size." },
 ];
 
 const cmp = { scenario: "Independent noise", setting: "d5_r1", view: "gain" };
 
 /** Text for one point of the improvement view. */
-function gainTip(p, gain, value, textbook) {
+function gainTip(p, gain, value, baseline) {
   const amount = gain >= 0 ? `${gain.toFixed(1)}% fewer` : `${(-gain).toFixed(1)}% more`;
-  return `p = ${p}: ${amount} errors (${fmt(value)} vs ${fmt(textbook)})`;
+  return `p = ${p}: ${amount} errors (${fmt(value)} vs ${fmt(baseline)})`;
 }
 
 function renderComparison() {
@@ -516,14 +468,13 @@ function renderComparison() {
   const xTicks = [0.01, 0.02, 0.04, 0.08, 0.16];
   const finding = SETTINGS.find((s) => s.value === cmp.setting).finding;
   if (cmp.view === "gain") {
-    // Percentage fewer logical errors than the textbook decoder at each p.
     const lines = [
-      ["Learned lookup table", "Learned lookup table", COLOR.lookup, false],
+      ["Learned lookup table", "Lookup table", COLOR.lookup, false],
       ["Neural network", "Neural network", COLOR.nn, false],
       ["Matching (PyMatching)", "PyMatching", COLOR.matching, true],
     ].filter(([key]) => has(key));
     lineChart($("cmp-chart"), {
-      xLabel: "Physical error rate p", yLabel: "% fewer logical errors than textbook",
+      xLabel: "Physical error rate p", yLabel: "Error reduction vs minimum-weight",
       xTicks, linear: true, yUnit: "%",
       series: lines.map(([key, name, color, dashed]) => ({
         name, color, dashed,
@@ -532,17 +483,17 @@ function renderComparison() {
           return { x: r.p, y: gain, tip: gainTip(r.p, gain, r[key], r["Minimum-weight"]) };
         }),
       })),
-      refs: [{ name: "Textbook", color: COLOR.minweight, y: 0,
-        legend: "Textbook (minimum-weight) = 0%", note: "Textbook decoder: the 0% baseline" }],
+      refs: [{ name: "Minimum-weight", color: COLOR.minweight, y: 0,
+        legend: "Minimum-weight (0%)", note: "Minimum-weight decoder (baseline)" }],
     });
-    $("cmp-finding").textContent = `${finding} Above the blue line means fewer errors than ` +
-      "the textbook. Gaps of a few percent at a single point are within statistical noise.";
+    $("cmp-finding").textContent = `${finding} Positive values mean fewer errors than ` +
+      "minimum-weight. Differences of a few percent at a single point are within statistical noise.";
     return;
   }
   const lines = [
-    ["physical", "Unprotected qubit (same duration)", COLOR.physical, true],
-    ["Minimum-weight", "Textbook (minimum-weight)", COLOR.minweight, false],
-    ["Learned lookup table", "Learned lookup table", COLOR.lookup, false],
+    ["physical", "Unprotected qubit", COLOR.physical, true],
+    ["Minimum-weight", "Minimum-weight", COLOR.minweight, false],
+    ["Learned lookup table", "Lookup table", COLOR.lookup, false],
     ["Neural network", "Neural network", COLOR.nn, false],
     ["Matching (PyMatching)", "PyMatching", COLOR.matching, true],
   ].filter(([key]) => has(key));
@@ -553,11 +504,11 @@ function renderComparison() {
       points: rows.map((r) => ({ x: r.p, y: r[key], tip: `p = ${r.p}: ${fmt(r[key])}` })),
     })),
   });
-  $("cmp-finding").textContent = `${finding} Below the grey line means the code beats a ` +
-    "single unprotected qubit.";
+  $("cmp-finding").textContent = `${finding} The grey line is a single unprotected qubit over ` +
+    "the same duration.";
 }
 
-/* ---------------------------------------------------------- bigger codes */
+/* ------------------------------------------------------------- code size */
 const dist = { model: "full noise" };
 
 function renderDistance() {
@@ -571,19 +522,19 @@ function renderDistance() {
     })),
   }));
   lineChart($("dist-chart"), {
-    xLabel: "Physical error rate p", yLabel: "Logical error rate (textbook decoder)",
+    xLabel: "Physical error rate p", yLabel: "Logical error rate (minimum-weight)",
     xTicks: [0.01, 0.02, 0.04, 0.08], series,
   });
   $("dist-finding").textContent = dist.model === "memory noise only"
-    ? "With only memory noise, theory holds: each step up in code size cuts logical errors " +
-      "several-fold (0.0044 → 0.00064 → 0.00004 at p = 0.04). Points with zero observed errors " +
-      "in 50,000 shots are not drawn."
-    : "Add gate and readout errors and the gain disappears: 7 qubits is no better than 3 or 5. " +
-      "The encoding circuit copies qubit 0 onto all the others, so one early gate error spreads " +
-      "to most qubits. A bigger code needs fault-tolerant preparation to pay off.";
+    ? "Memory noise only: each increase in code size reduces logical errors several-fold " +
+      "(0.0044, 0.00064, 0.00004 at p = 0.04). Points with no observed errors in 50,000 shots " +
+      "are omitted."
+    : "With gate and readout errors, seven qubits are no better than three or five. Encoding " +
+      "copies qubit 0 to every other qubit, so one early gate error reaches most of the code. " +
+      "Larger codes need fault-tolerant state preparation.";
 }
 
-/* -------------------------------------------------------- machine learning */
+/* -------------------------------------------------------------- learning */
 const ml = { scenario: "Independent noise" };
 
 function renderML() {
@@ -607,36 +558,37 @@ function renderML() {
       })),
     })),
     refs: [
-      { name: "Textbook", color: COLOR.minweight, y: refRow("Minimum-weight").test_error },
-      { name: "PyMatching", color: COLOR.matching, y: refRow("Matching (PyMatching)").test_error },
+      { name: "Minimum-weight", color: COLOR.minweight, y: refRow("Minimum-weight").test_error,
+        legend: "Minimum-weight (no training)" },
+      { name: "PyMatching", color: COLOR.matching, y: refRow("Matching (PyMatching)").test_error,
+        legend: "PyMatching (no training)" },
     ],
   });
   $("ml-finding").textContent = ml.scenario === "Independent noise"
-    ? "5 rounds, p = 0.04. Gradient boosting learns fastest; the network overtakes the lookup table " +
-      "at about 5,000 shots. Logistic regression can't learn the task (decoding depends on parities, " +
-      "which no linear model computes). Even with 100,000 shots, PyMatching stays about 11% ahead."
-    : "Under correlated crosstalk, PyMatching's assumption of independent errors breaks. Every " +
-      "non-linear learner beats it after 5,000–10,000 training shots; at 100,000 shots the tuned " +
-      "network makes 27% fewer errors.";
+    ? "Five rounds, p = 0.04. Gradient boosting learns fastest. The neural network passes the " +
+      "lookup table at about 5,000 shots. Logistic regression fails: decoding depends on parities, " +
+      "which are not linear. With 100,000 shots, PyMatching is still about 11% better."
+    : "Under crosstalk, every non-linear model beats PyMatching after 5,000–10,000 shots. At " +
+      "100,000 shots the tuned neural network has 27% fewer errors.";
 }
 
 /* ---------------------------------------------------------------- tabs */
 function setupResults() {
   const scenarios = [...new Set(DATA.comparison.d5_r1.map((r) => r.scenario))];
   const scenarioOptions = scenarios.map((s) => ({ value: s, label: SCENARIO_LABELS[s] || s }));
-  fillSelect($("cmp-scenario"), scenarioOptions, (v) => { cmp.scenario = v; renderComparison(); });
-  fillSelect($("cmp-setting"), SETTINGS, (v) => { cmp.setting = v; renderComparison(); });
-  segmented($("cmp-view"), [
-    { value: "gain", label: "Improvement over textbook" },
-    { value: "rates", label: "Error rates" },
+  fillSelect($("cmp-scenario"), scenarioOptions, cmp.scenario, (v) => { cmp.scenario = v; renderComparison(); });
+  fillSelect($("cmp-setting"), SETTINGS, cmp.setting, (v) => { cmp.setting = v; renderComparison(); });
+  fillSelect($("cmp-view"), [
+    { value: "gain", label: "Reduction vs minimum-weight" },
+    { value: "rates", label: "Logical error rates" },
   ], cmp.view, (v) => { cmp.view = v; renderComparison(); });
-  segmented($("dist-model"), [
-    { value: "full noise", label: "Full noise" },
+  fillSelect($("dist-model"), [
+    { value: "full noise", label: "Full noise model" },
     { value: "memory noise only", label: "Memory noise only" },
   ], dist.model, (v) => { dist.model = v; renderDistance(); });
   const mlScenarios = [...new Set(DATA.ml_curves.map((r) => r.scenario))];
   fillSelect($("ml-scenario"), mlScenarios.map((s) => ({ value: s, label: SCENARIO_LABELS[s] || s })),
-    (v) => { ml.scenario = v; renderML(); });
+    ml.scenario, (v) => { ml.scenario = v; renderML(); });
 
   const tabs = document.querySelectorAll(".tabs button");
   for (const tab of tabs) {
