@@ -2,13 +2,13 @@
 
 :root {
   color-scheme: dark;
-  --bg: #111213;
-  --panel: #17181a;
-  --text: #e4e4e4;
-  --muted: #9c9c9c;
-  --rule: #2d2e30;
-  --line: #4b4c4f;
-  --link: #8fb8ff;
+  --bg: #0d1330;        /* midnight blue */
+  --panel: #131a3b;     /* slightly lighter, for panels */
+  --text: #d3d0ff;      /* light bluish purple */
+  --muted: #9894c9;
+  --rule: #252d57;
+  --line: #424b80;
+  --link: #8fd0ff;
   --bad: #f28b82;
   --ok: #81c995;
   /* Charter on macOS, Cambria on Windows: both use lining digits. */
