@@ -5,7 +5,7 @@ __pycache__/
 .venv/
 results_quick/
 
-# Private agent-handoff notes (not part of the public project)
+# Personal notes (not part of the project)
 CLAUDE.md
 NOTES.md
 LEARNING.md
