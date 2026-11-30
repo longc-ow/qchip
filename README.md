@@ -18,6 +18,7 @@ compared with the textbook decoder.
 | `qchip/repetition.py` | Distance-*d* bit-flip repetition code (encode → idle → syndrome extraction) |
 | `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
+| `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
 | `tests/` | Tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour |
 
 ## Quick start
@@ -63,6 +64,54 @@ by the simulator.
   sometimes worse because of training noise: e.g. independent noise at
   *p* = 0.13 (0.0721 vs 0.0691), and one bad qubit at *p* = 0.02 (0.0077 vs
   0.0066, a gap of about 2 standard errors).
+
+### Distance 5 vs distance 7
+
+Theory says a bigger code should help: if only the data qubits fail, a
+distance-*d* code fails only when more than half its qubits flip, so the
+logical error rate falls like *p*^((*d*+1)/2). In this simulation, **with the
+full noise model, d = 7 is not better than d = 5** (same scenarios and 20,000
+shots per point; data in `results_d7/`):
+
+| Independent noise | d = 5, min-weight | d = 7, min-weight | d = 5, lookup | d = 7, lookup |
+|---|---|---|---|---|
+| *p* = 0.01 | 0.00225 | 0.00265 | 0.00175 | 0.00215 |
+| *p* = 0.04 | 0.01215 | 0.01560 | 0.00985 | 0.01230 |
+| *p* = 0.10 | 0.04585 | 0.04515 | 0.04585 | 0.04300 |
+
+To find out why, `scripts/distance_scaling.py` compares *d* = 3, 5, 7 with
+memory noise only against the full model (min-weight decoder, 50,000 shots per
+point, `results_d7/distance_scaling.csv`):
+
+| Logical error rate, *p* = 0.04 | d = 3 | d = 5 | d = 7 |
+|---|---|---|---|
+| Memory noise only | 0.00440 | 0.00064 | 0.00004 |
+| Full noise (adds gate and readout errors at *p*/10) | 0.01102 | 0.01070 | 0.01276 |
+
+![Distance scaling](results_d7/distance_scaling.png)
+
+- **With memory noise only, the theory holds:** each step up in *d* cuts the
+  logical error rate several-fold.
+- **Gate errors erase the gain.** The likely culprit is the encoding circuit,
+  which is not fault-tolerant: every encoding CNOT is controlled by qubit 0, so
+  an X error on qubit 0 early in encoding is copied onto most of the other
+  data qubits. One fault becomes a majority error. A rough count (an X or Y on
+  qubit 0 after any of the first (*d*-1)/2 CNOTs, probability ≈ *p*/15 each)
+  predicts a floor of about (*d*-1)/2 · *p*/15, which *grows* with *d*. At
+  *p* = 0.01 that predicts +0.0007 per step in *d*; the measured steps are
+  +0.0005 (d=3→5) and +0.0007 (d=5→7). This is a first-order estimate, not a
+  full fault analysis.
+- **The learned decoders gain more at d = 7**: up to 28% fewer logical errors
+  than min-weight (independent noise at *p* = 0.02 and one bad qubit at
+  *p* = 0.01), and 15–22% under crosstalk at *p* ≥ 0.04, against ≤ 4% at d = 5.
+  More qubits means more ways for the noise to break min-weight's assumptions.
+- One exception: with one bad qubit and high *p*, d = 7 does beat d = 5
+  (lookup 0.05980 vs 0.07085 at *p* = 0.10), because one bad qubit out of seven
+  matters less than one out of five.
+
+Making larger codes pay off would need fault-tolerant state preparation (e.g.
+preparing |0_L> directly, which needs no CNOT fan-out, or verifying the
+encoding with extra checks).
 
 ## Limitations (honest scope)
 

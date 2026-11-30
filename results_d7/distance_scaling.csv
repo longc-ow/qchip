@@ -1,0 +1,25 @@
+noise,d,p,logical_error,shots
+memory noise only,3,0.01,0.0003,50000
+memory noise only,3,0.02,0.0012,50000
+memory noise only,3,0.04,0.0044,50000
+memory noise only,3,0.08,0.01804,50000
+memory noise only,5,0.01,0.0,50000
+memory noise only,5,0.02,4e-05,50000
+memory noise only,5,0.04,0.00064,50000
+memory noise only,5,0.08,0.005,50000
+memory noise only,7,0.01,0.0,50000
+memory noise only,7,0.02,0.0,50000
+memory noise only,7,0.04,4e-05,50000
+memory noise only,7,0.08,0.0012,50000
+full noise,3,0.01,0.00176,50000
+full noise,3,0.02,0.00406,50000
+full noise,3,0.04,0.01102,50000
+full noise,3,0.08,0.0337,50000
+full noise,5,0.01,0.00226,50000
+full noise,5,0.02,0.00478,50000
+full noise,5,0.04,0.0107,50000
+full noise,5,0.08,0.02914,50000
+full noise,7,0.01,0.003,50000
+full noise,7,0.02,0.00634,50000
+full noise,7,0.04,0.01276,50000
+full noise,7,0.08,0.03296,50000
