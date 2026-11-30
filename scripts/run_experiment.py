@@ -1,13 +1,16 @@
-"""Compare decoders for a distance-5 repetition code under three noise scenarios.
+"""Compare decoders for a distance-d repetition code under three noise scenarios.
 
 For each scenario and each physical error rate p:
   1. simulate noisy shots of the code (random logical 0/1),
   2. train the learned decoders on one set of shots,
   3. measure logical error rates on a separate test set.
 
-Outputs results/results.csv and results/decoder_comparison.png.
+With --rounds r the syndrome is measured r times; the learned decoders see the
+whole space-time history, while minimum-weight looks only at the final round.
 
-Usage:  python scripts/run_experiment.py [--shots 20000] [--d 5] [--out results]
+Outputs <out>/results.csv and <out>/decoder_comparison.png.
+
+Usage:  python scripts/run_experiment.py [--shots 20000] [--d 5] [--rounds 1] [--out results]
         python scripts/run_experiment.py --quick     # ~10 s smoke run
 """
 
@@ -31,6 +34,11 @@ from qchip.decoders import (                                              # noqa
     MinWeightDecoder, LookupDecoder, NeuralDecoder,
     optimal_flip, logical_failures, physical_error_rate,
 )
+
+
+def make_decoders(code: RepetitionCode):
+    """Fresh, untrained decoders for one data point."""
+    return [MinWeightDecoder(code.n_checks), LookupDecoder(code.n_checks), NeuralDecoder()]
 
 
 def scenarios(code: RepetitionCode):
@@ -92,6 +100,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--shots", type=int, default=20000, help="shots for train AND for test")
     parser.add_argument("--d", type=int, default=5)
+    parser.add_argument("--rounds", type=int, default=1, help="syndrome measurement rounds")
     parser.add_argument("--out", default=None,
                         help="output folder (default: results, or results_quick with --quick)")
     parser.add_argument("--quick", action="store_true",
@@ -100,10 +109,11 @@ def main(argv=None):
     if args.quick:
         args.shots = QUICK_SHOTS
     if args.out is None:                    # never let a quick run overwrite real results
-        args.out = "results_quick" if args.quick else "results"
+        args.out = "results_quick" if args.quick else (
+            "results" if args.rounds == 1 else f"results_r{args.rounds}")
 
     os.makedirs(args.out, exist_ok=True)
-    code = RepetitionCode(args.d)
+    code = RepetitionCode(args.d, rounds=args.rounds)
     sim = StatevectorSimulator(max_batch=batch_size(code.n_qubits))
     ps = QUICK_PS if args.quick else FULL_PS
     rows = []
@@ -115,23 +125,28 @@ def main(argv=None):
             seed = 1000 * s_idx + 10 * p_idx
             tr_data, tr_syn, tr_log = simulate(sim, code, noise, args.shots, seed + 1)
             te_data, te_syn, te_log = simulate(sim, code, noise, args.shots, seed + 2)
-            labels = optimal_flip(tr_data, tr_log, tr_syn)
+            # Labels and scoring use the final round's syndrome (which of its two
+            # consistent corrections to apply); decoders may look at all rounds.
+            labels = optimal_flip(tr_data, tr_log, code.last_round(tr_syn))
 
             row = {"scenario": name, "p": p,
                    "physical": physical_error_rate(te_data, te_log)}
-            for dec in (MinWeightDecoder(), LookupDecoder(), NeuralDecoder()):
+            for dec in make_decoders(code):
                 dec.fit(tr_syn, labels)
-                fails = logical_failures(te_data, te_log, te_syn, dec.predict_flip(te_syn))
+                fails = logical_failures(te_data, te_log, code.last_round(te_syn),
+                                         dec.predict_flip(te_syn))
                 row[dec.name] = float(fails.mean())
+                if isinstance(dec, LookupDecoder):
+                    # Share of test shots whose syndrome history appeared in training.
+                    row["lookup_coverage"] = dec.coverage(te_syn)
                 if not getattr(dec, "converged", True):
                     print(f"  note: {dec.name} hit max_iter without converging "
                           f"({name}, p={p})")
             rows.append(row)
-            print(f"[{time.time() - t0:6.1f}s] {name:32s} p={p:.2f}  "
-                  f"phys={row['physical']:.4f}  "
-                  f"minw={row['Minimum-weight']:.4f}  "
-                  f"lookup={row['Learned lookup table']:.4f}  "
-                  f"nn={row['Neural network']:.4f}")
+            rates = "  ".join(f"{k.split()[0].lower()}={v:.4f}" for k, v in row.items()
+                              if k not in ("scenario", "p", "lookup_coverage"))
+            print(f"[{time.time() - t0:6.1f}s] {name:32s} p={p:.2f}  {rates}  "
+                  f"coverage={row['lookup_coverage']:.2f}", flush=True)
 
     with open(os.path.join(args.out, "results.csv"), "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -164,7 +179,8 @@ def plot(rows, ps, args, path):
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("Logical error rate")
     axes[0].legend(fontsize=8, frameon=False, loc="upper left")
-    fig.suptitle(f"Distance-{args.d} repetition code: decoder comparison "
+    rounds = "" if args.rounds == 1 else f", {args.rounds} syndrome rounds"
+    fig.suptitle(f"Distance-{args.d} repetition code{rounds}: decoder comparison "
                  f"({args.shots:,} test shots per point)", fontsize=12)
     fig.tight_layout()
     fig.savefig(path, dpi=150)

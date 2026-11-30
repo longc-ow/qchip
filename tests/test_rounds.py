@@ -1,0 +1,100 @@
+"""Tests for mid-circuit measure+reset and repeated syndrome rounds."""
+
+import numpy as np
+import pytest
+
+from qchip import Circuit, StatevectorSimulator, NoiseModel
+from qchip.repetition import RepetitionCode
+from qchip.decoders import LookupDecoder, MinWeightDecoder
+
+sim = StatevectorSimulator()
+
+
+# ------------------------------------------------------- measure + reset op
+def test_measure_reset_records_outcome_and_resets_to_zero():
+    c = Circuit(2).h(0).cnot(0, 1).measure_reset(1)
+    bits = sim.run(c, shots=4000, seed=1)
+    assert bits.shape == (4000, 3)                 # 1 mid-circuit bit + 2 final bits
+    record, q0, q1 = bits[:, 0], bits[:, 1], bits[:, 2]
+    assert np.all(record == q0)                    # Bell pair: record agrees with q0
+    assert np.all(q1 == 0)                         # q1 was reset
+    assert abs(record.mean() - 0.5) < 0.04
+
+
+def test_measure_reset_readout_error_affects_record_not_reset():
+    c = Circuit(1).x(0).measure_reset(0)
+    bits = sim.run(c, shots=20000, noise=NoiseModel(p_meas=0.1), seed=2)
+    assert abs(bits[:, 0].mean() - 0.9) < 0.01     # recorded 1, misread 10% of the time
+    assert abs(bits[:, 1].mean() - 0.1) < 0.01     # final readout of the reset |0>, also 10% misread
+
+
+def test_statevector_refuses_mid_circuit_measurement():
+    with pytest.raises(ValueError):
+        sim.statevector(Circuit(1).measure_reset(0))
+
+
+# ------------------------------------------------------------ syndrome rounds
+@pytest.mark.parametrize("d,rounds", [(3, 1), (3, 4), (5, 3), (5, 5)])
+def test_round_counting_and_syndrome_shapes(d, rounds):
+    code = RepetitionCode(d, rounds=rounds)
+    c = code.circuit(0)
+    assert code.n_qubits == 2 * d - 1                          # ancillas are reused
+    assert sum(op.kind == "idle" for op in c.ops) == rounds
+    assert sum(op.kind == "measure_reset" for op in c.ops) == rounds - 1
+    assert c.n_mid_measurements == (rounds - 1) * (d - 1)
+    bits = sim.run(c, shots=50, seed=3)
+    data, history = code.split(bits)
+    assert data.shape == (50, d)
+    assert history.shape == (50, rounds * (d - 1)) == (50, code.syndrome_length)
+    assert code.last_round(history).shape == (50, d - 1)
+
+
+def test_one_round_is_the_original_circuit():
+    """rounds=1 must reproduce the single-round experiment exactly."""
+    code = RepetitionCode(5, rounds=1)
+    names = [op.name for op in code.circuit(1).ops]
+    assert "measure_reset" not in names
+    noise = NoiseModel(p_idle=0.05, p_gate=0.005, p_meas=0.005)
+    a = sim.run(code.circuit(1), shots=500, noise=noise, seed=4)
+    b = sim.run(RepetitionCode(5).circuit(1), shots=500, noise=noise, seed=4)
+    assert np.array_equal(a, b)
+
+
+@pytest.mark.parametrize("logical", [0, 1])
+def test_noiseless_rounds_give_quiet_history(logical):
+    code = RepetitionCode(5, rounds=3)
+    data, history = code.split(sim.run(code.circuit(logical), shots=100, seed=5))
+    assert np.all(data == logical)
+    assert np.all(history == 0)
+
+
+def test_data_error_persists_across_later_rounds():
+    """A flip before round 2 shows up in rounds 2 and 3 but not round 1."""
+    code = RepetitionCode(5, rounds=3)
+    c = code.encode(0)
+    c.idle(*code.data)
+    code.extract_syndrome(c)
+    c.measure_reset(*code.ancillas)                 # round 1: quiet
+    c.x(2)                                          # data error between rounds
+    for r in (2, 3):
+        c.idle(*code.data)
+        code.extract_syndrome(c)
+        if r < 3:
+            c.measure_reset(*code.ancillas)
+    _, history = code.split(sim.run(c, shots=10, seed=6))
+    rounds = history.reshape(10, 3, 4)
+    assert np.all(rounds[:, 0] == 0)
+    assert np.all(rounds[:, 1] == [0, 1, 1, 0])
+    assert np.all(rounds[:, 2] == [0, 1, 1, 0])
+
+
+def test_decoders_use_only_last_round_when_asked():
+    rng = np.random.default_rng(7)
+    history = rng.integers(0, 2, size=(300, 12)).astype(np.int8)   # 3 rounds of 4 checks
+    last = history[:, -4:]
+    assert np.array_equal(MinWeightDecoder(n_checks=4).predict_flip(history),
+                          MinWeightDecoder().predict_flip(last))
+    # An empty lookup table falls back to minimum-weight on the last round.
+    empty = LookupDecoder(n_checks=4)
+    assert np.array_equal(empty.predict_flip(history), MinWeightDecoder().predict_flip(last))
+    assert empty.coverage(history) == 0.0

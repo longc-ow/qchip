@@ -14,7 +14,7 @@ from .gates import GATES
 
 @dataclass
 class Op:
-    kind: str                      # "gate" or "idle"
+    kind: str                      # "gate", "idle" or "measure_reset"
     qubits: Tuple[int, ...]
     matrix: Union[np.ndarray, None] = None
     name: str = ""
@@ -51,6 +51,20 @@ class Circuit:
         qubits = self._check(qubits or range(self.n_qubits))
         self.ops.append(Op("idle", qubits, name="idle"))
         return self
+
+    def measure_reset(self, *qubits: int) -> "Circuit":
+        """Measure these qubits mid-circuit, record the results, then reset
+        them to |0> so they can be reused (e.g. ancillas between syndrome
+        rounds). Reusing ancillas keeps the qubit count, and so the 2**n
+        state size, the same however many rounds are run."""
+        qubits = self._check(qubits)
+        self.ops.append(Op("measure_reset", qubits, name="measure_reset"))
+        return self
+
+    @property
+    def n_mid_measurements(self) -> int:
+        """How many bits mid-circuit measurements will record per shot."""
+        return sum(len(op.qubits) for op in self.ops if op.kind == "measure_reset")
 
     # Convenience shorthands
     def h(self, q): return self.gate("H", q)

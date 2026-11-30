@@ -53,13 +53,21 @@ def physical_error_rate(data_bits, logical) -> float:
 class MinWeightDecoder:
     """Textbook decoder: assume the fewest possible errors happened.
     For the repetition code this is equivalent to minimum-weight perfect
-    matching under independent, identical noise."""
+    matching under independent, identical noise.
+
+    With several syndrome rounds, pass `n_checks=d-1`: it then looks only at
+    the final round (the last d-1 columns) and ignores the history."""
     name = "Minimum-weight"
+
+    def __init__(self, n_checks: Optional[int] = None):
+        self.n_checks = n_checks
 
     def fit(self, syndrome, labels):
         return self
 
     def predict_flip(self, syndrome):
+        if self.n_checks is not None:
+            syndrome = syndrome[:, -self.n_checks:]
         c = canonical_correction(syndrome)
         return (c.sum(axis=1) > c.shape[1] // 2).astype(np.int8)
 
@@ -72,16 +80,25 @@ class LookupDecoder:
     2**(d-1) entries."""
     name = "Learned lookup table"
 
-    def __init__(self):
+    def __init__(self, n_checks: Optional[int] = None):
         self.table = {}
-        self.fallback = MinWeightDecoder()
+        self.fallback = MinWeightDecoder(n_checks)   # for syndromes never seen in training
 
     def fit(self, syndrome, labels):
         keys = _keys(syndrome)
-        self.table = {}
-        for k in np.unique(keys):
-            self.table[int(k)] = int(round(labels[keys == k].mean()))
+        # Group shots by syndrome; for each group, count shots and label-1 shots.
+        unique, group = np.unique(keys, return_inverse=True)
+        n_shots = np.bincount(group)
+        n_flip = np.bincount(group, weights=labels)
+        # Majority vote per syndrome (ties go to 0, like round() did before).
+        majority = (2 * n_flip > n_shots).astype(int)
+        self.table = dict(zip(unique.tolist(), majority.tolist()))
         return self
+
+    def coverage(self, syndrome) -> float:
+        """Fraction of these shots whose syndrome was seen during training.
+        When this is low, the table is mostly falling back to minimum-weight."""
+        return float(np.mean([int(k) in self.table for k in _keys(syndrome)]))
 
     def predict_flip(self, syndrome):
         keys = _keys(syndrome)
@@ -135,3 +152,4 @@ class NeuralDecoder:
 def _keys(syndrome: np.ndarray) -> np.ndarray:
     weights = 1 << np.arange(syndrome.shape[1])
     return syndrome.astype(np.int64) @ weights
+
