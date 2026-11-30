@@ -1,19 +1,19 @@
-/* qchip demo page: dark, with a fixed sidebar on wide screens. */
+/* qchip demo page. Dark theme, plain panels, square corners. */
 
 :root {
   color-scheme: dark;
-  --bg: #121212;
-  --panel: #181818;
-  --text: #e3e3e3;
-  --muted: #9b9b9b;
-  --rule: #2e2e2e;
-  --strong-rule: #4a4a4a;
+  --bg: #111213;
+  --panel: #17181a;
+  --text: #e4e4e4;
+  --muted: #9c9c9c;
+  --rule: #2d2e30;
+  --line: #4b4c4f;
   --link: #8fb8ff;
   --bad: #f28b82;
   --ok: #81c995;
-  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  /* Charter on macOS, Cambria on Windows: both use lining digits. */
+  --serif: Charter, "Bitstream Charter", Cambria, "Source Serif Pro", serif;
   --mono: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
-  --sidebar: 280px;
   /* Series colours: the repository's figure colours, lightened for a dark background. */
   --c-physical: #8a8a8a;
   --c-minweight: #5aa6e6;
@@ -26,8 +26,6 @@
 
 * { box-sizing: border-box; }
 
-html { background: var(--bg); }
-
 body {
   margin: 0;
   background: var(--bg);
@@ -36,153 +34,151 @@ body {
   font-variant-numeric: lining-nums;   /* some serif fonts default to old-style figures */
 }
 
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+/* Text-only sections keep a shorter line length but share the left edge. */
+.narrow > * { max-width: 760px; }
+
 h1, h2, h3 { font-weight: 600; line-height: 1.25; }
-h2 { font-size: 1.4rem; margin: 0 0 14px; }
-h3 { font-size: 1.05rem; margin: 32px 0 8px; }
+h2 { font-size: 1.45rem; margin: 0 0 10px; }
+h3 { font-size: 1.05rem; margin: 0 0 8px; }
 p { margin: 0 0 14px; }
 a { color: var(--link); }
 code { font-family: var(--mono); font-size: 0.85em; }
 sup { line-height: 0; }
-.note { color: var(--muted); font-size: 0.9rem; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
-/* ------------------------------------------------------------- sidebar */
-.sidebar {
-  position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar);
-  overflow-y: auto; padding: 32px 24px;
-  background: var(--panel); border-right: 1px solid var(--rule);
-}
-.sidebar h1 { font-size: 1.8rem; margin: 0 0 6px; }
-.subtitle { color: var(--muted); font-size: 0.95rem; margin: 0 0 24px; }
+section { padding-top: 56px; }
+.section-lede { color: var(--muted); max-width: 70ch; }
+.note { color: var(--muted); font-size: 0.9rem; }
 
-.key-results { margin: 0 0 28px; padding: 0; }
-.key-results dt {
-  font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums;
-  padding-top: 10px; border-top: 1px solid var(--rule);
-}
-.key-results dd { margin: 0 0 10px; color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+/* A plain bordered area: no rounding, no shadow. */
+.panel { background: var(--panel); border: 1px solid var(--rule); }
 
-.toc, .external { display: flex; flex-direction: column; gap: 2px; }
-.toc { border-top: 1px solid var(--rule); padding-top: 14px; margin-bottom: 20px; }
-.toc a {
-  color: var(--muted); text-decoration: none; padding: 3px 0 3px 10px;
-  border-left: 2px solid transparent;
-}
-.toc a:hover { color: var(--text); }
-.toc a.active { color: var(--text); border-left-color: var(--text); }
-.external { flex-direction: row; gap: 18px; font-size: 0.95rem; }
+/* ---------------------------------------------------------------- hero */
+.hero { padding: 56px 0 36px; border-bottom: 1px solid var(--rule); }
+.hero h1 { font-size: 2.6rem; margin: 0 0 8px; }
+.lede { font-size: 1.15rem; max-width: 56ch; margin: 0 0 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 36px; }
 
-/* ------------------------------------------------------------- content */
-main { margin-left: var(--sidebar); max-width: calc(var(--sidebar) + 860px); padding: 40px 48px 64px; }
-main > * { max-width: 860px; }
-section { padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--rule); scroll-margin-top: 24px; }
-footer { color: var(--muted); font-size: 0.85rem; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.stats div { border-top: 1px solid var(--line); padding-top: 10px; }
+.stats dt { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats dd { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
 
 /* ------------------------------------------------------------ controls */
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 18px 0 16px; }
 .controls label { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; color: var(--muted); }
 .controls label select { min-width: 0; flex: 1 1 auto; }
 select, button {
   font: inherit; font-size: 0.95rem; color: var(--text); background: var(--bg);
-  border: 1px solid var(--strong-rule); border-radius: 0; padding: 4px 10px;
+  border: 1px solid var(--line); border-radius: 0; padding: 5px 10px;
 }
 select { max-width: 100%; }
 button { cursor: pointer; }
 button:hover, select:hover { border-color: var(--text); }
 
-/* -------------------------------------------- playground: qubit diagram */
-.chip-figure { margin: 8px 0 24px; }
-.chip-wrap { display: flex; justify-content: center; padding: 18px 0 8px; }
-/* Row 1 holds the shapes, row 2 their labels; a line behind row 1 joins them. */
+/* ---------------------------------------------------------- playground */
+.chip-panel { padding: 16px 20px 14px; }
+.chip-caption { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.chip-wrap { display: flex; justify-content: center; padding: 22px 0 14px; }
+/* Row 1 holds the qubits and checks, row 2 their labels; a line behind row 1 joins them. */
 .chip {
-  --q: 56px; --c: 36px; --gap: 18px;
+  --q: 58px; --c: 38px; --gap: 20px;
   position: relative; display: inline-grid;
   grid-template-columns: repeat(9, auto); grid-template-rows: var(--q) auto;
   column-gap: var(--gap); row-gap: 6px; align-items: center; justify-items: center;
 }
 .chip::before {
-  content: ""; position: absolute; z-index: 0; height: 1px; background: var(--muted);
+  content: ""; position: absolute; z-index: 0; height: 1px; background: var(--line);
   top: calc(var(--q) / 2); left: calc(var(--q) / 2); right: calc(var(--q) / 2);
 }
 .qubit, .check {
   position: relative; z-index: 1; padding: 0; cursor: pointer;
-  font-family: var(--mono); background: var(--bg); color: var(--text);
+  font-family: var(--mono); background: var(--panel); color: var(--text);
 }
-.qubit { width: var(--q); height: var(--q); border-radius: 50%; border: 1.5px solid var(--text); font-size: 1.3rem; }
+.qubit { width: var(--q); height: var(--q); border-radius: 50%; border: 1.5px solid var(--text); font-size: 1.35rem; }
 .qubit.bad { border-color: var(--bad); color: var(--bad); }
-.check { width: var(--c); height: var(--c); border: 1px solid var(--muted); color: var(--muted); font-size: 1rem; }
+.check { width: var(--c); height: var(--c); border: 1px solid var(--line); color: var(--muted); font-size: 1rem; }
 .check.lit { background: var(--text); border-color: var(--text); color: var(--bg); }
 .check.misread { border: 1px dashed var(--bad); }
 .check.lit.misread { background: var(--bad); border: 1px solid var(--bad); }
 .chip .label { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
-.chip-figure figcaption { text-align: center; color: var(--muted); font-size: 0.9rem; }
 
-/* ------------------------------------------- playground: decoder results */
-.dec {
-  display: grid; grid-template-columns: 10rem 8rem 9rem 1fr; gap: 4px 16px;
-  padding: 10px 0; border-bottom: 1px solid var(--rule); align-items: baseline;
-}
-.dec.head { color: var(--muted); font-size: 0.85rem; border-bottom-color: var(--strong-rule); padding-top: 0; }
-.dec .name { white-space: nowrap; }
-.bits { font-family: var(--mono); letter-spacing: 0.3em; white-space: nowrap; }
+.legend-line { display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center; margin: 0; font-size: 0.82rem; color: var(--muted); }
+.legend-line > span { display: inline-flex; align-items: center; gap: 7px; }
+.key-qubit { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--text); }
+.key-qubit.bad { border-color: var(--bad); }
+.key-check { width: 12px; height: 12px; border: 1px solid var(--line); }
+.key-check.lit { background: var(--text); border-color: var(--text); }
+.key-check.misread { border: 1px dashed var(--bad); }
+
+.decoders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 0; }
+.decoder { padding: 16px 20px; }
+.decoder h3 { margin: 0; }
+.decoder .rule { color: var(--muted); font-size: 0.88rem; margin: 2px 0 12px; }
+.bits-row { display: flex; align-items: baseline; gap: 12px; margin: 4px 0; }
+.bits-row .name { width: 8.5rem; flex: none; color: var(--muted); font-size: 0.85rem; }
+.bits { font-family: var(--mono); font-size: 1.05rem; letter-spacing: 0.35em; white-space: nowrap; }
 .bits .flip { color: var(--link); font-weight: 700; }
 .bits .wrong { color: var(--bad); }
+.result { margin: 12px 0 0; font-weight: 600; }
 .result.ok { color: var(--ok); }
 .result.fail { color: var(--bad); }
-.dec .field-label { display: none; }
 
-.overrides { padding-left: 1.2rem; }
-.overrides li { margin: 0 0 14px; }
+.overrides-block { margin: 16px 0 0; padding: 16px 20px; border: 1px solid var(--rule); }
+.overrides-block h3 { margin-bottom: 6px; }
+.overrides { margin: 10px 0; padding-left: 1.2rem; }
+.overrides li { margin: 0 0 12px; }
 .overrides .syn { font-family: var(--mono); letter-spacing: 0.15em; }
 .overrides button { font-size: 0.85rem; padding: 0 8px; margin-left: 8px; }
 .overrides .why { display: block; color: var(--muted); font-size: 0.95rem; }
 
 /* -------------------------------------------------------------- results */
-.tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--rule); margin: 18px 0 4px; }
+.tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--rule); margin: 18px 0 0; }
 .tabs button {
-  border: 0; border-bottom: 2px solid transparent; padding: 6px 0; margin-bottom: -1px;
-  color: var(--muted); background: none;
+  border: 0; border-bottom: 2px solid transparent; padding: 8px 0; margin-bottom: -1px;
+  color: var(--muted); background: none; font-size: 1rem;
 }
 .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
 
-.chart { margin: 8px 0 14px; }
+.chart { margin: 0; padding: 14px 14px 6px; }
 .chart svg { display: block; width: 100%; height: auto; font-family: var(--serif); }
 .chart .axis text, .chart .axis-title { fill: var(--muted); font-size: 14px; }
 .chart .grid line { stroke: var(--rule); stroke-width: 1; }
-.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.85rem; margin: 0 0 6px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.85rem; margin: 0 0 6px; padding: 0 4px; }
 .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
 .swatch.dashed { border-top-style: dashed; }
+.finding { max-width: 75ch; margin: 14px 0 0; }
 
 .tooltip {
   position: fixed; pointer-events: none; z-index: 10; white-space: pre-line;
-  background: var(--panel); color: var(--text); border: 1px solid var(--strong-rule);
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
   padding: 4px 8px; font-size: 0.8rem; line-height: 1.4; max-width: 260px;
 }
 
-/* ------------------------------------------------- narrower: no sidebar */
-@media (max-width: 960px) {
-  .chip { --q: 46px; --c: 30px; --gap: 12px; }
-  .sidebar { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 28px 24px 20px; }
-  .key-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
-  .toc { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 12px; }
-  .toc a { padding-left: 0; border-left: 0; }
-  main { margin-left: 0; padding: 32px 24px 48px; }
+.summary { padding-left: 1.2rem; }
+.summary li { margin: 0 0 10px; }
+
+footer { margin-top: 56px; padding-top: 18px; padding-bottom: 48px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
+
+/* ---------------------------------------------------------------- tablets */
+@media (max-width: 860px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .decoders { grid-template-columns: 1fr; }
+  .chip { --q: 48px; --c: 32px; --gap: 12px; }
 }
 
-/* ---------------------------------------------------------------- phones */
-@media (max-width: 620px) {
+/* ----------------------------------------------------------------- phones */
+@media (max-width: 560px) {
   body { font-size: 16px; }
-  .key-results { display: block; }
+  .hero { padding-top: 36px; }
+  .hero h1 { font-size: 2.1rem; }
+  .chip-panel { padding: 14px 10px 12px; }
   .chip { --q: 34px; --c: 24px; --gap: 6px; }
   .qubit { font-size: 0.95rem; }
   .check { font-size: 0.75rem; }
   .chip .label { font-size: 0.65rem; }
-  /* Stack each decoder: name and result on one line, bits labelled below. */
-  .dec.head { display: none; }
-  .dec { grid-template-columns: 1fr auto; }
-  .dec .bits { grid-column: 1 / -1; }
-  .dec .field-label { display: inline-block; width: 8.5rem; font-family: var(--serif); letter-spacing: 0; color: var(--muted); font-size: 0.85rem; }
-  .dec .name { grid-row: 1; }
-  .dec .result { grid-row: 1; grid-column: 2; }
+  .bits-row .name { width: 7.5rem; }
+  .bits { letter-spacing: 0.25em; }
 }

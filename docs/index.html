@@ -9,37 +9,28 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <h1>qchip</h1>
-    <p class="subtitle">Noisy quantum chip simulator in NumPy, used to compare error-correction
-      decoders.</p>
-
-    <dl class="key-results">
-      <div><dt>19%</dt>
-        <dd>fewer logical errors than minimum-weight decoding (5 qubits, independent noise, <i>p</i> = 0.04)</dd></div>
-      <div><dt>27%</dt>
-        <dd>fewer logical errors than PyMatching under correlated crosstalk (5 rounds)</dd></div>
-      <div><dt>10<sup>−10</sup></dt>
-        <dd>tolerance to which the simulator matches Qiskit on random circuits</dd></div>
-      <div><dt>6.5 ms</dt>
-        <dd>to simulate 50 qubits with the matrix-product-state backend</dd></div>
-    </dl>
-
-    <nav class="toc" aria-label="Sections">
-      <a href="#background">Background</a>
-      <a href="#playground">Decoder playground</a>
-      <a href="#results">Results</a>
-      <a href="#summary">Summary</a>
-    </nav>
-
-    <nav class="external" aria-label="Links">
-      <a href="https://github.com/longc-ow/qchip">Code</a>
-      <a href="https://github.com/longc-ow/qchip#readme">Write-up</a>
-    </nav>
-  </aside>
+  <header class="hero">
+    <div class="wrap">
+      <h1>qchip</h1>
+      <p class="lede">A noisy quantum chip simulator written from scratch in NumPy, used to compare
+        error-correction decoders: minimum-weight, learned decoders, and PyMatching.</p>
+      <p class="links">
+        <a href="https://github.com/longc-ow/qchip">Code</a>
+        <a href="https://github.com/longc-ow/qchip#readme">Write-up</a>
+        <a href="#playground">Playground</a>
+        <a href="#results">Results</a>
+      </p>
+      <dl class="stats">
+        <div><dt>19%</dt><dd>fewer logical errors than minimum-weight decoding (5 qubits, independent noise, <i>p</i> = 0.04)</dd></div>
+        <div><dt>27%</dt><dd>fewer logical errors than PyMatching under correlated crosstalk (5 rounds)</dd></div>
+        <div><dt>10<sup>−10</sup></dt><dd>tolerance to which the simulator matches Qiskit on random circuits</dd></div>
+        <div><dt>6.5 ms</dt><dd>to simulate 50 qubits with the matrix-product-state backend</dd></div>
+      </dl>
+    </div>
+  </header>
 
   <main>
-    <section id="background">
+    <section id="background" class="wrap narrow">
       <h2>Background</h2>
       <p>A distance-5 repetition code stores one bit in five qubits (00000 or 11111). Four check
         qubits measure the parity of neighbouring pairs. The pattern of parities is the
@@ -50,10 +41,10 @@
         simulated training shots.</p>
     </section>
 
-    <section id="playground">
+    <section id="playground" class="wrap">
       <h2>Decoder playground</h2>
-      <p>Step through simulated shots, or set errors by hand: click a data qubit to flip it, or a
-        check to misread it.</p>
+      <p class="section-lede">Step through simulated shots, or set errors by hand: click a data
+        qubit to flip it, or a check to misread it.</p>
 
       <div class="controls">
         <label>Noise <select id="pg-scenario"></select></label>
@@ -62,33 +53,34 @@
         <button id="pg-manual" type="button">Clear</button>
       </div>
 
-      <figure class="chip-figure">
+      <div class="panel chip-panel">
+        <p class="chip-caption" id="pg-caption"></p>
         <div class="chip-wrap"><div id="pg-chip" class="chip" aria-live="polite"></div></div>
-        <figcaption id="pg-caption"></figcaption>
-      </figure>
-
-      <div class="decoders" role="table" aria-label="Decoder results">
-        <div class="dec head" role="row">
-          <span role="columnheader">Decoder</span>
-          <span role="columnheader">Correction</span>
-          <span role="columnheader">After correction</span>
-          <span role="columnheader">Result</span>
-        </div>
-        <div id="pg-decoders"></div>
+        <p class="legend-line">
+          <span><span class="key-qubit"></span>matches stored value</span>
+          <span><span class="key-qubit bad"></span>flipped</span>
+          <span><span class="key-check lit"></span>check = 1</span>
+          <span><span class="key-check misread"></span>check misread</span>
+        </p>
       </div>
-      <p class="note">1 in Correction marks a qubit the decoder flips. The corrected qubits are then
-        read out by majority vote.</p>
 
-      <h3>Where the lookup table overrides minimum-weight</h3>
-      <p id="pg-disagree-intro"></p>
-      <ul id="pg-disagree" class="overrides"></ul>
-      <p class="note" id="pg-sample-stats"></p>
+      <div class="decoders">
+        <div class="panel decoder" id="pg-mw"></div>
+        <div class="panel decoder" id="pg-lut"></div>
+      </div>
+
+      <div class="overrides-block">
+        <h3>Where the lookup table overrides minimum-weight</h3>
+        <p id="pg-disagree-intro"></p>
+        <ul id="pg-disagree" class="overrides"></ul>
+        <p class="note" id="pg-sample-stats"></p>
+      </div>
     </section>
 
-    <section id="results">
+    <section id="results" class="wrap">
       <h2>Results</h2>
-      <p>All values come from committed simulation runs in the repository. Hover over a point for
-        its value.</p>
+      <p class="section-lede">All values come from committed simulation runs in the repository.
+        Hover over a point for its value.</p>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" aria-selected="true" data-tab="tab-compare">Decoders</button>
         <button type="button" role="tab" aria-selected="false" data-tab="tab-distance">Code size</button>
@@ -101,30 +93,30 @@
           <label>Code <select id="cmp-setting"></select></label>
           <label>Show <select id="cmp-view"></select></label>
         </div>
-        <figure class="chart" id="cmp-chart"></figure>
-        <p id="cmp-finding"></p>
+        <figure class="panel chart" id="cmp-chart"></figure>
+        <p class="finding" id="cmp-finding"></p>
       </div>
 
       <div class="tab" id="tab-distance" hidden>
         <div class="controls">
           <label>Noise <select id="dist-model"></select></label>
         </div>
-        <figure class="chart" id="dist-chart"></figure>
-        <p id="dist-finding"></p>
+        <figure class="panel chart" id="dist-chart"></figure>
+        <p class="finding" id="dist-finding"></p>
       </div>
 
       <div class="tab" id="tab-ml" hidden>
         <div class="controls">
           <label>Noise <select id="ml-scenario"></select></label>
         </div>
-        <figure class="chart" id="ml-chart"></figure>
-        <p id="ml-finding"></p>
+        <figure class="panel chart" id="ml-chart"></figure>
+        <p class="finding" id="ml-finding"></p>
       </div>
     </section>
 
-    <section id="summary">
+    <section id="summary" class="wrap narrow">
       <h2>Summary</h2>
-      <ul>
+      <ul class="summary">
         <li>Learned decoders help where minimum-weight's assumptions fail: syndrome measurement
           errors, non-uniform qubits, correlated noise.</li>
         <li>Seven qubits did not outperform five. Gate errors during the non-fault-tolerant encoding
@@ -137,12 +129,12 @@
       <p>Methods, limitations and cross-checks are in the
         <a href="https://github.com/longc-ow/qchip#readme">README</a>.</p>
     </section>
-
-    <footer>
-      <p>Built with NumPy, scikit-learn and Matplotlib. Page data is exported from the repository
-        by <code>scripts/export_demo_data.py</code>.</p>
-    </footer>
   </main>
+
+  <footer class="wrap">
+    <p>Built with NumPy, scikit-learn and Matplotlib. Page data is exported from the repository by
+      <code>scripts/export_demo_data.py</code>.</p>
+  </footer>
 
   <div id="tooltip" class="tooltip" hidden></div>
   <script src="data.js"></script>

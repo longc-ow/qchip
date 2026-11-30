@@ -146,25 +146,26 @@ function renderChip(run) {
   $("pg-chip").replaceChildren(...shapes, ...labels);
 }
 
-/** Bits as monospace text with per-bit classes. The label is shown only on
- *  phones, where the column headers are hidden. */
-function bitsCell(label, bits, cls) {
-  return el("span", { class: "bits", role: "cell" }, [
-    el("span", { class: "field-label", text: label }),
-    ...bits.map((b, i) => el("span", { class: cls(b, i), text: String(b) })),
+/** One labelled row of bits, with per-bit classes. */
+function bitsRow(label, bits, cls) {
+  return el("div", { class: "bits-row" }, [
+    el("span", { class: "name", text: label }),
+    el("span", { class: "bits" }, bits.map((b, i) => el("span", { class: cls(b, i), text: String(b) }))),
   ]);
 }
 
-function decoderRow(name, flip, run) {
+/** Fill one decoder panel: its correction, the qubits after it, and the result. */
+function renderDecoder(target, title, rule, flip, run) {
   const result = applyDecision(flip, run.data, run.syn);
   const ok = result.decoded === run.logical;
-  return el("div", { class: "dec", role: "row" }, [
-    el("span", { class: "name", role: "cell", text: name }),
-    bitsCell("Correction", result.correction, (b) => (b ? "flip" : "")),
-    bitsCell("After correction", result.corrected, (b) => (b !== run.logical ? "wrong" : "")),
-    el("span", { class: `result ${ok ? "ok" : "fail"}`, role: "cell",
-      text: ok ? "Correct" : `Wrong (reads ${result.decoded})` }),
-  ]);
+  $(target).replaceChildren(
+    el("h3", { text: title }),
+    el("p", { class: "rule", text: rule }),
+    bitsRow("Correction", result.correction, (b) => (b ? "flip" : "")),
+    bitsRow("After correction", result.corrected, (b) => (b !== run.logical ? "wrong" : "")),
+    el("p", { class: `result ${ok ? "ok" : "fail"}`,
+      text: ok ? `Correct: reads ${run.logical}` : `Wrong: reads ${result.decoded}, stored ${run.logical}` }),
+  );
 }
 
 /** Syndromes seen fewer times than this in training are a coin flip, not learning. */
@@ -272,10 +273,10 @@ function renderPlayground() {
     : pg.note || `Manual errors. Stored value: ${run.logical}.`;
   renderChip(run);
   const k = syndromeKey(run.syn);
-  $("pg-decoders").replaceChildren(
-    decoderRow("Minimum-weight", cfg.minweight[k], run),
-    decoderRow("Lookup table", cfg.lookup[k], run),
-  );
+  renderDecoder("pg-mw", "Minimum-weight", "Assumes the fewest flips.", cfg.minweight[k], run);
+  renderDecoder("pg-lut", "Lookup table",
+    `Picks what was correct most often for this syndrome in ${PG.train_shots.toLocaleString()} training shots.`,
+    cfg.lookup[k], run);
 }
 
 function resetToFirstShot() {
@@ -612,19 +613,5 @@ function setupResults() {
   renderML();
 }
 
-/** Highlight the sidebar link of the section currently in view. */
-function setupSectionHighlight() {
-  const links = [...document.querySelectorAll(".toc a")];
-  const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      for (const a of links) a.classList.toggle("active", a === byId.get(entry.target.id));
-    }
-  }, { rootMargin: "-20% 0px -70% 0px" });
-  for (const id of byId.keys()) observer.observe($(id));
-}
-
 setupPlayground();
 setupResults();
-setupSectionHighlight();
