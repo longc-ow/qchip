@@ -76,6 +76,13 @@ def simulate(sim, code, noise, shots, seed):
     return data, syn, logical
 
 
+def batch_size(n_qubits, max_amplitudes=2 ** 22):
+    """Shots per simulator batch, so one batch holds at most ~4M amplitudes
+    (64 MB of complex numbers). d=5 (9 qubits) keeps the default 4096 shots;
+    d=7 (13 qubits, 8192 amplitudes per shot) drops to 512."""
+    return max(1, min(4096, max_amplitudes // 2 ** n_qubits))
+
+
 FULL_PS = [0.01, 0.02, 0.04, 0.06, 0.08, 0.10, 0.13, 0.16]
 QUICK_PS = [0.02, 0.06, 0.13]
 QUICK_SHOTS = 2000
@@ -97,7 +104,7 @@ def main(argv=None):
 
     os.makedirs(args.out, exist_ok=True)
     code = RepetitionCode(args.d)
-    sim = StatevectorSimulator()
+    sim = StatevectorSimulator(max_batch=batch_size(code.n_qubits))
     ps = QUICK_PS if args.quick else FULL_PS
     rows = []
     t0 = time.time()
