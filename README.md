@@ -1,5 +1,7 @@
 # qchip — a noisy quantum chip simulator with learned error decoding
 
+[![tests](https://github.com/YOUR-USERNAME/qchip/actions/workflows/tests.yml/badge.svg)](https://github.com/YOUR-USERNAME/qchip/actions/workflows/tests.yml)
+
 A from-scratch quantum circuit simulator (NumPy) used to study **how well
 machine-learned decoders correct errors on a small noisy quantum chip**,
 compared with the textbook decoder.
