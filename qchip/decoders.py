@@ -1,0 +1,118 @@
+"""Decoders for the repetition code.
+
+For a syndrome s (s_i = e_i XOR e_{i+1} for error pattern e), exactly two
+error patterns are consistent with it: a canonical one c (with c_0 = 0) and
+its complement c XOR 11...1. Decoding is therefore a binary choice:
+
+    flip = 0  ->  correct with c
+    flip = 1  ->  correct with the complement
+
+Every decoder here just predicts `flip` from the syndrome. The decoders share
+one interface (`fit`, `predict_flip`), so a matching decoder or a bigger code
+can be dropped in later.
+"""
+
+from typing import Optional
+
+import numpy as np
+from sklearn.neural_network import MLPClassifier
+
+
+def canonical_correction(syndrome: np.ndarray) -> np.ndarray:
+    """The error pattern with c_0 = 0 that reproduces the syndrome."""
+    s = np.asarray(syndrome, dtype=np.int8)
+    c = np.zeros((s.shape[0], s.shape[1] + 1), dtype=np.int8)
+    c[:, 1:] = np.cumsum(s, axis=1) % 2
+    return c
+
+
+def optimal_flip(data_bits: np.ndarray, logical: np.ndarray, syndrome: np.ndarray) -> np.ndarray:
+    """Training label: which of the two corrections actually fixes this shot."""
+    d = data_bits.shape[1]
+    error = data_bits ^ logical[:, None].astype(np.int8)
+    residual = error ^ canonical_correction(syndrome)
+    return (residual.sum(axis=1) > d // 2).astype(np.int8)
+
+
+def logical_failures(data_bits, logical, syndrome, flip) -> np.ndarray:
+    """True where the corrected data decodes to the wrong logical value."""
+    correction = canonical_correction(syndrome) ^ np.asarray(flip, dtype=np.int8)[:, None]
+    corrected = data_bits ^ correction
+    decoded = (corrected.sum(axis=1) > data_bits.shape[1] // 2).astype(np.int8)
+    return decoded != logical
+
+
+def physical_error_rate(data_bits, logical) -> float:
+    """Baseline: how often a single unprotected data qubit ends up wrong.
+    The code is only worth using if its logical error rate beats this."""
+    return float((data_bits != logical[:, None]).mean())
+
+
+class MinWeightDecoder:
+    """Textbook decoder: assume the fewest possible errors happened.
+    For the repetition code this is equivalent to minimum-weight perfect
+    matching under independent, identical noise."""
+    name = "Minimum-weight"
+
+    def fit(self, syndrome, labels):
+        return self
+
+    def predict_flip(self, syndrome):
+        c = canonical_correction(syndrome)
+        return (c.sum(axis=1) > c.shape[1] // 2).astype(np.int8)
+
+
+class LookupDecoder:
+    """Data-driven lookup table: for each syndrome seen in training, pick the
+    correction that worked most often. With few ancillas this is the
+    maximum-likelihood decoder for the noise it was trained on, so it is the
+    ceiling any learned decoder can reach. It does not scale: the table has
+    2**(d-1) entries."""
+    name = "Learned lookup table"
+
+    def __init__(self):
+        self.table = {}
+        self.fallback = MinWeightDecoder()
+
+    def fit(self, syndrome, labels):
+        keys = _keys(syndrome)
+        self.table = {}
+        for k in np.unique(keys):
+            self.table[int(k)] = int(round(labels[keys == k].mean()))
+        return self
+
+    def predict_flip(self, syndrome):
+        keys = _keys(syndrome)
+        default = self.fallback.predict_flip(syndrome)
+        return np.array(
+            [self.table.get(int(k), int(f)) for k, f in zip(keys, default)], dtype=np.int8
+        )
+
+
+class NeuralDecoder:
+    """Small neural network (multi-layer perceptron) mapping syndrome -> flip."""
+    name = "Neural network"
+
+    def __init__(self, hidden=(32, 32), seed: Optional[int] = 0):
+        self.model = MLPClassifier(
+            hidden_layer_sizes=hidden, max_iter=300, early_stopping=True, random_state=seed
+        )
+        self._constant = None
+
+    def fit(self, syndrome, labels):
+        if len(np.unique(labels)) < 2:          # all one class: nothing to learn
+            self._constant = int(labels[0])
+            return self
+        self._constant = None
+        self.model.fit(syndrome, labels)
+        return self
+
+    def predict_flip(self, syndrome):
+        if self._constant is not None:
+            return np.full(len(syndrome), self._constant, dtype=np.int8)
+        return self.model.predict(syndrome).astype(np.int8)
+
+
+def _keys(syndrome: np.ndarray) -> np.ndarray:
+    weights = 1 << np.arange(syndrome.shape[1])
+    return syndrome.astype(np.int64) @ weights
