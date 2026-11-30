@@ -6,7 +6,7 @@ A from-scratch quantum circuit simulator (NumPy) used to study **how well
 machine-learned decoders correct errors on a small noisy quantum chip**,
 compared with the textbook decoder.
 
-![Decoder comparison](results/decoder_comparison.png)
+![Decoder comparison](results/d5/decoder_comparison.png)
 
 ## What's in it
 
@@ -28,10 +28,15 @@ compared with the textbook decoder.
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-dev.txt    # optional: Qiskit + PyMatching cross-checks
-pytest -q                              # ~10 s
-python scripts/run_experiment.py       # ~2 min, writes results/
+pytest -q                              # ~30 s
+python scripts/run_experiment.py       # ~2 min, writes results/d5/
 python scripts/run_experiment.py --quick   # ~10 s smoke run, writes results_quick/
 ```
+
+Each experiment writes to its own folder under `results/`. The committed
+results were produced with Python 3.14, NumPy 2.5, scikit-learn 1.9,
+Matplotlib 3.11, Qiskit 2.6 and PyMatching 2.4. Seeds are fixed, but other
+library versions may shift the last digits.
 
 ## Experiment
 
@@ -74,7 +79,7 @@ Theory says a bigger code should help: if only the data qubits fail, a
 distance-*d* code fails only when more than half its qubits flip, so the
 logical error rate falls like *p*^((*d*+1)/2). In this simulation, **with the
 full noise model, d = 7 is not better than d = 5** (same scenarios and 20,000
-shots per point; data in `results_d7/`):
+shots per point; data in `results/d7/`):
 
 | Independent noise | d = 5, min-weight | d = 7, min-weight | d = 5, lookup | d = 7, lookup |
 |---|---|---|---|---|
@@ -84,14 +89,14 @@ shots per point; data in `results_d7/`):
 
 To find out why, `scripts/distance_scaling.py` compares *d* = 3, 5, 7 with
 memory noise only against the full model (min-weight decoder, 50,000 shots per
-point, `results_d7/distance_scaling.csv`):
+point, `results/distance_scaling/`):
 
 | Logical error rate, *p* = 0.04 | d = 3 | d = 5 | d = 7 |
 |---|---|---|---|
 | Memory noise only | 0.00440 | 0.00064 | 0.00004 |
 | Full noise (adds gate and readout errors at *p*/10) | 0.01102 | 0.01070 | 0.01276 |
 
-![Distance scaling](results_d7/distance_scaling.png)
+![Distance scaling](results/distance_scaling/distance_scaling.png)
 
 - **With memory noise only, the theory holds:** each step up in *d* cuts the
   logical error rate several-fold.
@@ -125,7 +130,7 @@ chip stays at 9 qubits (fresh ancillas would need 25 qubits for r = 5). The
 learned decoders and PyMatching see the whole space-time history (r × 4 bits);
 minimum-weight sees only the final round. Run with
 `python scripts/run_experiment.py --rounds 3` (7 min) or `--rounds 5` (11 min),
-d = 5, 20,000 shots per point; data in `results/`, `results_r3/`, `results_r5/`.
+d = 5, 20,000 shots per point; data in `results/d5/`, `results/d5_rounds_3/`, `results/d5_rounds_5/`.
 
 | | rounds | Min-weight (last round) | Lookup table | Neural network | Matching (PyMatching) | Lookup coverage |
 |---|---|---|---|---|---|---|
@@ -201,7 +206,7 @@ gates, no sampling. Run `python scripts/mps_benchmark.py` (45 s); data in
   exactly the same decisions as the minimum-weight decoder: identical on
   random syndromes for d = 3, 5, 7, and identical logical error rates at every
   point of the main experiment (the `Matching (PyMatching)` column in
-  `results/results.csv`). With several rounds it also uses the time direction
+  `results/d5/results.csv`). With several rounds it also uses the time direction
   (see below).
 
 ## Limitations (honest scope)

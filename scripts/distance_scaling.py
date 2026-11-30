@@ -12,7 +12,7 @@ minimum-weight decoder and independent noise, for d = 3, 5, 7.
   * "full noise":         p_idle = p, p_gate = p/10, p_meas = p/10
                           (the "Independent noise" scenario of run_experiment.py)
 
-Writes results_d7/distance_scaling.csv and results_d7/distance_scaling.png.
+Writes results/distance_scaling/distance_scaling.csv and .png.
 
 Usage:  python scripts/distance_scaling.py [--shots 50000]  (about 15 min, mostly d=7)
 """
@@ -59,7 +59,7 @@ def logical_error_rate(d, noise, shots, seed):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--shots", type=int, default=50000)
-    parser.add_argument("--out", default="results_d7")
+    parser.add_argument("--out", default=os.path.join("results", "distance_scaling"))
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
 

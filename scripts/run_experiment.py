@@ -10,9 +10,10 @@ whole space-time history, while minimum-weight looks only at the final round.
 If PyMatching is installed (requirements-dev.txt), a matching decoder that uses
 the whole history is included too.
 
-Outputs <out>/results.csv and <out>/decoder_comparison.png.
+Outputs <out>/results.csv and <out>/decoder_comparison.png, where <out> defaults
+to results/d<d> (one round) or results/d<d>_rounds_<r>.
 
-Usage:  python scripts/run_experiment.py [--shots 20000] [--d 5] [--rounds 1] [--out results]
+Usage:  python scripts/run_experiment.py [--shots 20000] [--d 5] [--rounds 1] [--out DIR]
         python scripts/run_experiment.py --quick     # ~10 s smoke run
 """
 
@@ -113,15 +114,16 @@ def main(argv=None):
     parser.add_argument("--d", type=int, default=5)
     parser.add_argument("--rounds", type=int, default=1, help="syndrome measurement rounds")
     parser.add_argument("--out", default=None,
-                        help="output folder (default: results, or results_quick with --quick)")
+                        help="output folder (default: results/d<d>[_rounds_<r>], "
+                             "or results_quick with --quick)")
     parser.add_argument("--quick", action="store_true",
                         help=f"smoke run: {QUICK_SHOTS} shots and p in {QUICK_PS}")
     args = parser.parse_args(argv)
     if args.quick:
         args.shots = QUICK_SHOTS
     if args.out is None:                    # never let a quick run overwrite real results
-        args.out = "results_quick" if args.quick else (
-            "results" if args.rounds == 1 else f"results_r{args.rounds}")
+        args.out = "results_quick" if args.quick else os.path.join(
+            "results", f"d{args.d}" if args.rounds == 1 else f"d{args.d}_rounds_{args.rounds}")
 
     os.makedirs(args.out, exist_ok=True)
     code = RepetitionCode(args.d, rounds=args.rounds)
