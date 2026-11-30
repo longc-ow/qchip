@@ -55,6 +55,8 @@ class StatevectorSimulator:
         measurements this is just (shots, n_qubits).
         """
         noise = noise or NoiseModel.noiseless()
+        if shots == 0:                       # e.g. no shots happened to store logical 1
+            return np.zeros((0, circuit.n_mid_measurements + circuit.n_qubits), dtype=np.int8)
         rng = np.random.default_rng(seed)
         out = []
         remaining = shots

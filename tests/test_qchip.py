@@ -50,6 +50,15 @@ def test_state_stays_normalised():
     assert np.isclose(np.linalg.norm(sim.statevector(c)), 1)
 
 
+def test_zero_shots_returns_empty_array():
+    """Regression: run(shots=0) used to crash. The experiment can ask for 0
+    shots of one logical value when the total shot count is small."""
+    bits = sim.run(Circuit(3).h(0), shots=0)
+    assert bits.shape == (0, 3) and bits.dtype == np.int8
+    with_records = Circuit(2).measure_reset(1)
+    assert sim.run(with_records, shots=0).shape == (0, 3)
+
+
 def test_invalid_qubits_rejected():
     with pytest.raises(ValueError):
         Circuit(2).cnot(0, 0)
