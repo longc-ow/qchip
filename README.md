@@ -18,14 +18,15 @@ compared with the textbook decoder.
 | `qchip/repetition.py` | Distance-*d* bit-flip repetition code (encode → idle → syndrome extraction) |
 | `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
-| `tests/` | 19 tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour |
+| `tests/` | Tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour |
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
 pytest -q                              # ~1 s
-python scripts/run_experiment.py       # ~1.5 min, writes results/
+python scripts/run_experiment.py       # ~2 min, writes results/
+python scripts/run_experiment.py --quick   # ~10 s smoke run, writes results_quick/
 ```
 
 ## Experiment
@@ -52,15 +53,16 @@ by the simulator.
 - **Learned decoders beat minimum-weight decoding where its assumptions break.**
   Minimum-weight assumes syndromes are measured perfectly and that all qubits
   are equally reliable.
-  - Independent noise, low *p*: ~20% fewer logical errors (0.0100 vs 0.0126 at
+  - Independent noise, low *p*: ~19% fewer logical errors (0.0099 vs 0.0122 at
     *p* = 0.04), because the learned decoders account for errors during syndrome
     measurement itself.
-  - One bad qubit, high *p*: up to ~11% fewer logical errors (0.0701 vs 0.0792
+  - One bad qubit, high *p*: up to ~12% fewer logical errors (0.0709 vs 0.0801
     at *p* = 0.10).
-  - Correlated crosstalk: small gains (≤ 3%).
+  - Correlated crosstalk: small gains (≤ 4%).
 - The neural network tracks the lookup-table decoder closely, but is
-  occasionally slightly worse (e.g. independent noise at *p* = 0.16) due to
-  training noise.
+  sometimes worse because of training noise: e.g. independent noise at
+  *p* = 0.13 (0.0721 vs 0.0691), and one bad qubit at *p* = 0.02 (0.0077 vs
+  0.0066, a gap of about 2 standard errors).
 
 ## Limitations (honest scope)
 

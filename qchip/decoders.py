@@ -12,9 +12,11 @@ one interface (`fit`, `predict_flip`), so a matching decoder or a bigger code
 can be dropped in later.
 """
 
+import warnings
 from typing import Optional
 
 import numpy as np
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.neural_network import MLPClassifier
 
 
@@ -90,21 +92,38 @@ class LookupDecoder:
 
 
 class NeuralDecoder:
-    """Small neural network (multi-layer perceptron) mapping syndrome -> flip."""
+    """Small neural network (multi-layer perceptron) mapping syndrome -> flip.
+
+    Training uses early stopping: 10% of the training shots are held out and
+    training stops once accuracy on them stops improving. If it instead runs
+    out of iterations, scikit-learn raises a ConvergenceWarning. We catch only
+    that warning (other warnings still show) and record it in `self.converged`
+    so the experiment can report it instead of hiding it.
+    """
     name = "Neural network"
 
-    def __init__(self, hidden=(32, 32), seed: Optional[int] = 0):
+    def __init__(self, hidden=(32, 32), seed: Optional[int] = 0, max_iter: int = 500):
         self.model = MLPClassifier(
-            hidden_layer_sizes=hidden, max_iter=300, early_stopping=True, random_state=seed
+            hidden_layer_sizes=hidden, max_iter=max_iter, early_stopping=True,
+            random_state=seed,
         )
         self._constant = None
+        self.converged = True
 
     def fit(self, syndrome, labels):
         if len(np.unique(labels)) < 2:          # all one class: nothing to learn
             self._constant = int(labels[0])
             return self
         self._constant = None
-        self.model.fit(syndrome, labels)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")      # record every warning raised by fit()
+            self.model.fit(syndrome, labels)
+        self.converged = True
+        for w in caught:
+            if issubclass(w.category, ConvergenceWarning):
+                self.converged = False           # remembered, not printed
+            else:                                # anything else is passed on unchanged
+                warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
         return self
 
     def predict_flip(self, syndrome):

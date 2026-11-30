@@ -1,25 +1,25 @@
 scenario,p,physical,Minimum-weight,Learned lookup table,Neural network
-Independent noise,0.01,0.01348,0.00235,0.002,0.00215
-Independent noise,0.02,0.02791,0.00545,0.00445,0.00505
-Independent noise,0.04,0.05461,0.01255,0.01,0.01
-Independent noise,0.06,0.08039,0.02075,0.01975,0.01975
-Independent noise,0.08,0.10767,0.0311,0.03135,0.03135
-Independent noise,0.1,0.13414,0.04535,0.04535,0.04625
-Independent noise,0.13,0.16999,0.06905,0.06905,0.06905
-Independent noise,0.16,0.20194,0.09005,0.09005,0.09485
-One bad qubit (5x error rate),0.01,0.02205,0.00295,0.0028,0.0028
-One bad qubit (5x error rate),0.02,0.04555,0.00675,0.00675,0.00715
-One bad qubit (5x error rate),0.04,0.08721,0.01765,0.01805,0.01805
-One bad qubit (5x error rate),0.06,0.12693,0.03165,0.03165,0.0318
-One bad qubit (5x error rate),0.08,0.16804,0.0526,0.05135,0.05135
-One bad qubit (5x error rate),0.1,0.20793,0.0792,0.07005,0.07425
-One bad qubit (5x error rate),0.13,0.23452,0.1096,0.0996,0.103
-One bad qubit (5x error rate),0.16,0.26472,0.14415,0.1367,0.1367
-Correlated crosstalk,0.01,0.02169,0.003,0.003,0.00285
-Correlated crosstalk,0.02,0.04386,0.00895,0.00855,0.00855
-Correlated crosstalk,0.04,0.08551,0.02325,0.02245,0.02245
-Correlated crosstalk,0.06,0.12428,0.04315,0.0426,0.0426
-Correlated crosstalk,0.08,0.16158,0.0665,0.06535,0.0689
-Correlated crosstalk,0.1,0.19316,0.09275,0.09265,0.09045
-Correlated crosstalk,0.13,0.23877,0.13205,0.12875,0.13005
-Correlated crosstalk,0.16,0.28087,0.1764,0.17205,0.17365
+Independent noise,0.01,0.01339,0.00225,0.00175,0.00195
+Independent noise,0.02,0.02784,0.0052,0.0042,0.0042
+Independent noise,0.04,0.05429,0.01215,0.00985,0.00985
+Independent noise,0.06,0.08048,0.02105,0.0198,0.0198
+Independent noise,0.08,0.10741,0.03045,0.03045,0.03115
+Independent noise,0.1,0.13391,0.04585,0.04585,0.047
+Independent noise,0.13,0.17007,0.0691,0.0691,0.0721
+Independent noise,0.16,0.20157,0.0911,0.0911,0.0911
+One bad qubit (5x error rate),0.01,0.02191,0.0028,0.003,0.00275
+One bad qubit (5x error rate),0.02,0.04554,0.0066,0.0066,0.0077
+One bad qubit (5x error rate),0.04,0.0876,0.0175,0.0175,0.01805
+One bad qubit (5x error rate),0.06,0.1264,0.03055,0.03055,0.03055
+One bad qubit (5x error rate),0.08,0.16771,0.0517,0.05025,0.05025
+One bad qubit (5x error rate),0.1,0.20931,0.0801,0.07085,0.07265
+One bad qubit (5x error rate),0.13,0.23441,0.1085,0.10055,0.10055
+One bad qubit (5x error rate),0.16,0.26425,0.14525,0.13545,0.138
+Correlated crosstalk,0.01,0.02159,0.00275,0.00275,0.00275
+Correlated crosstalk,0.02,0.04398,0.0094,0.009,0.009
+Correlated crosstalk,0.04,0.08471,0.02375,0.02295,0.02295
+Correlated crosstalk,0.06,0.12407,0.0427,0.0418,0.0442
+Correlated crosstalk,0.08,0.16101,0.06645,0.06475,0.06475
+Correlated crosstalk,0.1,0.19246,0.0923,0.09135,0.08975
+Correlated crosstalk,0.13,0.23812,0.1305,0.1277,0.12695
+Correlated crosstalk,0.16,0.28164,0.17625,0.1715,0.1715

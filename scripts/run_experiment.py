@@ -7,7 +7,8 @@ For each scenario and each physical error rate p:
 
 Outputs results/results.csv and results/decoder_comparison.png.
 
-Usage:  python scripts/run_experiment.py [--shots 20000] [--d 5]
+Usage:  python scripts/run_experiment.py [--shots 20000] [--d 5] [--out results]
+        python scripts/run_experiment.py --quick     # ~10 s smoke run
 """
 
 import argparse
@@ -48,32 +49,56 @@ def scenarios(code: RepetitionCode):
 
 
 def simulate(sim, code, noise, shots, seed):
+    """Simulate `shots` noisy runs of the code with a random logical value each.
+
+    The simulator runs one circuit at a time, so we simulate all the logical-0
+    shots, then all the logical-1 shots, stack them, and shuffle the rows with
+    one random permutation (applied identically to data, syndrome and the
+    logical labels). Every step uses a seed, so results are reproducible.
+    """
     rng = np.random.default_rng(seed)
-    logical = rng.integers(0, 2, size=shots).astype(np.int8)
-    data, syn = [], []
+    n_ones = int(rng.binomial(shots, 0.5))      # how many shots store logical 1
+    counts = {0: shots - n_ones, 1: n_ones}
+
+    data, syn, logical = [], [], []
     for value in (0, 1):
-        n = int((logical == value).sum())
-        bits = sim.run(code.circuit(value), shots=n, noise=noise, seed=seed * 10 + value)
+        bits = sim.run(code.circuit(value), shots=counts[value], noise=noise,
+                       seed=seed * 10 + value)
         d_, s_ = code.split(bits)
         data.append(d_)
         syn.append(s_)
-    order = np.argsort(np.argsort(logical, kind="stable"), kind="stable")
-    data = np.concatenate(data)[order]
-    syn = np.concatenate(syn)[order]
+        logical.append(np.full(counts[value], value, dtype=np.int8))
+
+    shuffle = rng.permutation(shots)
+    data = np.concatenate(data)[shuffle]
+    syn = np.concatenate(syn)[shuffle]
+    logical = np.concatenate(logical)[shuffle]
     return data, syn, logical
 
 
-def main():
+FULL_PS = [0.01, 0.02, 0.04, 0.06, 0.08, 0.10, 0.13, 0.16]
+QUICK_PS = [0.02, 0.06, 0.13]
+QUICK_SHOTS = 2000
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--shots", type=int, default=20000, help="shots for train AND for test")
     parser.add_argument("--d", type=int, default=5)
-    parser.add_argument("--out", default="results")
-    args = parser.parse_args()
+    parser.add_argument("--out", default=None,
+                        help="output folder (default: results, or results_quick with --quick)")
+    parser.add_argument("--quick", action="store_true",
+                        help=f"smoke run: {QUICK_SHOTS} shots and p in {QUICK_PS}")
+    args = parser.parse_args(argv)
+    if args.quick:
+        args.shots = QUICK_SHOTS
+    if args.out is None:                    # never let a quick run overwrite real results
+        args.out = "results_quick" if args.quick else "results"
 
     os.makedirs(args.out, exist_ok=True)
     code = RepetitionCode(args.d)
     sim = StatevectorSimulator()
-    ps = [0.01, 0.02, 0.04, 0.06, 0.08, 0.10, 0.13, 0.16]
+    ps = QUICK_PS if args.quick else FULL_PS
     rows = []
     t0 = time.time()
 
@@ -91,6 +116,9 @@ def main():
                 dec.fit(tr_syn, labels)
                 fails = logical_failures(te_data, te_log, te_syn, dec.predict_flip(te_syn))
                 row[dec.name] = float(fails.mean())
+                if not getattr(dec, "converged", True):
+                    print(f"  note: {dec.name} hit max_iter without converging "
+                          f"({name}, p={p})")
             rows.append(row)
             print(f"[{time.time() - t0:6.1f}s] {name:32s} p={p:.2f}  "
                   f"phys={row['physical']:.4f}  "
@@ -104,6 +132,7 @@ def main():
         writer.writerows(rows)
 
     plot(rows, ps, args, os.path.join(args.out, "decoder_comparison.png"))
+    return rows
 
 
 def plot(rows, ps, args, path):
