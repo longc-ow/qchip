@@ -1,0 +1,5 @@
+# Optional extras for cross-checks. The core project and its tests do not need these;
+# tests that use them are skipped when they are missing.
+-r requirements.txt
+qiskit>=1.0
+pymatching>=2.0

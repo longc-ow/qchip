@@ -153,3 +153,57 @@ def _keys(syndrome: np.ndarray) -> np.ndarray:
     weights = 1 << np.arange(syndrome.shape[1])
     return syndrome.astype(np.int64) @ weights
 
+
+class MatchingDecoder:
+    """Minimum-weight perfect matching, using the PyMatching library.
+
+    This is the standard decoder in the error-correction literature, included
+    as an independent cross-check. PyMatching is an optional dependency
+    (requirements-dev.txt); it is imported only when this class is used.
+
+    How it works: each parity check is a node in a graph and each data qubit is
+    an edge between the two checks it touches (the end qubits connect to a
+    boundary). A flipped check is a "defect"; matching pairs up defects along
+    the cheapest set of edges, and those edges are the correction.
+
+    With several rounds the graph gets a time direction: the decoder sees
+    *detection events* (where a check's value changed from the previous round),
+    and a vertical "timelike" edge between rounds stands for a measurement
+    error. All edges have equal weight here, so this is plain minimum-weight
+    matching in space and time. With rounds=1 it gives exactly the same answers
+    as MinWeightDecoder (checked in the tests).
+
+    PyMatching assumes the final round is measured perfectly, which is not quite
+    true in our simulation (ancilla readout is noisy). Like the other decoders,
+    it is scored against the final round's syndrome.
+    """
+    name = "Matching (PyMatching)"
+
+    def __init__(self, d: int, rounds: int = 1):
+        import pymatching                                   # optional dependency
+        self.d, self.rounds = d, rounds
+        n_checks = d - 1
+        check_matrix = np.zeros((n_checks, d), dtype=np.uint8)
+        for i in range(n_checks):                           # check i watches data i, i+1
+            check_matrix[i, i] = check_matrix[i, i + 1] = 1
+        self.matching = pymatching.Matching.from_check_matrix(
+            check_matrix, repetitions=rounds if rounds > 1 else None)
+
+    def fit(self, syndrome, labels):
+        return self                                         # nothing to learn
+
+    def predict_flip(self, syndrome):
+        n_checks = self.d - 1
+        history = np.asarray(syndrome, dtype=np.uint8).reshape(-1, self.rounds, n_checks)
+        # Detection events: round 0 as measured, then changes between rounds.
+        events = history.copy()
+        events[:, 1:] ^= history[:, :-1]
+        flips = np.empty(len(history), dtype=np.int8)
+        for i, ev in enumerate(events):
+            ev = ev.T if self.rounds > 1 else ev[0]         # PyMatching wants (checks, rounds)
+            correction = self.matching.decode(ev)
+            # The correction reproduces the final syndrome, so it is either the
+            # canonical correction (which has no flip on qubit 0) or its
+            # complement. Its bit 0 tells us which.
+            flips[i] = correction[0]
+        return flips

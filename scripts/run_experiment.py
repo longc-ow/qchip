@@ -7,6 +7,8 @@ For each scenario and each physical error rate p:
 
 With --rounds r the syndrome is measured r times; the learned decoders see the
 whole space-time history, while minimum-weight looks only at the final round.
+If PyMatching is installed (requirements-dev.txt), a matching decoder that uses
+the whole history is included too.
 
 Outputs <out>/results.csv and <out>/decoder_comparison.png.
 
@@ -31,14 +33,23 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from qchip import StatevectorSimulator, NoiseModel                       # noqa: E402
 from qchip.repetition import RepetitionCode                               # noqa: E402
 from qchip.decoders import (                                              # noqa: E402
-    MinWeightDecoder, LookupDecoder, NeuralDecoder,
+    MinWeightDecoder, LookupDecoder, NeuralDecoder, MatchingDecoder,
     optimal_flip, logical_failures, physical_error_rate,
 )
+
+try:
+    import pymatching  # noqa: F401                                        # optional extra
+    HAVE_PYMATCHING = True
+except ImportError:
+    HAVE_PYMATCHING = False
 
 
 def make_decoders(code: RepetitionCode):
     """Fresh, untrained decoders for one data point."""
-    return [MinWeightDecoder(code.n_checks), LookupDecoder(code.n_checks), NeuralDecoder()]
+    decoders = [MinWeightDecoder(code.n_checks), LookupDecoder(code.n_checks), NeuralDecoder()]
+    if HAVE_PYMATCHING:
+        decoders.append(MatchingDecoder(code.d, code.rounds))
+    return decoders
 
 
 def scenarios(code: RepetitionCode):
@@ -164,7 +175,9 @@ def plot(rows, ps, args, path):
         ("Minimum-weight", "Minimum-weight decoder", "#1f77b4", "-", "s"),
         ("Learned lookup table", "Learned lookup table", "#2ca02c", ":", "^"),
         ("Neural network", "Neural network decoder", "#d62728", "-", "D"),
+        ("Matching (PyMatching)", "Matching (PyMatching)", "#ff7f0e", "--", "v"),
     ]
+    series = [s for s in series if s[0] in rows[0]]       # matching only if it ran
     fig, axes = plt.subplots(1, len(names), figsize=(5 * len(names), 4.3), sharey=True)
     for ax, name in zip(axes, names):
         sub = [r for r in rows if r["scenario"] == name]

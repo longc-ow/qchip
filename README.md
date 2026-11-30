@@ -16,16 +16,17 @@ compared with the textbook decoder.
 | `qchip/noise.py` | Stochastic Pauli noise: gate errors, per-qubit memory errors, correlated crosstalk between neighbours, readout errors |
 | `qchip/entanglement.py` | Schmidt decomposition and entanglement entropy via **SVD** of the reshaped state |
 | `qchip/repetition.py` | Distance-*d* bit-flip repetition code (encode → idle → syndrome extraction) |
-| `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder |
+| `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, and a PyMatching (minimum-weight perfect matching) decoder for cross-checks |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
 | `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
-| `tests/` | Tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour |
+| `tests/` | Tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour, plus cross-checks against Qiskit and PyMatching (skipped if those aren't installed) |
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-pytest -q                              # ~1 s
+pip install -r requirements-dev.txt    # optional: Qiskit + PyMatching cross-checks
+pytest -q                              # ~10 s
 python scripts/run_experiment.py       # ~2 min, writes results/
 python scripts/run_experiment.py --quick   # ~10 s smoke run, writes results_quick/
 ```
@@ -113,6 +114,19 @@ Making larger codes pay off would need fault-tolerant state preparation (e.g.
 preparing |0_L> directly, which needs no CNOT fan-out, or verifying the
 encoding with extra checks).
 
+### Cross-checks against standard tools
+
+- **Simulator vs Qiskit:** for 10 random circuits (2–5 qubits, 25 gates each,
+  including random two-qubit unitaries), the state vector matches Qiskit's
+  `Statevector` to 1e-10. Qiskit orders qubits the other way round
+  (little-endian), so the test reverses the qubit axes before comparing.
+- **Decoders vs PyMatching:** for a single round, the PyMatching decoder gives
+  exactly the same decisions as the minimum-weight decoder: identical on
+  random syndromes for d = 3, 5, 7, and identical logical error rates at every
+  point of the main experiment (the `Matching (PyMatching)` column in
+  `results/results.csv`). With several rounds it also uses the time direction
+  (see below).
+
 ## Limitations (honest scope)
 
 - **The repetition code only protects against bit flips**, not phase flips. It
@@ -132,6 +146,6 @@ encoding with extra checks).
 - [ ] Repeated syndrome rounds (decode in space *and* time)
 - [ ] Matrix-product-state backend using truncated SVD to scale to 30–50 qubits
 - [ ] Distance-3 surface code (corrects bit and phase flips)
-- [ ] Compare against minimum-weight perfect matching via PyMatching
+- [x] Compare against minimum-weight perfect matching via PyMatching
 - [ ] Noise drift: train on one noise level, test on another
-- [ ] Cross-check the simulator against Qiskit
+- [x] Cross-check the simulator against Qiskit
