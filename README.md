@@ -114,6 +114,55 @@ Making larger codes pay off would need fault-tolerant state preparation (e.g.
 preparing |0_L> directly, which needs no CNOT fan-out, or verifying the
 encoding with extra checks).
 
+### Repeated syndrome rounds
+
+Real experiments measure the syndrome many times. `RepetitionCode(d, rounds=r)`
+repeats *idle → extract syndrome → measure and reset the ancillas* r times.
+The ancillas are reused via a mid-circuit measure-and-reset operation, so the
+chip stays at 9 qubits (fresh ancillas would need 25 qubits for r = 5). The
+learned decoders and PyMatching see the whole space-time history (r × 4 bits);
+minimum-weight sees only the final round. Run with
+`python scripts/run_experiment.py --rounds 3` (7 min) or `--rounds 5` (11 min),
+d = 5, 20,000 shots per point; data in `results/`, `results_r3/`, `results_r5/`.
+
+| | rounds | Min-weight (last round) | Lookup table | Neural network | Matching (PyMatching) | Lookup coverage |
+|---|---|---|---|---|---|---|
+| Independent, *p* = 0.02 | 1 | 0.00520 | 0.00420 | 0.00420 | 0.00520 | 100% |
+| | 3 | 0.00735 | 0.00590 | 0.00585 | **0.00555** | 99% |
+| | 5 | 0.01440 | 0.01220 | 0.00985 | **0.00660** | 97% |
+| Independent, *p* = 0.10 | 5 | 0.26160 | 0.21485 | 0.18305 | **0.13880** | 59% |
+| Crosstalk, *p* = 0.04 | 1 | 0.02375 | 0.02295 | 0.02295 | 0.02375 | 100% |
+| | 3 | 0.08655 | **0.05765** | 0.06185 | 0.07655 | 98% |
+| | 5 | 0.15785 | 0.10805 | **0.10785** | 0.12515 | 89% |
+
+*Lookup coverage* is the share of test shots whose full syndrome history
+appeared in training; unseen ones fall back to minimum-weight.
+
+- **Logical error rates rise with r** because the data sits through r noisy
+  idle steps. Compare decoders within a row, not across rounds.
+- **The neural network starts to matter once the lookup table runs out of
+  data.** At r = 5 the history has 2^20 possible values and coverage falls
+  (to 27% at *p* = 0.16). There the network beats the table by 11–19% for
+  independent noise and one bad qubit at *p* = 0.02–0.10. At r = 3 (coverage
+  ≥ 95%) the table is about as good or better (the network is never more than
+  2% ahead), and at the lowest *p* the network is clearly worse (0.00360 vs 0.00245 at *p* = 0.01), probably because so few
+  training shots contain any errors.
+- **But matching beats both learned decoders when its assumptions hold.**
+  Under independent noise and with one bad qubit at r = 5, PyMatching (no
+  training at all) has 5–49% fewer logical errors than the network at every
+  *p* ≤ 0.10, e.g. 0.00660 vs 0.00985 (33% fewer) under independent noise at
+  *p* = 0.02. The network here is a
+  small, untuned MLP trained on 20,000 shots.
+- **Under correlated crosstalk the learned decoders beat matching**, which
+  assumes errors are independent: 25% fewer logical errors at r = 3
+  (0.05765 vs 0.07655) and 14% at r = 5 (0.10785 vs 0.12515), at *p* = 0.04.
+- Using the history matters: at r = 5 and *p* = 0.04 (independent noise),
+  minimum-weight on the last round alone makes 2.3× as many logical errors
+  as matching (0.06145 vs 0.02650).
+- Caveats: matching uses uniform edge weights (not tuned to the actual error
+  rates) and assumes a perfect final round; the network was not tuned for the
+  larger input. Both could be improved, and the comparison could change.
+
 ### Cross-checks against standard tools
 
 - **Simulator vs Qiskit:** for 10 random circuits (2–5 qubits, 25 gates each,
@@ -131,19 +180,20 @@ encoding with extra checks).
 
 - **The repetition code only protects against bit flips**, not phase flips. It
   is a stepping stone to codes like the surface code, not a full quantum code.
-- **With 4 syndrome bits there are only 16 possible syndromes**, so the lookup
-  table *is* the optimal decoder for the training noise and the neural network
-  cannot beat it. The network matters for larger codes where a table becomes
-  impossibly big (2^(number of checks)). This project establishes the pipeline;
-  scaling it up is the point of the next stage.
-- One round of syndrome measurement; real experiments repeat it many times.
+- **With one round and 4 syndrome bits there are only 16 possible syndromes**,
+  so the lookup table *is* the optimal decoder for the training noise and the
+  neural network cannot beat it. The network only starts to win once the
+  syndrome space outgrows the training data (5 rounds, see above), and even
+  then PyMatching wins whenever its independence assumption holds.
+- Repeated rounds are covered only up to r = 5 at d = 5, with 20,000 shots
+  per point.
 - Noise is a Pauli approximation, not a full physical model of a device.
 - Differences under ~5% at a single point are within statistical noise
   (standard error ≈ √(rate/20000)).
 
 ## Roadmap
 
-- [ ] Repeated syndrome rounds (decode in space *and* time)
+- [x] Repeated syndrome rounds (decode in space *and* time)
 - [ ] Matrix-product-state backend using truncated SVD to scale to 30–50 qubits
 - [ ] Distance-3 surface code (corrects bit and phase flips)
 - [x] Compare against minimum-weight perfect matching via PyMatching
