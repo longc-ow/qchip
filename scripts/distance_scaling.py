@@ -29,11 +29,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, HERE)
 
 from qchip import StatevectorSimulator, NoiseModel                       # noqa: E402
 from qchip.repetition import RepetitionCode                               # noqa: E402
 from qchip.decoders import MinWeightDecoder, logical_failures             # noqa: E402
+from run_experiment import batch_size                                     # noqa: E402
 
 PS = [0.01, 0.02, 0.04, 0.08]
 DISTANCES = [3, 5, 7]
@@ -47,7 +50,7 @@ def logical_error_rate(d, noise, shots, seed):
     """Store logical 0, run the noisy memory experiment, decode, count failures.
     (The code treats 0 and 1 symmetrically, so logical 0 alone is enough.)"""
     code = RepetitionCode(d)
-    sim = StatevectorSimulator(max_batch=max(1, min(4096, 2 ** 22 // 2 ** code.n_qubits)))
+    sim = StatevectorSimulator(max_batch=batch_size(code.n_qubits))
     data, syn = code.split(sim.run(code.circuit(0), shots=shots, noise=noise, seed=seed))
     logical = np.zeros(shots, dtype=np.int8)
     return float(logical_failures(data, logical, syn, MinWeightDecoder().predict_flip(syn)).mean())

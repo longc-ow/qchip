@@ -17,8 +17,6 @@ Supported noise sources:
 from dataclasses import dataclass, field
 from typing import Dict, Sequence, Tuple, Union
 
-import numpy as np
-
 
 @dataclass
 class NoiseModel:
