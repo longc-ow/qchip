@@ -1,0 +1,39 @@
+scenario,model,params,val_error,selected
+Independent noise,Neural network,"hidden=(32, 32), alpha=0.0001",0.0376,False
+Independent noise,Neural network,"hidden=(32, 32), alpha=0.001",0.03785,False
+Independent noise,Neural network,"hidden=(32, 32), alpha=0.01",0.03625,False
+Independent noise,Neural network,"hidden=(64, 64), alpha=0.0001",0.03435,False
+Independent noise,Neural network,"hidden=(64, 64), alpha=0.001",0.03485,False
+Independent noise,Neural network,"hidden=(64, 64), alpha=0.01",0.0343,False
+Independent noise,Neural network,"hidden=(128, 128), alpha=0.0001",0.0356,False
+Independent noise,Neural network,"hidden=(128, 128), alpha=0.001",0.03415,False
+Independent noise,Neural network,"hidden=(128, 128), alpha=0.01",0.03375,True
+Independent noise,Logistic regression,C=0.01,0.1354,False
+Independent noise,Logistic regression,C=0.1,0.1203,False
+Independent noise,Logistic regression,C=1.0,0.11965,False
+Independent noise,Logistic regression,C=10.0,0.11925,True
+Independent noise,Gradient boosting,"learning_rate=0.05, max_leaf_nodes=15",0.038,False
+Independent noise,Gradient boosting,"learning_rate=0.05, max_leaf_nodes=31",0.0319,True
+Independent noise,Gradient boosting,"learning_rate=0.1, max_leaf_nodes=15",0.0353,False
+Independent noise,Gradient boosting,"learning_rate=0.1, max_leaf_nodes=31",0.0333,False
+Independent noise,Gradient boosting,"learning_rate=0.2, max_leaf_nodes=15",0.0372,False
+Independent noise,Gradient boosting,"learning_rate=0.2, max_leaf_nodes=31",0.0332,False
+Correlated crosstalk,Neural network,"hidden=(32, 32), alpha=0.0001",0.1009,False
+Correlated crosstalk,Neural network,"hidden=(32, 32), alpha=0.001",0.1038,False
+Correlated crosstalk,Neural network,"hidden=(32, 32), alpha=0.01",0.1008,False
+Correlated crosstalk,Neural network,"hidden=(64, 64), alpha=0.0001",0.09845,False
+Correlated crosstalk,Neural network,"hidden=(64, 64), alpha=0.001",0.1055,False
+Correlated crosstalk,Neural network,"hidden=(64, 64), alpha=0.01",0.10115,False
+Correlated crosstalk,Neural network,"hidden=(128, 128), alpha=0.0001",0.09785,False
+Correlated crosstalk,Neural network,"hidden=(128, 128), alpha=0.001",0.0966,False
+Correlated crosstalk,Neural network,"hidden=(128, 128), alpha=0.01",0.0949,True
+Correlated crosstalk,Logistic regression,C=0.01,0.2296,False
+Correlated crosstalk,Logistic regression,C=0.1,0.22,True
+Correlated crosstalk,Logistic regression,C=1.0,0.2207,False
+Correlated crosstalk,Logistic regression,C=10.0,0.2207,False
+Correlated crosstalk,Gradient boosting,"learning_rate=0.05, max_leaf_nodes=15",0.1041,False
+Correlated crosstalk,Gradient boosting,"learning_rate=0.05, max_leaf_nodes=31",0.0934,True
+Correlated crosstalk,Gradient boosting,"learning_rate=0.1, max_leaf_nodes=15",0.0997,False
+Correlated crosstalk,Gradient boosting,"learning_rate=0.1, max_leaf_nodes=31",0.09805,False
+Correlated crosstalk,Gradient boosting,"learning_rate=0.2, max_leaf_nodes=15",0.09725,False
+Correlated crosstalk,Gradient boosting,"learning_rate=0.2, max_leaf_nodes=31",0.09505,False

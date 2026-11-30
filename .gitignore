@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 .venv/
 results_quick/
+results_ml_quick/
 
 # Personal notes (not part of the project)
 CLAUDE.md

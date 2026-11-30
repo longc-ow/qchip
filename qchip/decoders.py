@@ -116,13 +116,18 @@ class NeuralDecoder:
     out of iterations, scikit-learn raises a ConvergenceWarning. We catch only
     that warning (other warnings still show) and record it in `self.converged`
     so the experiment can report it instead of hiding it.
+
+    `alpha` is the L2 penalty on the weights (regularisation: larger values
+    push the network towards simpler functions, which helps when training
+    data is scarce). The default 1e-4 is scikit-learn's own default.
     """
     name = "Neural network"
 
-    def __init__(self, hidden=(32, 32), seed: Optional[int] = 0, max_iter: int = 500):
+    def __init__(self, hidden=(32, 32), seed: Optional[int] = 0, max_iter: int = 500,
+                 alpha: float = 1e-4):
         self.model = MLPClassifier(
             hidden_layer_sizes=hidden, max_iter=max_iter, early_stopping=True,
-            random_state=seed,
+            random_state=seed, alpha=alpha,
         )
         self._constant = None
         self.converged = True
@@ -141,6 +146,33 @@ class NeuralDecoder:
                 self.converged = False           # remembered, not printed
             else:                                # anything else is passed on unchanged
                 warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
+        return self
+
+    def predict_flip(self, syndrome):
+        if self._constant is not None:
+            return np.full(len(syndrome), self._constant, dtype=np.int8)
+        return self.model.predict(syndrome).astype(np.int8)
+
+
+class ClassifierDecoder:
+    """Wrap any scikit-learn classifier as a decoder (syndrome -> flip).
+
+    Used to compare model families on the same task, e.g. logistic regression
+    (a linear baseline: it can only weigh each syndrome bit independently, so
+    it cannot represent parity-like rules) or gradient-boosted trees.
+    """
+
+    def __init__(self, model, name: str):
+        self.model = model
+        self.name = name
+        self._constant = None
+
+    def fit(self, syndrome, labels):
+        if len(np.unique(labels)) < 2:          # all one class: nothing to learn
+            self._constant = int(labels[0])
+            return self
+        self._constant = None
+        self.model.fit(syndrome, labels)
         return self
 
     def predict_flip(self, syndrome):

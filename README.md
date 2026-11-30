@@ -16,10 +16,11 @@ compared with the textbook decoder.
 | `qchip/noise.py` | Stochastic Pauli noise: gate errors, per-qubit memory errors, correlated crosstalk between neighbours, readout errors |
 | `qchip/entanglement.py` | Schmidt decomposition and entanglement entropy via **SVD** of the reshaped state |
 | `qchip/repetition.py` | Distance-*d* bit-flip repetition code (encode → idle → syndrome extraction) |
-| `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, and a PyMatching (minimum-weight perfect matching) decoder for cross-checks |
+| `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, a wrapper for any scikit-learn classifier, and a PyMatching (minimum-weight perfect matching) decoder |
 | `qchip/mps.py` | Matrix-product-state simulator: two-qubit gates split by **truncated SVD**, so low-entanglement circuits scale to 50 qubits |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
 | `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
+| `scripts/ml_study.py` | Learning curves, validation-set hyperparameter search across model families, and a noise-drift test |
 | `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
 | `tests/` | Tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour, plus cross-checks against Qiskit and PyMatching (skipped if those aren't installed) |
 
@@ -159,7 +160,9 @@ appeared in training; unseen ones fall back to minimum-weight.
   training at all) has 5–49% fewer logical errors than the network at every
   *p* ≤ 0.10, e.g. 0.00660 vs 0.00985 (33% fewer) under independent noise at
   *p* = 0.02. The network here is a
-  small, untuned MLP trained on 20,000 shots.
+  small, untuned MLP trained on 20,000 shots; tuning it and giving it 5× more
+  data narrows the gap but doesn't close it (see the machine-learning study
+  below).
 - **Under correlated crosstalk the learned decoders beat matching**, which
   assumes errors are independent: 25% fewer logical errors at r = 3
   (0.05765 vs 0.07655) and 14% at r = 5 (0.10785 vs 0.12515), at *p* = 0.04.
@@ -167,8 +170,8 @@ appeared in training; unseen ones fall back to minimum-weight.
   minimum-weight on the last round alone makes 2.3× as many logical errors
   as matching (0.06145 vs 0.02650).
 - Caveats: matching uses uniform edge weights (not tuned to the actual error
-  rates) and assumes a perfect final round; the network was not tuned for the
-  larger input. Both could be improved, and the comparison could change.
+  rates) and assumes a perfect final round. Matching with weights fitted to
+  the noise could do better, and the comparison could change.
 
 ### Matrix-product-state backend (SVD truncation)
 
@@ -195,6 +198,70 @@ gates, no sampling. Run `python scripts/mps_benchmark.py` (45 s); data in
   33 s at 24 qubits and doubles with every qubit after that. This is the
   favourable case on purpose: an MPS is only cheap while entanglement stays
   low. A deep random circuit would need bond dimension up to 2^(n/2).
+
+### Machine-learning study: data, model choice, drift
+
+`scripts/ml_study.py` (12 min) asks the questions an ML reviewer would, in the
+setting where learning matters most: d = 5, 5 syndrome rounds (20 input bits),
+*p* = 0.04, for independent noise and correlated crosstalk. It uses a 100,000-
+shot training pool, a separate 20,000-shot validation set for choosing
+hyperparameters, and a 40,000-shot test set used only for the final numbers
+(standard error ≈ 0.001 at a 3% error rate, 0.0015 at 10%). Data in
+`results/ml_study/`.
+
+![ML study](results/ml_study/ml_study.png)
+
+**Model families** (each tuned on the validation set, trained on 20,000 shots
+for the search): the neural network (MLP), logistic regression (a linear
+baseline), and gradient-boosted trees (scikit-learn's
+`HistGradientBoostingClassifier`).
+
+| Test logical error, 100,000 training shots | Independent | Crosstalk |
+|---|---|---|
+| Minimum-weight (last round, no training) | 0.0627 | 0.1551 |
+| Logistic regression (tuned) | 0.1155 | 0.2202 |
+| Lookup table | 0.0341 | 0.0944 |
+| Gradient boosting (tuned) | 0.0284 | 0.0938 |
+| Neural network (tuned) | 0.0283 | **0.0904** |
+| Matching (PyMatching, no training) | **0.0256** | 0.1234 |
+
+- **A linear model cannot do this task.** Logistic regression is worse than
+  even minimum-weight. Decoding depends on *parities* of syndrome bits, and no
+  linear rule computes a parity (a unit test shows the same thing on two-bit
+  XOR).
+- **Data needs differ a lot.** Gradient boosting is the best learner with
+  little data (0.0499 at 2,000 shots under independent noise, vs 0.0682 for
+  the tuned network and 0.0620 for the lookup table). The network overtakes the
+  lookup table at about 5,000 shots, and the table keeps improving slowly
+  because it has to see each 20-bit history to learn it.
+- **Tuning helps modestly.** At 20,000 shots the tuned network makes 10% fewer
+  errors than the default one under independent noise (0.0325 vs 0.0361) and
+  5% fewer under crosstalk (0.0974 vs 0.1025). The search picked the largest
+  network and strongest regularisation on the grid (128×128, α = 0.01), so a
+  wider search might help further.
+- **More data doesn't close the gap to matching under independent noise.**
+  With 100,000 shots the best learned decoders are still about 11% behind
+  PyMatching (0.0283 vs 0.0256, about 2 standard errors apart).
+- **Under crosstalk, learning wins clearly.** Every learned decoder except
+  logistic regression beats PyMatching from about 5,000–10,000 training shots
+  on; at 100,000 shots the tuned network makes 27% fewer errors (0.0904 vs
+  0.1234).
+
+**Noise drift** (train on 20,000 shots at one *p*, test at another):
+
+- Training on cleaner data than the test data hurts. Under independent noise,
+  a network trained at *p* = 0.02 and tested at 0.08 makes 29% more errors
+  than one trained at 0.08 (0.1515 vs 0.1178).
+- The reverse did not hurt. The network trained at *p* = 0.08 was the best one
+  at *every* test noise level, even at 0.02 (0.0075 vs 0.0107 for the network
+  trained at 0.02). The likely reason: at low *p* most training shots contain
+  no error at all, so a low-noise training set holds little to learn from.
+  In this setting, the amount of informative data matters more than
+  matching the noise level.
+- Under crosstalk all train/test combinations are within about ±8% of each
+  other.
+- Takeaway for a real device: train on data at least as noisy as the device
+  will be, and use the noisiest data you can still label.
 
 ### Cross-checks against standard tools
 
@@ -230,5 +297,5 @@ gates, no sampling. Run `python scripts/mps_benchmark.py` (45 s); data in
 - [x] Matrix-product-state backend using truncated SVD to scale to 30–50 qubits
 - [ ] Distance-3 surface code (corrects bit and phase flips)
 - [x] Compare against minimum-weight perfect matching via PyMatching
-- [ ] Noise drift: train on one noise level, test on another
+- [x] Noise drift: train on one noise level, test on another
 - [x] Cross-check the simulator against Qiskit

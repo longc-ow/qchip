@@ -1,0 +1,49 @@
+scenario,decoder,p_train,p_test,test_error
+Independent noise,Learned lookup table,0.02,0.02,0.0121
+Independent noise,Neural network (tuned),0.02,0.02,0.01065
+Independent noise,Learned lookup table,0.02,0.04,0.05285
+Independent noise,Neural network (tuned),0.02,0.04,0.04365
+Independent noise,Learned lookup table,0.02,0.08,0.1859
+Independent noise,Neural network (tuned),0.02,0.08,0.15145
+Independent noise,Learned lookup table,0.04,0.02,0.01125
+Independent noise,Neural network (tuned),0.04,0.02,0.0083
+Independent noise,Learned lookup table,0.04,0.04,0.0433
+Independent noise,Neural network (tuned),0.04,0.04,0.0336
+Independent noise,Learned lookup table,0.04,0.08,0.16505
+Independent noise,Neural network (tuned),0.04,0.08,0.12595
+Independent noise,Learned lookup table,0.08,0.02,0.0104
+Independent noise,Neural network (tuned),0.08,0.02,0.00745
+Independent noise,Learned lookup table,0.08,0.04,0.03795
+Independent noise,Neural network (tuned),0.08,0.04,0.0297
+Independent noise,Learned lookup table,0.08,0.08,0.1486
+Independent noise,Neural network (tuned),0.08,0.08,0.11775
+Independent noise,Minimum-weight,,0.02,0.01435
+Independent noise,Matching (PyMatching),,0.02,0.007
+Independent noise,Minimum-weight,,0.04,0.05895
+Independent noise,Matching (PyMatching),,0.04,0.02385
+Independent noise,Minimum-weight,,0.08,0.1971
+Independent noise,Matching (PyMatching),,0.08,0.0917
+Correlated crosstalk,Learned lookup table,0.02,0.02,0.0339
+Correlated crosstalk,Neural network (tuned),0.02,0.02,0.03525
+Correlated crosstalk,Learned lookup table,0.02,0.04,0.10955
+Correlated crosstalk,Neural network (tuned),0.02,0.04,0.108
+Correlated crosstalk,Learned lookup table,0.02,0.08,0.2755
+Correlated crosstalk,Neural network (tuned),0.02,0.08,0.2665
+Correlated crosstalk,Learned lookup table,0.04,0.02,0.032
+Correlated crosstalk,Neural network (tuned),0.04,0.02,0.03275
+Correlated crosstalk,Learned lookup table,0.04,0.04,0.10235
+Correlated crosstalk,Neural network (tuned),0.04,0.04,0.09975
+Correlated crosstalk,Learned lookup table,0.04,0.08,0.2667
+Correlated crosstalk,Neural network (tuned),0.04,0.08,0.25815
+Correlated crosstalk,Learned lookup table,0.08,0.02,0.0359
+Correlated crosstalk,Neural network (tuned),0.08,0.02,0.03415
+Correlated crosstalk,Learned lookup table,0.08,0.04,0.10695
+Correlated crosstalk,Neural network (tuned),0.08,0.04,0.1025
+Correlated crosstalk,Learned lookup table,0.08,0.08,0.2689
+Correlated crosstalk,Neural network (tuned),0.08,0.08,0.2576
+Correlated crosstalk,Minimum-weight,,0.02,0.0582
+Correlated crosstalk,Matching (PyMatching),,0.02,0.0424
+Correlated crosstalk,Minimum-weight,,0.04,0.15555
+Correlated crosstalk,Matching (PyMatching),,0.04,0.12285
+Correlated crosstalk,Minimum-weight,,0.08,0.3252
+Correlated crosstalk,Matching (PyMatching),,0.08,0.2978
