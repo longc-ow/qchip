@@ -116,46 +116,54 @@ function toManual() {
   pg.mode = "manual";
 }
 
+/** The qubit diagram: a grid whose first row holds the qubits and checks
+ *  (q0 c0 q1 c1 ... q4) and whose second row holds their labels. */
 function renderChip(run) {
-  const chip = $("pg-chip");
-  chip.replaceChildren();
+  const shapes = [];
+  const labels = [];
   for (let q = 0; q < D; q++) {
     const bad = run.flips[q] === 1;
-    chip.append(el("button", {
+    shapes.push(el("button", {
       type: "button",
       class: `qubit${bad ? " bad" : ""}`,
       "aria-label": `Data qubit ${q}: reads ${run.data[q]}${bad ? ", flipped" : ""}. Click to flip.`,
       onclick: () => { toManual(); pg.note = ""; pg.manual.flips[q] ^= 1; renderPlayground(); },
-    }, [String(run.data[q]), el("span", { class: "label", text: `q${q}` })]));
+    }, String(run.data[q])));
+    labels.push(el("span", { class: "label", "aria-hidden": "true", text: `q${q}` }));
     if (q < D - 1) {
-      chip.append(el("span", { class: "link", "aria-hidden": "true" }));
       const lit = run.syn[q] === 1;
       const misread = run.misread[q] === 1;
-      chip.append(el("button", {
+      shapes.push(el("button", {
         type: "button",
         class: `check${lit ? " lit" : ""}${misread ? " misread" : ""}`,
         "aria-label": `Check ${q} on q${q} and q${q + 1}: ${run.syn[q]}${misread ? ", misread" : ""}. ` +
           "Click to toggle a misread.",
         onclick: () => { toManual(); pg.note = ""; pg.manual.misread[q] ^= 1; renderPlayground(); },
-      }, [String(run.syn[q]), el("span", { class: "label", text: `c${q}` })]));
-      chip.append(el("span", { class: "link", "aria-hidden": "true" }));
+      }, String(run.syn[q])));
+      labels.push(el("span", { class: "label", "aria-hidden": "true", text: `c${q}` }));
     }
   }
+  $("pg-chip").replaceChildren(...shapes, ...labels);
 }
 
-/** Bits as monospace text, with per-bit classes. */
-function bitsCell(bits, cls) {
-  return el("td", { class: "bits" }, bits.map((b, i) => el("span", { class: cls(b, i), text: String(b) })));
+/** Bits as monospace text with per-bit classes. The label is shown only on
+ *  phones, where the column headers are hidden. */
+function bitsCell(label, bits, cls) {
+  return el("span", { class: "bits", role: "cell" }, [
+    el("span", { class: "field-label", text: label }),
+    ...bits.map((b, i) => el("span", { class: cls(b, i), text: String(b) })),
+  ]);
 }
 
 function decoderRow(name, flip, run) {
   const result = applyDecision(flip, run.data, run.syn);
   const ok = result.decoded === run.logical;
-  return el("tr", {}, [
-    el("td", { text: name }),
-    bitsCell(result.correction, (b) => (b ? "flip" : "")),
-    bitsCell(result.corrected, (b) => (b !== run.logical ? "wrong" : "")),
-    el("td", { class: `result ${ok ? "ok" : "fail"}`, text: ok ? "Correct" : `Wrong (reads ${result.decoded})` }),
+  return el("div", { class: "dec", role: "row" }, [
+    el("span", { class: "name", role: "cell", text: name }),
+    bitsCell("Correction", result.correction, (b) => (b ? "flip" : "")),
+    bitsCell("After correction", result.corrected, (b) => (b !== run.logical ? "wrong" : "")),
+    el("span", { class: `result ${ok ? "ok" : "fail"}`, role: "cell",
+      text: ok ? "Correct" : `Wrong (reads ${result.decoded})` }),
   ]);
 }
 
@@ -604,5 +612,19 @@ function setupResults() {
   renderML();
 }
 
+/** Highlight the sidebar link of the section currently in view. */
+function setupSectionHighlight() {
+  const links = [...document.querySelectorAll(".toc a")];
+  const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      for (const a of links) a.classList.toggle("active", a === byId.get(entry.target.id));
+    }
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  for (const id of byId.keys()) observer.observe($(id));
+}
+
 setupPlayground();
 setupResults();
+setupSectionHighlight();

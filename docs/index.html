@@ -3,32 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>qchip: learned decoders for a noisy quantum chip</title>
   <meta name="description" content="A noisy quantum chip simulator written in NumPy, used to compare minimum-weight, learned and matching decoders for a repetition code.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <aside class="sidebar">
+    <h1>qchip</h1>
+    <p class="subtitle">Noisy quantum chip simulator in NumPy, used to compare error-correction
+      decoders.</p>
+
+    <dl class="key-results">
+      <div><dt>19%</dt>
+        <dd>fewer logical errors than minimum-weight decoding (5 qubits, independent noise, <i>p</i> = 0.04)</dd></div>
+      <div><dt>27%</dt>
+        <dd>fewer logical errors than PyMatching under correlated crosstalk (5 rounds)</dd></div>
+      <div><dt>10<sup>−10</sup></dt>
+        <dd>tolerance to which the simulator matches Qiskit on random circuits</dd></div>
+      <div><dt>6.5 ms</dt>
+        <dd>to simulate 50 qubits with the matrix-product-state backend</dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Sections">
+      <a href="#background">Background</a>
+      <a href="#playground">Decoder playground</a>
+      <a href="#results">Results</a>
+      <a href="#summary">Summary</a>
+    </nav>
+
+    <nav class="external" aria-label="Links">
+      <a href="https://github.com/longc-ow/qchip">Code</a>
+      <a href="https://github.com/longc-ow/qchip#readme">Write-up</a>
+    </nav>
+  </aside>
+
   <main>
-    <header>
-      <h1>qchip</h1>
-      <p class="subtitle">A noisy quantum chip simulator written from scratch in NumPy, used to
-        compare error-correction decoders: minimum-weight, learned decoders, and PyMatching.</p>
-      <p class="links">
-        <a href="https://github.com/longc-ow/qchip">Code</a>
-        <a href="https://github.com/longc-ow/qchip#readme">Write-up</a>
-      </p>
-    </header>
-
-    <table class="key-results">
-      <caption>Key results</caption>
-      <tbody>
-        <tr><th>19%</th><td>fewer logical errors than minimum-weight decoding (5 qubits, independent noise, <i>p</i> = 0.04)</td></tr>
-        <tr><th>27%</th><td>fewer logical errors than PyMatching under correlated crosstalk (5 rounds, 100,000 training shots)</td></tr>
-        <tr><th>10<sup>−10</sup></th><td>tolerance to which the simulator matches Qiskit on random circuits</td></tr>
-        <tr><th>6.5 ms</th><td>to simulate 50 qubits with the matrix-product-state backend (shallow circuit)</td></tr>
-      </tbody>
-    </table>
-
     <section id="background">
       <h2>Background</h2>
       <p>A distance-5 repetition code stores one bit in five qubits (00000 or 11111). Four check
@@ -53,20 +63,23 @@
       </div>
 
       <figure class="chip-figure">
-        <div id="pg-chip" class="chip" aria-live="polite"></div>
+        <div class="chip-wrap"><div id="pg-chip" class="chip" aria-live="polite"></div></div>
         <figcaption id="pg-caption"></figcaption>
       </figure>
 
-      <table class="decoder-table">
-        <thead>
-          <tr><th>Decoder</th><th>Correction</th><th>After correction</th><th>Result</th></tr>
-        </thead>
-        <tbody id="pg-decoders"></tbody>
-      </table>
-      <p class="note">Correction: 1 marks a qubit the decoder flips. The corrected qubits are then
+      <div class="decoders" role="table" aria-label="Decoder results">
+        <div class="dec head" role="row">
+          <span role="columnheader">Decoder</span>
+          <span role="columnheader">Correction</span>
+          <span role="columnheader">After correction</span>
+          <span role="columnheader">Result</span>
+        </div>
+        <div id="pg-decoders"></div>
+      </div>
+      <p class="note">1 in Correction marks a qubit the decoder flips. The corrected qubits are then
         read out by majority vote.</p>
 
-      <h3>Syndromes where the lookup table overrides minimum-weight</h3>
+      <h3>Where the lookup table overrides minimum-weight</h3>
       <p id="pg-disagree-intro"></p>
       <ul id="pg-disagree" class="overrides"></ul>
       <p class="note" id="pg-sample-stats"></p>
@@ -76,11 +89,11 @@
       <h2>Results</h2>
       <p>All values come from committed simulation runs in the repository. Hover over a point for
         its value.</p>
-      <nav class="tabs" role="tablist">
+      <div class="tabs" role="tablist">
         <button type="button" role="tab" aria-selected="true" data-tab="tab-compare">Decoders</button>
         <button type="button" role="tab" aria-selected="false" data-tab="tab-distance">Code size</button>
         <button type="button" role="tab" aria-selected="false" data-tab="tab-ml">Learning</button>
-      </nav>
+      </div>
 
       <div class="tab" id="tab-compare">
         <div class="controls">
