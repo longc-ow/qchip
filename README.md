@@ -17,8 +17,10 @@ compared with the textbook decoder.
 | `qchip/entanglement.py` | Schmidt decomposition and entanglement entropy via **SVD** of the reshaped state |
 | `qchip/repetition.py` | Distance-*d* bit-flip repetition code (encode → idle → syndrome extraction) |
 | `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, and a PyMatching (minimum-weight perfect matching) decoder for cross-checks |
+| `qchip/mps.py` | Matrix-product-state simulator: two-qubit gates split by **truncated SVD**, so low-entanglement circuits scale to 50 qubits |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
 | `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
+| `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
 | `tests/` | Tests: gate correctness, sampling statistics, noise rates, entanglement of known states, code behaviour, plus cross-checks against Qiskit and PyMatching (skipped if those aren't installed) |
 
 ## Quick start
@@ -163,6 +165,32 @@ appeared in training; unseen ones fall back to minimum-weight.
   rates) and assumes a perfect final round; the network was not tuned for the
   larger input. Both could be improved, and the comparison could change.
 
+### Matrix-product-state backend (SVD truncation)
+
+`qchip/mps.py` is a second simulator that stores the state as a chain of small
+tensors instead of 2^n amplitudes. A two-qubit gate merges two neighbouring
+tensors, applies the gate, and splits them again with an **SVD**, keeping at
+most `max_bond` singular values. The discarded squared singular values are
+summed as `truncation_error`. The chain is kept in canonical form with QR
+steps, so each truncation is the locally optimal one. It is tested amplitude
+by amplitude against the exact simulator. Scope: noiseless, nearest-neighbour
+gates, no sampling. Run `python scripts/mps_benchmark.py` (45 s); data in
+`results/mps/`.
+
+![MPS benchmark](results/mps/mps_benchmark.png)
+
+- **Accuracy (left):** a 16-qubit, 12-layer random circuit needs bond
+  dimension 64 to be exact (errors at the 1e-16 floor are zero up to rounding).
+  With bond 32 the infidelity is 0.066, and the MPS's own truncation-error
+  estimate (0.067) matches it. With heavier truncation the estimate, a sum over
+  many truncations, overshoots and even exceeds 1, so it is only a good guide
+  when it is small.
+- **Runtime (right):** on a shallow 3-layer circuit (bond dimension never
+  above 4) the MPS takes 6.5 ms for 50 qubits, while the exact simulator takes
+  33 s at 24 qubits and doubles with every qubit after that. This is the
+  favourable case on purpose: an MPS is only cheap while entanglement stays
+  low. A deep random circuit would need bond dimension up to 2^(n/2).
+
 ### Cross-checks against standard tools
 
 - **Simulator vs Qiskit:** for 10 random circuits (2–5 qubits, 25 gates each,
@@ -194,7 +222,7 @@ appeared in training; unseen ones fall back to minimum-weight.
 ## Roadmap
 
 - [x] Repeated syndrome rounds (decode in space *and* time)
-- [ ] Matrix-product-state backend using truncated SVD to scale to 30–50 qubits
+- [x] Matrix-product-state backend using truncated SVD to scale to 30–50 qubits
 - [ ] Distance-3 surface code (corrects bit and phase flips)
 - [x] Compare against minimum-weight perfect matching via PyMatching
 - [ ] Noise drift: train on one noise level, test on another
