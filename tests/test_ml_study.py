@@ -44,19 +44,33 @@ def test_neural_decoder_passes_regularisation_through():
 
 
 def test_quick_study_writes_consistent_outputs(tmp_path):
-    hyper, curves, drift = ml_study.main(["--quick", "--out", str(tmp_path)])
-    for name in ("hyperparams.csv", "learning_curves.csv", "drift.csv", "ml_study.png"):
+    hyper, curves, drift, forms = ml_study.main(["--quick", "--out", str(tmp_path)])
+    for name in ("hyperparams.csv", "learning_curves.csv", "input_forms.csv",
+                 "drift.csv", "ml_study.png", "input_forms.png"):
         assert (tmp_path / name).exists()
-    # Exactly one selected setting per model family and scenario.
+    inputs = ml_study.QUICK["inputs"]
+    # Exactly one selected setting per model family, input form and scenario.
     for scenario in ml_study.SCENARIOS:
         for family in ml_study.QUICK["grids"]:
-            chosen = [r for r in hyper if r["scenario"] == scenario
-                      and r["model"] == family and r["selected"]]
-            assert len(chosen) == 1
-    # Every trained decoder has a point at every training size.
+            for form in inputs:
+                chosen = [r for r in hyper if r["scenario"] == scenario and r["model"] == family
+                          and r["input"] == form and r["selected"]]
+                assert len(chosen) == 1
     sizes = ml_study.QUICK["train_sizes"]
+    n_families = len(ml_study.QUICK["grids"])
+    # learning_curves.csv (raw input only, original format): lookup, default
+    # network and the tuned families, at every training size.
     trained = [r for r in curves if r["train_size"] > 0]
-    assert len(trained) == len(ml_study.SCENARIOS) * 5 * len(sizes)
+    assert len(trained) == len(ml_study.SCENARIOS) * (2 + n_families) * len(sizes)
+    assert all("input" not in r for r in curves)
+    # input_forms.csv: the tuned families once per input form, plus lookup and default.
+    trained_forms = [r for r in forms if r["train_size"] > 0]
+    assert len(trained_forms) == (len(ml_study.SCENARIOS)
+                                  * (2 + n_families * len(inputs)) * len(sizes))
+    # The raw rows in both files are the same runs.
+    raw = [{k: v for k, v in r.items() if k != "input"} for r in forms
+           if r["input"] in ("raw", "")]
+    assert raw == curves
     # Drift: 2 trained decoders x every (p_train, p_test) pair, per scenario.
     ps = ml_study.QUICK["drift_ps"]
     trained_drift = [r for r in drift if r["p_train"] != ""]

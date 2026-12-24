@@ -18,13 +18,21 @@ used only for the final numbers.
   3. Noise drift. Real chips drift. Train at one physical error rate, test
      at another, and compare with a decoder trained at the test rate.
 
+Steps 1 and 2 are repeated for three forms of the decoder input (see
+`qchip.decoders.syndrome_features`): the raw syndrome history, detection
+events (where a check changed from the previous round, which is what
+PyMatching works on), and both side by side. Each form gets its own
+hyperparameter search, so no form inherits settings tuned for another. The
+drift test uses the raw form only.
+
 Minimum-weight (last round only) and PyMatching need no training and are
 shown as reference lines.
 
-Writes hyperparams.csv, learning_curves.csv, drift.csv and ml_study.png to
---out (default results/ml_study/).
+Writes hyperparams.csv, learning_curves.csv (raw input; read by the demo
+page), input_forms.csv (learning curves for every input form), drift.csv,
+ml_study.png and input_forms.png to --out (default results/ml_study/).
 
-Usage:  python scripts/ml_study.py            # about 15 minutes
+Usage:  python scripts/ml_study.py            # about 11 minutes
         python scripts/ml_study.py --quick    # small smoke run (~30 s)
 """
 
@@ -51,7 +59,7 @@ from qchip import StatevectorSimulator                                     # noq
 from qchip.repetition import RepetitionCode                                 # noqa: E402
 from qchip.decoders import (                                                # noqa: E402
     MinWeightDecoder, LookupDecoder, NeuralDecoder, ClassifierDecoder,
-    optimal_flip, logical_failures,
+    FeatureDecoder, INPUT_FORMS, optimal_flip, logical_failures,
 )
 from qchip.decoders import MatchingDecoder                                   # noqa: E402
 from run_experiment import simulate, scenarios, batch_size, HAVE_PYMATCHING  # noqa: E402
@@ -61,7 +69,7 @@ SCENARIOS = ["Independent noise", "Correlated crosstalk"]
 
 FULL = dict(
     train_sizes=[500, 1000, 2000, 5000, 10000, 20000, 50000, 100000],
-    search_train=20000, n_val=20000, n_test=40000,
+    search_train=20000, n_val=20000, n_test=40000, inputs=list(INPUT_FORMS),
     drift_ps=[0.02, 0.04, 0.08], drift_train=20000, drift_test=20000,
     grids={
         "Neural network": [{"hidden": h, "alpha": a}
@@ -74,6 +82,7 @@ FULL = dict(
 )
 QUICK = dict(
     train_sizes=[500, 2000], search_train=2000, n_val=1000, n_test=2000,
+    inputs=list(INPUT_FORMS),
     drift_ps=[0.02, 0.08], drift_train=1000, drift_test=1000,
     grids={
         "Neural network": [{"hidden": (32, 32), "alpha": 1e-4}],
@@ -84,18 +93,20 @@ QUICK = dict(
 
 
 # ----------------------------------------------------------------- helpers
-def make_model(family, params):
-    """A fresh, untrained decoder of the given family and hyperparameters."""
+def make_model(family, params, form="raw"):
+    """A fresh, untrained decoder of the given family and hyperparameters,
+    fed the syndrome history in the given input form."""
     if family == "Neural network":
-        return NeuralDecoder(hidden=params["hidden"], alpha=params["alpha"])
-    if family == "Logistic regression":
-        return ClassifierDecoder(LogisticRegression(C=params["C"], max_iter=2000),
-                                 family)
-    if family == "Gradient boosting":
-        return ClassifierDecoder(HistGradientBoostingClassifier(
+        model = NeuralDecoder(hidden=params["hidden"], alpha=params["alpha"])
+    elif family == "Logistic regression":
+        model = ClassifierDecoder(LogisticRegression(C=params["C"], max_iter=2000), family)
+    elif family == "Gradient boosting":
+        model = ClassifierDecoder(HistGradientBoostingClassifier(
             learning_rate=params["learning_rate"], max_leaf_nodes=params["max_leaf_nodes"],
             max_iter=300, random_state=0), family)
-    raise ValueError(family)
+    else:
+        raise ValueError(family)
+    return FeatureDecoder(model, ROUNDS, D - 1, form)
 
 
 def describe(params):
@@ -138,7 +149,7 @@ def run(cfg, out, log):
     code = RepetitionCode(D, rounds=ROUNDS)
     sim = StatevectorSimulator(max_batch=batch_size(code.n_qubits))
     noise_for = scenarios(code)
-    hyper_rows, curve_rows, drift_rows = [], [], []
+    hyper_rows, form_rows, drift_rows = [], [], []
 
     for s_idx, scenario in enumerate(SCENARIOS):
         make_noise = noise_for[scenario]
@@ -148,40 +159,48 @@ def run(cfg, out, log):
         val = Dataset.simulate(sim, code, make_noise(P), cfg["n_val"], seed0 + 2)
         test = Dataset.simulate(sim, code, make_noise(P), cfg["n_test"], seed0 + 3)
 
-        # 1. Hyperparameter search on the validation set ----------------------
+        # 1. Hyperparameter search on the validation set, per input form -----
         search_set = pool.head(cfg["search_train"])
-        best = {}
-        for family, grid in cfg["grids"].items():
-            scored = []
-            for params in grid:
-                dec = make_model(family, params).fit(search_set.syn, search_set.labels)
-                scored.append((val.error(dec), params))
-                log(f"   search {family:20s} {describe(params):35s} val={scored[-1][0]:.5f}")
-            best_err, best_params = min(scored, key=lambda t: t[0])
-            best[family] = best_params
-            for err, params in scored:
-                hyper_rows.append({"scenario": scenario, "model": family,
-                                   "params": describe(params), "val_error": err,
-                                   "selected": params is best_params})
+        best = {}                                   # (family, form) -> params
+        for form in cfg["inputs"]:
+            for family, grid in cfg["grids"].items():
+                scored = []
+                for params in grid:
+                    dec = make_model(family, params, form).fit(search_set.syn,
+                                                               search_set.labels)
+                    scored.append((val.error(dec), params))
+                    log(f"   search {family:20s} {form:6s} {describe(params):35s} "
+                        f"val={scored[-1][0]:.5f}")
+                best_err, best_params = min(scored, key=lambda t: t[0])
+                best[family, form] = best_params
+                for err, params in scored:
+                    hyper_rows.append({"scenario": scenario, "model": family,
+                                       "input": form, "params": describe(params),
+                                       "val_error": err,
+                                       "selected": params is best_params})
 
         # 2. Learning curves on the test set ---------------------------------
-        learners = {"Learned lookup table": lambda: LookupDecoder(code.n_checks),
-                    "Neural network (default)": lambda: NeuralDecoder()}
-        for family, params in best.items():
-            learners[f"{family} (tuned)"] = functools.partial(make_model, family, params)
+        # (name, input form) -> factory. The lookup table and the default
+        # network use the raw form only (a lookup table cannot gain from a
+        # one-to-one change of input; see tests/test_rounds.py).
+        learners = {("Learned lookup table", "raw"): lambda: LookupDecoder(code.n_checks),
+                    ("Neural network (default)", "raw"): lambda: NeuralDecoder()}
+        for (family, form), params in best.items():
+            learners[f"{family} (tuned)", form] = functools.partial(
+                make_model, family, params, form)
         for n in cfg["train_sizes"]:
             train = pool.head(n)
-            for name, factory in learners.items():
+            for (name, form), factory in learners.items():
                 err = test.error(factory().fit(train.syn, train.labels))
-                curve_rows.append({"scenario": scenario, "decoder": name,
-                                   "train_size": n, "test_error": err})
+                form_rows.append({"scenario": scenario, "decoder": name, "input": form,
+                                  "train_size": n, "test_error": err})
             log(f"   n={n:6d}  " + "  ".join(
-                f"{SHORT[r['decoder']]}={r['test_error']:.4f}"
-                for r in curve_rows[-len(learners):]))
+                f"{SHORT[r['decoder']]}/{r['input']}={r['test_error']:.4f}"
+                for r in form_rows[-len(learners):]))
         for ref in reference_decoders(code):
             err = test.error(ref)
-            curve_rows.append({"scenario": scenario, "decoder": ref.name,
-                               "train_size": 0, "test_error": err})
+            form_rows.append({"scenario": scenario, "decoder": ref.name, "input": "",
+                              "train_size": 0, "test_error": err})
             log(f"   reference {ref.name}: {err:.5f}")
 
         # 3. Noise drift: train at p_train, test at p_test --------------------
@@ -192,8 +211,8 @@ def run(cfg, out, log):
             train = Dataset.simulate(sim, code, make_noise(p_train), cfg["drift_train"],
                             seed0 + 200 + i)
             trained = {"Learned lookup table": LookupDecoder(code.n_checks),
-                       "Neural network (tuned)": make_model("Neural network",
-                                                            best["Neural network"])}
+                       "Neural network (tuned)": make_model(
+                           "Neural network", best["Neural network", "raw"])}
             for dec in trained.values():
                 dec.fit(train.syn, train.labels)
             for p_test, tset in drift_tests.items():
@@ -208,11 +227,16 @@ def run(cfg, out, log):
                                    "p_train": "", "p_test": p_test,
                                    "test_error": tset.error(ref)})
 
+    # The raw-input curves keep the original learning_curves.csv format.
+    curve_rows = [{k: v for k, v in r.items() if k != "input"}
+                  for r in form_rows if r["input"] in ("raw", "")]
     write_csv(os.path.join(out, "hyperparams.csv"), hyper_rows)
     write_csv(os.path.join(out, "learning_curves.csv"), curve_rows)
+    write_csv(os.path.join(out, "input_forms.csv"), form_rows)
     write_csv(os.path.join(out, "drift.csv"), drift_rows)
     plot(curve_rows, drift_rows, cfg, os.path.join(out, "ml_study.png"))
-    return hyper_rows, curve_rows, drift_rows
+    plot_forms(form_rows, cfg, os.path.join(out, "input_forms.png"))
+    return hyper_rows, curve_rows, drift_rows, form_rows
 
 
 def write_csv(path, rows):
@@ -290,6 +314,50 @@ def plot(curve_rows, drift_rows, cfg, path):
         ax.legend(fontsize=7, frameon=False)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
+
+
+FORM_STYLE = {"raw": ("o-", "raw syndrome history"),
+              "events": ("s--", "detection events"),
+              "both": ("^:", "both")}
+
+
+def plot_forms(form_rows, cfg, path):
+    """One panel per (scenario, model family): test error vs training shots,
+    one line per input form, with PyMatching as the reference."""
+    families = list(cfg["grids"])
+    fig, axes = plt.subplots(len(SCENARIOS), len(families),
+                             figsize=(4.6 * len(families), 4 * len(SCENARIOS)),
+                             sharex=True, squeeze=False)
+    for row, scenario in enumerate(SCENARIOS):
+        rows = [r for r in form_rows if r["scenario"] == scenario]
+        for col, family in enumerate(families):
+            ax = axes[row, col]
+            name = f"{family} (tuned)"
+            color = COLORS[name]
+            for form in cfg["inputs"]:
+                sub = [r for r in rows if r["decoder"] == name and r["input"] == form]
+                style, label = FORM_STYLE[form]
+                ax.plot([r["train_size"] for r in sub], [r["test_error"] for r in sub],
+                        style, color=color, ms=4, lw=1.5, label=label)
+            for ref in ("Matching (PyMatching)", "Minimum-weight"):
+                sub = [r for r in rows if r["decoder"] == ref]
+                if sub:
+                    ax.axhline(sub[0]["test_error"], color=COLORS[ref], ls="--", lw=1.1,
+                               label=f"{ref} (no training)")
+            ax.set_xscale("log")
+            ax.set_yscale("log")
+            ax.set_title(f"{family}: {scenario.lower()}", fontsize=10)
+            if row == len(SCENARIOS) - 1:
+                ax.set_xlabel("Training shots")
+            if col == 0:
+                ax.set_ylabel("Test logical error rate")
+            ax.grid(True, which="both", alpha=0.25)
+            ax.spines[["top", "right"]].set_visible(False)
+            ax.legend(fontsize=7, frameon=False)
+    fig.suptitle(f"Does the input form matter? d={D}, {ROUNDS} rounds, p={P}", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 def main(argv=None):

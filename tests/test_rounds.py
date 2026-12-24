@@ -98,3 +98,81 @@ def test_decoders_use_only_last_round_when_asked():
     empty = LookupDecoder(n_checks=4)
     assert np.array_equal(empty.predict_flip(history), MinWeightDecoder().predict_flip(last))
     assert empty.coverage(history) == 0.0
+
+
+# ------------------------------------------------------------ detection events
+from qchip.decoders import (                                                # noqa: E402
+    detection_events, syndrome_features, FeatureDecoder, NeuralDecoder,
+)
+
+
+def _random_history(shots=500, rounds=5, n_checks=4, seed=0):
+    rng = np.random.default_rng(seed)
+    return rng.integers(0, 2, size=(shots, rounds * n_checks)).astype(np.int8)
+
+
+def test_detection_events_are_undone_by_a_running_xor():
+    """Events and raw history carry the same information."""
+    history = _random_history()
+    events = detection_events(history, rounds=5, n_checks=4).reshape(-1, 5, 4)
+    back = np.bitwise_xor.accumulate(events, axis=1).reshape(len(history), -1)
+    assert np.array_equal(back, history)
+
+
+def test_one_data_error_gives_two_events_in_one_round():
+    # d = 5: data qubit 2 sits between checks 1 and 2. It flips before round 2,
+    # so the raw history shows checks 1 and 2 lit from round 2 to the end.
+    raw = np.zeros((5, 4), dtype=np.int8)
+    raw[2:, [1, 2]] = 1
+    events = detection_events(raw.reshape(1, -1), rounds=5, n_checks=4).reshape(5, 4)
+    expected = np.zeros((5, 4), dtype=np.int8)
+    expected[2, [1, 2]] = 1
+    assert np.array_equal(events, expected)
+
+
+def test_one_misread_ancilla_gives_two_events_in_one_check():
+    # Check 0 is misread in round 2 only: events in rounds 2 and 3.
+    raw = np.zeros((5, 4), dtype=np.int8)
+    raw[2, 0] = 1
+    events = detection_events(raw.reshape(1, -1), rounds=5, n_checks=4).reshape(5, 4)
+    expected = np.zeros((5, 4), dtype=np.int8)
+    expected[[2, 3], 0] = 1
+    assert np.array_equal(events, expected)
+
+
+def test_one_round_events_equal_the_syndrome():
+    history = _random_history(rounds=1)
+    assert np.array_equal(detection_events(history, rounds=1, n_checks=4), history)
+
+
+def test_feature_forms_shapes_and_layout():
+    history = _random_history()
+    assert np.array_equal(syndrome_features(history, 5, 4, "raw"), history)
+    both = syndrome_features(history, 5, 4, "both")
+    assert both.shape == (len(history), 40)
+    assert np.array_equal(both[:, :20], history)
+    assert np.array_equal(both[:, 20:], detection_events(history, 5, 4))
+    with pytest.raises(ValueError):
+        syndrome_features(history, 5, 4, "nonsense")
+
+
+def test_lookup_table_is_unchanged_by_detection_events():
+    """A one-to-one change of input cannot help or hurt a lookup table: each
+    history still gets its own entry. (Only checked on histories seen in
+    training: for unseen ones the fallback decoder reads the last round,
+    which means something different in the events form.)"""
+    history = _random_history(shots=3000, rounds=3)
+    labels = np.random.default_rng(1).integers(0, 2, size=len(history))
+    raw = FeatureDecoder(LookupDecoder(4), rounds=3, n_checks=4, form="raw").fit(history, labels)
+    ev = FeatureDecoder(LookupDecoder(4), rounds=3, n_checks=4, form="events").fit(history, labels)
+    assert np.array_equal(raw.predict_flip(history), ev.predict_flip(history))
+
+
+def test_feature_decoder_names_and_passes_converted_input():
+    history = _random_history(rounds=3)
+    labels = history[:, -1]                      # learnable from the raw input
+    dec = FeatureDecoder(NeuralDecoder(hidden=(8,), max_iter=50), 3, 4, form="events")
+    assert dec.name == "Neural network [events]"
+    dec.fit(history, labels)
+    assert dec.inner.model.n_features_in_ == 12
+    assert FeatureDecoder(NeuralDecoder(), 3, 4, form="both").name == "Neural network [both]"

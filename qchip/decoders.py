@@ -50,6 +50,76 @@ def physical_error_rate(data_bits, logical) -> float:
     return float((data_bits != logical[:, None]).mean())
 
 
+def detection_events(history: np.ndarray, rounds: int, n_checks: int) -> np.ndarray:
+    """Turn a syndrome history into detection events.
+
+    `history` has shape (shots, rounds * n_checks), ordered round by round.
+    Round 0 is kept as measured; every later round is XORed with the round
+    before it, so a bit is 1 only where a check *changed*. One data error then
+    shows up as two events in a single round (instead of a streak lasting until
+    the end), and one misread ancilla as two events in the same check in
+    consecutive rounds.
+
+    This is a one-to-one change of representation: a running XOR over rounds
+    (`np.bitwise_xor.accumulate(..., axis=1)`) gives the history back.
+    """
+    h = np.asarray(history).reshape(-1, rounds, n_checks)
+    events = h.copy()
+    events[:, 1:] ^= h[:, :-1]
+    return events.reshape(len(h), rounds * n_checks)
+
+
+INPUT_FORMS = ("raw", "events", "both")
+
+
+def syndrome_features(history: np.ndarray, rounds: int, n_checks: int,
+                      form: str = "raw") -> np.ndarray:
+    """The decoder input in one of three forms:
+
+    raw     the syndrome history as measured
+    events  detection events only (see `detection_events`)
+    both    the two side by side (twice as many input bits)
+
+    All three carry the same information. They differ in how easy it is for a
+    model to learn from them: with `events` the final round's syndrome, which
+    the label depends on, is only available as an XOR over all rounds.
+    """
+    history = np.asarray(history)
+    if form == "raw":
+        return history
+    events = detection_events(history, rounds, n_checks)
+    if form == "events":
+        return events
+    if form == "both":
+        return np.concatenate([history, events], axis=1)
+    raise ValueError(f"unknown input form {form!r}; expected one of {INPUT_FORMS}")
+
+
+class FeatureDecoder:
+    """Wrap a decoder so it sees a different form of the syndrome history.
+
+    `fit` and `predict_flip` still take the raw history (that is what the
+    experiments pass around and score against); the wrapper converts it with
+    `syndrome_features` before handing it to the inner decoder.
+    """
+
+    def __init__(self, inner, rounds: int, n_checks: int, form: str = "raw"):
+        if form not in INPUT_FORMS:
+            raise ValueError(f"unknown input form {form!r}; expected one of {INPUT_FORMS}")
+        self.inner, self.rounds, self.n_checks, self.form = inner, rounds, n_checks, form
+        self.name = inner.name if form == "raw" else f"{inner.name} [{form}]"
+
+    def _features(self, syndrome):
+        return syndrome_features(syndrome, self.rounds, self.n_checks, self.form)
+
+    def fit(self, syndrome, labels):
+        self.inner.fit(self._features(syndrome), labels)
+        return self
+
+    def predict_flip(self, syndrome):
+        return self.inner.predict_flip(self._features(syndrome))
+
+
 class MinWeightDecoder:
     """Textbook decoder: assume the fewest possible errors happened.
     For the repetition code this is equivalent to minimum-weight perfect
@@ -226,11 +296,9 @@ class MatchingDecoder:
 
     def predict_flip(self, syndrome):
         n_checks = self.d - 1
-        history = np.asarray(syndrome, dtype=np.uint8).reshape(-1, self.rounds, n_checks)
-        # Detection events: round 0 as measured, then changes between rounds.
-        events = history.copy()
-        events[:, 1:] ^= history[:, :-1]
-        flips = np.empty(len(history), dtype=np.int8)
+        events = detection_events(np.asarray(syndrome, dtype=np.uint8),
+                                  self.rounds, n_checks).reshape(-1, self.rounds, n_checks)
+        flips = np.empty(len(events), dtype=np.int8)
         for i, ev in enumerate(events):
             ev = ev.T if self.rounds > 1 else ev[0]         # PyMatching wants (checks, rounds)
             correction = self.matching.decode(ev)

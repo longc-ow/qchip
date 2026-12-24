@@ -205,7 +205,7 @@ gates, no sampling. Run `python scripts/mps_benchmark.py` (45 s); data in
 
 ### Machine-learning study: data, model choice, drift
 
-`scripts/ml_study.py` (12 min) asks the questions an ML reviewer would, in the
+`scripts/ml_study.py` (11 min) asks the questions an ML reviewer would, in the
 setting where learning matters most: d = 5, 5 syndrome rounds (20 input bits),
 *p* = 0.04, for independent noise and correlated crosstalk. It uses a 100,000-
 shot training pool, a separate 20,000-shot validation set for choosing
@@ -266,6 +266,94 @@ baseline), and gradient-boosted trees (scikit-learn's
   other.
 - Takeaway for a real device: train on data at least as noisy as the device
   will be, and use the noisiest data you can still label.
+
+### Does the input form matter? (detection events)
+
+The comparison above has a confound. PyMatching works on **detection events**
+(where a check's value *changed* from the previous round), while the learned
+decoders were given the **raw syndrome history**. In raw form one data error
+lights up two checks in every round from then on; in events form it is two
+1s in a single round. The two forms carry the same information (a running XOR
+over rounds converts events back to the raw history), so any difference is
+about how easy each is to *learn* from.
+
+`scripts/ml_study.py` now repeats the hyperparameter search and learning
+curves for three input forms: `raw`, `events`, and `both` side by side
+(40 bits). `both` is there because the label depends on the final round's
+syndrome, which is directly in the raw input but only available as an XOR
+over all five rounds in the events form. Each form gets its own search.
+
+**Predictions, written before running:**
+
+1. The lookup table and PyMatching do not change (a one-to-one change of
+   input cannot affect a lookup table; this is checked in the tests).
+2. The tuned network improves with `events` or `both`, closing some of the
+   11% gap to PyMatching under independent noise.
+3. Logistic regression improves the most, because in the events form a
+   single error is a local pattern rather than a parity spread over rounds.
+4. The gain is largest at small training sizes: a better representation
+   mostly saves data.
+5. `events` alone may be worse than `both`, if recovering the final syndrome
+   as a 5-round XOR is hard for the models.
+
+**Results** (test logical error rate; 40,000 test shots, so the standard
+error is about 0.0008 at a 3% error rate and 0.0014 at 9%; data in
+`results/ml_study/input_forms.csv`):
+
+![Input forms](results/ml_study/input_forms.png)
+
+| Independent noise | raw | events | both |
+|---|---|---|---|
+| Neural network, 2,000 shots | **0.0682** | 0.1052 | 0.0990 |
+| Neural network, 100,000 shots | 0.0283 | 0.0282 | 0.0280 |
+| Gradient boosting, 100,000 shots | 0.0284 | 0.0393 | **0.0271** |
+| Logistic regression, 100,000 shots | 0.1155 | 0.2087 | **0.0993** |
+| *Matching (PyMatching), no training* | | | *0.0256* |
+
+| Correlated crosstalk, 100,000 shots | raw | events | both |
+|---|---|---|---|
+| Neural network | 0.0904 | **0.0876** | 0.0896 |
+| Gradient boosting | 0.0938 | 0.1128 | **0.0877** |
+| *Matching (PyMatching), no training* | | | *0.1234* |
+
+How the predictions held up:
+
+1. **Held** (by construction): PyMatching gives the same 0.0256 as before,
+   and the raw-input numbers reproduce the earlier run exactly.
+2. **Wrong.** With 100,000 shots the network's error is the same in all three
+   forms (0.0283 / 0.0282 / 0.0280, well within one standard error). The gap
+   to PyMatching under independent noise is still about 10%. **So the
+   confound does not explain the gap**: the network gets there without being
+   handed detection events.
+3. **Wrong, in the opposite direction.** Logistic regression on events alone
+   is far *worse* (0.2087 vs 0.1155), worse than minimum-weight decoding.
+   `both` helps it a little (0.0993) but it stays worse than minimum-weight.
+4. **Wrong.** With little data, events and `both` *hurt*: at 2,000 shots the
+   network makes 0.1052 errors on events vs 0.0682 on raw input, and boosting
+   is worse on events at every training size.
+5. **Held.** Events alone is the worst form for boosting and logistic
+   regression; `both` recovers.
+
+**What this says.** Prediction 5 explains the others. The label is defined
+relative to the final round's syndrome. In raw form those 4 bits are part of
+the input; in events form each one is an XOR of five input bits, which is the
+kind of parity a linear model cannot compute and trees and small networks
+need data to learn. Events make individual errors local, but hide the final
+state, and with little data the second effect wins. With enough data the
+network learns whatever it needs from any form.
+
+The best learned decoder, gradient boosting on `both` (0.0271), is still about
+6% behind PyMatching under independent noise (about 1.4 standard errors, so
+not a clear difference). Under crosstalk the best forms improve slightly on
+raw input (0.0876–0.0877 vs 0.0904, about 2 standard errors), and every
+learned decoder stays well ahead of matching. The selected network settings
+still sit at the edge of the grid for raw input (128×128, α = 0.01).
+
+**Conclusion:** the input form is not why learned decoders trail matching
+under independent noise. The next suspects are the model (a flat MLP ignores
+that the same error looks the same at every position and every round) and
+the comparison itself (matching with uniform weights is not optimal either,
+so better-weighted matching could widen the gap further).
 
 ### Cross-checks against standard tools
 
