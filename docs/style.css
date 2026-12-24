@@ -2,12 +2,12 @@
 
 :root {
   color-scheme: dark;
-  --bg: #161a26;        /* greyish midnight blue */
-  --panel: #1c2130;     /* slightly lighter, for panels */
-  --text: #d3d0ff;      /* light bluish purple */
-  --muted: #9b98c4;
-  --rule: #2b3142;
-  --line: #4a5167;
+  --bg: #1a1c22;        /* grey with a hint of blue */
+  --panel: #21242b;     /* slightly lighter, for panels */
+  --text: #e0dff0;      /* pale greyish lavender */
+  --muted: #a5a4b8;
+  --rule: #31343c;
+  --line: #515560;
   --link: #8fd0ff;
   --bad: #f28b82;
   --ok: #81c995;
