@@ -68,6 +68,10 @@ by the simulator.
 
 ## Results
 
+*PyMatching gives every edge equal weight in every section before
+[Learn the noise, or learn the decoder?](#learn-the-noise-or-learn-the-decoder).
+That section gives it proper weights, which changes some of the conclusions.*
+
 - The code works: every decoder gives a logical error rate well below a single
   unprotected qubit (e.g. ~0.002 vs ~0.013 at *p* = 0.01).
 - **Learned decoders beat minimum-weight decoding where its assumptions break.**
@@ -623,7 +627,7 @@ How the predictions held up:
    the mixes see 1.2× and 1.9× as many rounds in total.)
 3. **Wrong under independent noise.** At 40 rounds even the widest mix makes
    65% more errors than matching (0.142 vs 0.086). Under crosstalk it is 8%
-   (0.392 vs 0.363), but there every decoder is close to guessing.
+   (0.392 vs 0.363), but there no decoder does well.
 4. **Held.**
 
 **What this says.** One model trained on a mix can replace a separate model per
@@ -654,8 +658,10 @@ Matching has it built in: its 5-round noise estimate can simply be repeated.
   neural network cannot beat it. The network only starts to win once the
   syndrome space outgrows the training data (5 rounds, see above), and even
   then matching with well-chosen weights is as good or better in most tests.
-- Repeated rounds are covered only up to r = 5 at d = 5, with 20,000 shots
-  per point.
+- Repeated rounds are covered only at d = 5. The full sweep over *p* stops at
+  r = 5; longer histories (up to 40 rounds) are tested at *p* = 0.04 only.
+- The maximum-likelihood decoder needs a table that doubles with every
+  detector, so the best possible error is known only for 5 rounds.
 - Noise is a Pauli approximation, not a full physical model of a device.
 - Differences under ~5% at a single point are within statistical noise
   (standard error ≈ √(rate/20000)).
