@@ -521,3 +521,9 @@ experiment, and it could reverse prediction 2.
 - [x] Space-time (CNN+GRU) decoder in PyTorch, with round generalization
 - [ ] Matching with edge weights from the true or estimated error rates
 - [ ] Train the space-time decoder on a mix of history lengths
+- [ ] Real hardware data: train and test the CNN+GRU decoder on Google Quantum AI's published repetition-code data ("Exponential suppression of bit or phase flip errors", Nature 2021, raw data on Zenodo; verify the dataset and format first)
+  - Use the d=5 subset; convert its detection events back to raw syndromes with a running XOR so they fit `to_grid`
+  - Write a label adapter: their data gives the logical observable flip, not our flip-relative-to-canonical-correction label
+  - Compare against PyMatching with the device-estimated edge weights that ship with the data
+  - Sim-to-real: does pretraining on our simulator and fine-tuning on a little real data beat training on real data alone?
+  - Alternative if the format doesn't fit: run our circuit on IBM hardware (free plan) via Qiskit and collect our own data
