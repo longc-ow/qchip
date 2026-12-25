@@ -129,6 +129,10 @@ def true_dem(code: RepetitionCode, noise: NoiseModel) -> List[Fault]:
     faults were the XOR of their labels. That is exact except when two or more
     *final-round* readings are wrong in the same shot, because the label is a
     majority vote over the data qubits after correction.
+
+    The model is for a stored 0. Storing a 1 takes one extra X gate, whose
+    noise can flip every data qubit at once. No detector sees that, so it
+    changes no decision, but it adds up to p_gate * 2/3 to any decoder's error.
     """
     return merge_faults([f for f in raw_faults(code, noise) if f.detectors or f.flip])
 
@@ -235,6 +239,29 @@ def estimate_dem(history: np.ndarray, rounds: int, n_checks: int,
             for e, q in sorted(p.items())]
 
 
+def learn_flips(dem: List[Fault], history: np.ndarray, labels: np.ndarray, rounds: int,
+                n_checks: int, min_shots: int = 10) -> List[Fault]:
+    """Replace each edge's geometric label with one read off labelled shots.
+
+    Geometry gets some faults wrong: an encoding fault on qubit 0 fires two
+    checks but leaves a logical error, which no local picture suggests. So look
+    at the training shots where exactly this edge's detectors fired and nothing
+    else, and take the majority label. Edges with fewer than `min_shots` such
+    shots keep the geometric label."""
+    events = detection_events(history, rounds, n_checks)
+    votes: Dict[Tuple[int, ...], List[int]] = {}      # detectors -> [shots, shots with label 1]
+    few_fired = np.flatnonzero(np.isin(events.sum(axis=1), (1, 2)))
+    for k in few_fired:
+        count = votes.setdefault(tuple(np.flatnonzero(events[k]).tolist()), [0, 0])
+        count[0] += 1
+        count[1] += int(labels[k])
+    out = []
+    for f in dem:
+        n, m = votes.get(f.detectors, (0, 0))
+        out.append(Fault(f.detectors, int(2 * m > n), f.p) if n >= min_shots else f)
+    return out
+
+
 def tile_dem(dem: List[Fault], rounds: int, new_rounds: int, n_checks: int) -> List[Fault]:
     """Stretch (or shrink) a matching-ready DEM to another number of rounds.
 
@@ -246,7 +273,7 @@ def tile_dem(dem: List[Fault], rounds: int, new_rounds: int, n_checks: int) -> L
     if rounds < 3 or new_rounds < 2:
         raise ValueError("need at least 3 rounds to tile from and 2 to tile to")
     groups: Dict[tuple, List[float]] = {}
-    flips: Dict[tuple, int] = {}
+    votes: Dict[tuple, float] = {}                    # > 0: this kind of edge flips the label
     for f in dem:
         r = [d // n_checks for d in f.detectors]
         checks = tuple(d % n_checks for d in f.detectors)
@@ -254,7 +281,8 @@ def tile_dem(dem: List[Fault], rounds: int, new_rounds: int, n_checks: int) -> L
         where = "any" if span else ("first" if r[0] == 0 else
                                     "last" if r[0] == rounds - 1 else "middle")
         groups.setdefault((where, span, checks), []).append(f.p)
-        flips[where, span, checks] = f.flip
+        votes[where, span, checks] = (votes.get((where, span, checks), 0.0)
+                                      + (f.p if f.flip else -f.p))
     out = []
     for (where, span, checks), ps in groups.items():
         n_places = {"any": rounds - span, "first": 1, "last": 1, "middle": rounds - 2}[where]
@@ -265,7 +293,7 @@ def tile_dem(dem: List[Fault], rounds: int, new_rounds: int, n_checks: int) -> L
             dets = (r * n_checks + checks[0],)
             if len(checks) == 2:
                 dets += ((r + span) * n_checks + checks[1],)
-            out.append(Fault(dets, flips[where, span, checks], p))
+            out.append(Fault(dets, int(votes[where, span, checks] > 0), p))
     return sorted(out, key=lambda f: f.detectors)
 
 
@@ -274,12 +302,14 @@ class WeightedMatchingDecoder:
     """Minimum-weight perfect matching on the graph described by a DEM.
 
     Give it a `dem`, or leave it out and call `fit`, which estimates one from
-    the training syndromes (the labels are ignored).
+    the training syndromes. The labels are ignored unless `use_labels` is set;
+    then they decide which edges flip the answer (see `learn_flips`).
     """
     name = "Weighted matching"
 
-    def __init__(self, rounds: int, n_checks: int, dem: Optional[List[Fault]] = None):
-        self.rounds, self.n_checks = rounds, n_checks
+    def __init__(self, rounds: int, n_checks: int, dem: Optional[List[Fault]] = None,
+                 use_labels: bool = False):
+        self.rounds, self.n_checks, self.use_labels = rounds, n_checks, use_labels
         self.dem = dem
         self.matching = None if dem is None else self._build(dem)
 
@@ -301,6 +331,8 @@ class WeightedMatchingDecoder:
 
     def fit(self, syndrome, labels=None):
         self.dem = estimate_dem(syndrome, self.rounds, self.n_checks)
+        if self.use_labels:
+            self.dem = learn_flips(self.dem, syndrome, labels, self.rounds, self.n_checks)
         self.matching = self._build(self.dem)
         return self
 

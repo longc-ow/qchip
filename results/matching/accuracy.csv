@@ -1,0 +1,91 @@
+scenario,decoder,train_size,repeat,test_error
+Independent noise,"Matching, equal weights",0,,0.02555
+Independent noise,"Matching, true weights",0,,0.020675
+Independent noise,Maximum likelihood (true noise),0,,0.02055
+Independent noise,"Matching, estimated weights",500,0,0.023975
+Independent noise,"Matching, estimated weights + labels",500,0,0.023975
+Independent noise,"Matching, estimated weights",500,1,0.0249
+Independent noise,"Matching, estimated weights + labels",500,1,0.0249
+Independent noise,"Matching, estimated weights",500,2,0.024175
+Independent noise,"Matching, estimated weights + labels",500,2,0.024175
+Independent noise,"Matching, estimated weights",1000,0,0.023475
+Independent noise,"Matching, estimated weights + labels",1000,0,0.023475
+Independent noise,"Matching, estimated weights",1000,1,0.02615
+Independent noise,"Matching, estimated weights + labels",1000,1,0.02615
+Independent noise,"Matching, estimated weights",1000,2,0.025575
+Independent noise,"Matching, estimated weights + labels",1000,2,0.025575
+Independent noise,"Matching, estimated weights",2000,0,0.02425
+Independent noise,"Matching, estimated weights + labels",2000,0,0.02425
+Independent noise,"Matching, estimated weights",2000,1,0.024475
+Independent noise,"Matching, estimated weights + labels",2000,1,0.024475
+Independent noise,"Matching, estimated weights",2000,2,0.024225
+Independent noise,"Matching, estimated weights + labels",2000,2,0.024225
+Independent noise,"Matching, estimated weights",5000,0,0.023525
+Independent noise,"Matching, estimated weights + labels",5000,0,0.023525
+Independent noise,"Matching, estimated weights",5000,1,0.0237
+Independent noise,"Matching, estimated weights + labels",5000,1,0.0237
+Independent noise,"Matching, estimated weights",5000,2,0.02415
+Independent noise,"Matching, estimated weights + labels",5000,2,0.02415
+Independent noise,"Matching, estimated weights",10000,0,0.023775
+Independent noise,"Matching, estimated weights + labels",10000,0,0.023775
+Independent noise,"Matching, estimated weights",10000,1,0.023625
+Independent noise,"Matching, estimated weights + labels",10000,1,0.023625
+Independent noise,"Matching, estimated weights",10000,2,0.02335
+Independent noise,"Matching, estimated weights + labels",10000,2,0.02335
+Independent noise,"Matching, estimated weights",20000,0,0.023525
+Independent noise,"Matching, estimated weights + labels",20000,0,0.023525
+Independent noise,"Matching, estimated weights",20000,1,0.022575
+Independent noise,"Matching, estimated weights + labels",20000,1,0.021325
+Independent noise,"Matching, estimated weights",20000,2,0.02265
+Independent noise,"Matching, estimated weights + labels",20000,2,0.02265
+Independent noise,"Matching, estimated weights",50000,0,0.025025
+Independent noise,"Matching, estimated weights + labels",50000,0,0.020775
+Independent noise,"Matching, estimated weights",50000,1,0.02505
+Independent noise,"Matching, estimated weights + labels",50000,1,0.020775
+Independent noise,"Matching, estimated weights",100000,0,0.025125
+Independent noise,"Matching, estimated weights + labels",100000,0,0.020825
+Correlated crosstalk,"Matching, equal weights",0,,0.123425
+Correlated crosstalk,"Matching, true weights",0,,0.079725
+Correlated crosstalk,Maximum likelihood (true noise),0,,0.0769
+Correlated crosstalk,"Matching, estimated weights",500,0,0.155
+Correlated crosstalk,"Matching, estimated weights + labels",500,0,0.155
+Correlated crosstalk,"Matching, estimated weights",500,1,0.09955
+Correlated crosstalk,"Matching, estimated weights + labels",500,1,0.09955
+Correlated crosstalk,"Matching, estimated weights",500,2,0.088275
+Correlated crosstalk,"Matching, estimated weights + labels",500,2,0.088275
+Correlated crosstalk,"Matching, estimated weights",1000,0,0.0933
+Correlated crosstalk,"Matching, estimated weights + labels",1000,0,0.0933
+Correlated crosstalk,"Matching, estimated weights",1000,1,0.087625
+Correlated crosstalk,"Matching, estimated weights + labels",1000,1,0.087625
+Correlated crosstalk,"Matching, estimated weights",1000,2,0.09115
+Correlated crosstalk,"Matching, estimated weights + labels",1000,2,0.09115
+Correlated crosstalk,"Matching, estimated weights",2000,0,0.0867
+Correlated crosstalk,"Matching, estimated weights + labels",2000,0,0.0867
+Correlated crosstalk,"Matching, estimated weights",2000,1,0.08445
+Correlated crosstalk,"Matching, estimated weights + labels",2000,1,0.08445
+Correlated crosstalk,"Matching, estimated weights",2000,2,0.086325
+Correlated crosstalk,"Matching, estimated weights + labels",2000,2,0.086325
+Correlated crosstalk,"Matching, estimated weights",5000,0,0.08525
+Correlated crosstalk,"Matching, estimated weights + labels",5000,0,0.08525
+Correlated crosstalk,"Matching, estimated weights",5000,1,0.08465
+Correlated crosstalk,"Matching, estimated weights + labels",5000,1,0.08465
+Correlated crosstalk,"Matching, estimated weights",5000,2,0.0854
+Correlated crosstalk,"Matching, estimated weights + labels",5000,2,0.0854
+Correlated crosstalk,"Matching, estimated weights",10000,0,0.084675
+Correlated crosstalk,"Matching, estimated weights + labels",10000,0,0.08305
+Correlated crosstalk,"Matching, estimated weights",10000,1,0.085675
+Correlated crosstalk,"Matching, estimated weights + labels",10000,1,0.085675
+Correlated crosstalk,"Matching, estimated weights",10000,2,0.084825
+Correlated crosstalk,"Matching, estimated weights + labels",10000,2,0.083325
+Correlated crosstalk,"Matching, estimated weights",20000,0,0.084825
+Correlated crosstalk,"Matching, estimated weights + labels",20000,0,0.083225
+Correlated crosstalk,"Matching, estimated weights",20000,1,0.084575
+Correlated crosstalk,"Matching, estimated weights + labels",20000,1,0.08295
+Correlated crosstalk,"Matching, estimated weights",20000,2,0.083825
+Correlated crosstalk,"Matching, estimated weights + labels",20000,2,0.08225
+Correlated crosstalk,"Matching, estimated weights",50000,0,0.082175
+Correlated crosstalk,"Matching, estimated weights + labels",50000,0,0.08065
+Correlated crosstalk,"Matching, estimated weights",50000,1,0.082625
+Correlated crosstalk,"Matching, estimated weights + labels",50000,1,0.08105
+Correlated crosstalk,"Matching, estimated weights",100000,0,0.08215
+Correlated crosstalk,"Matching, estimated weights + labels",100000,0,0.080575

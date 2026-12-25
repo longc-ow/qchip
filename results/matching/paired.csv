@@ -1,0 +1,113 @@
+scenario,test_set,a,b,error_a,error_b,a_minus_b,standard_error
+Independent noise,original,"Matching, equal weights","Matching, true weights",0.02555,0.020675,0.004875,0.0005623885306218468
+Independent noise,original,"Matching, equal weights",Maximum likelihood (true noise),0.02555,0.02055,0.005,0.000555090082779363
+Independent noise,original,"Matching, equal weights","Matching, estimated weights",0.02555,0.025125,0.000425,0.0005651287325689608
+Independent noise,original,"Matching, equal weights","Matching, estimated weights + labels",0.02555,0.020825,0.004725,0.0005690490834497496
+Independent noise,original,"Matching, equal weights","CNN+GRU, seed 0",0.02555,0.02275,0.0028,0.0005475436055694561
+Independent noise,original,"Matching, equal weights","CNN+GRU, seed 1",0.02555,0.022875,0.002675,0.0005737561410346733
+Independent noise,original,"Matching, equal weights","CNN+GRU, seed 2",0.02555,0.0241,0.00145,0.0005667428318911498
+Independent noise,original,"Matching, true weights",Maximum likelihood (true noise),0.020675,0.02055,0.000125,0.00011456268753394359
+Independent noise,original,"Matching, true weights","Matching, estimated weights",0.020675,0.025125,-0.00445,0.0004381836800931774
+Independent noise,original,"Matching, true weights","Matching, estimated weights + labels",0.020675,0.020825,-0.00015,0.000136928585401296
+Independent noise,original,"Matching, true weights","CNN+GRU, seed 0",0.020675,0.02275,-0.002075,0.00038796566777873535
+Independent noise,original,"Matching, true weights","CNN+GRU, seed 1",0.020675,0.022875,-0.0022,0.00038062974134977937
+Independent noise,original,"Matching, true weights","CNN+GRU, seed 2",0.020675,0.0241,-0.003425,0.0004640385052719225
+Independent noise,original,Maximum likelihood (true noise),"Matching, estimated weights",0.02055,0.025125,-0.004575,0.0004459279475150666
+Independent noise,original,Maximum likelihood (true noise),"Matching, estimated weights + labels",0.02055,0.020825,-0.000275,0.00016393019665394173
+Independent noise,original,Maximum likelihood (true noise),"CNN+GRU, seed 0",0.02055,0.02275,-0.0022,0.0003903575284274661
+Independent noise,original,Maximum likelihood (true noise),"CNN+GRU, seed 1",0.02055,0.022875,-0.002325,0.00038631575087614525
+Independent noise,original,Maximum likelihood (true noise),"CNN+GRU, seed 2",0.02055,0.0241,-0.00355,0.00046199019199545774
+Independent noise,original,"Matching, estimated weights","Matching, estimated weights + labels",0.025125,0.020825,0.0043,0.0004162784524810286
+Independent noise,original,"Matching, estimated weights","CNN+GRU, seed 0",0.025125,0.02275,0.002375,0.0005401240453590267
+Independent noise,original,"Matching, estimated weights","CNN+GRU, seed 1",0.025125,0.022875,0.00225,0.0005430225018357895
+Independent noise,original,"Matching, estimated weights","CNN+GRU, seed 2",0.025125,0.0241,0.001025,0.0005285345157839741
+Independent noise,original,"Matching, estimated weights + labels","CNN+GRU, seed 0",0.020825,0.02275,-0.001925,0.0003927879318092652
+Independent noise,original,"Matching, estimated weights + labels","CNN+GRU, seed 1",0.020825,0.022875,-0.00205,0.00038716267575787823
+Independent noise,original,"Matching, estimated weights + labels","CNN+GRU, seed 2",0.020825,0.0241,-0.003275,0.0004654104203549809
+Independent noise,original,"CNN+GRU, seed 0","CNN+GRU, seed 1",0.02275,0.022875,-0.000125,0.0003307183233130574
+Independent noise,original,"CNN+GRU, seed 0","CNN+GRU, seed 2",0.02275,0.0241,-0.00135,0.00041376857964325913
+Independent noise,original,"CNN+GRU, seed 1","CNN+GRU, seed 2",0.022875,0.0241,-0.001225,0.0004205204922176802
+Independent noise,fresh,"Matching, equal weights","Matching, true weights",0.02365,0.0195,0.00415,0.0005586317548260213
+Independent noise,fresh,"Matching, equal weights",Maximum likelihood (true noise),0.02365,0.019425,0.004225,0.0005512973193976186
+Independent noise,fresh,"Matching, equal weights","Matching, estimated weights",0.02365,0.02425,-0.0006,0.0005830874719971267
+Independent noise,fresh,"Matching, equal weights","Matching, estimated weights + labels",0.02365,0.0197,0.00395,0.0005653405500227273
+Independent noise,fresh,"Matching, equal weights","CNN+GRU, seed 0",0.02365,0.021275,0.002375,0.0005605657716762592
+Independent noise,fresh,"Matching, equal weights","CNN+GRU, seed 1",0.02365,0.020825,0.002825,0.0005660613786286783
+Independent noise,fresh,"Matching, equal weights","CNN+GRU, seed 2",0.02365,0.02215,0.0015,0.0005656357043186013
+Independent noise,fresh,"Matching, true weights",Maximum likelihood (true noise),0.0195,0.019425,7.5e-05,0.00010897182835485508
+Independent noise,fresh,"Matching, true weights","Matching, estimated weights",0.0195,0.02425,-0.00475,0.0004381049389130417
+Independent noise,fresh,"Matching, true weights","Matching, estimated weights + labels",0.0195,0.0197,-0.0002,0.00011725612990372827
+Independent noise,fresh,"Matching, true weights","CNN+GRU, seed 0",0.0195,0.021275,-0.001775,0.0003896103622531105
+Independent noise,fresh,"Matching, true weights","CNN+GRU, seed 1",0.0195,0.020825,-0.001325,0.0003782606368299509
+Independent noise,fresh,"Matching, true weights","CNN+GRU, seed 2",0.0195,0.02215,-0.00265,0.00045942838125218163
+Independent noise,fresh,Maximum likelihood (true noise),"Matching, estimated weights",0.019425,0.02425,-0.004825,0.0004500477578824274
+Independent noise,fresh,Maximum likelihood (true noise),"Matching, estimated weights + labels",0.019425,0.0197,-0.000275,0.00015206284679368596
+Independent noise,fresh,Maximum likelihood (true noise),"CNN+GRU, seed 0",0.019425,0.021275,-0.00185,0.0003855702756956246
+Independent noise,fresh,Maximum likelihood (true noise),"CNN+GRU, seed 1",0.019425,0.020825,-0.0014,0.0003690541965619684
+Independent noise,fresh,Maximum likelihood (true noise),"CNN+GRU, seed 2",0.019425,0.02215,-0.002725,0.0004560036835103418
+Independent noise,fresh,"Matching, estimated weights","Matching, estimated weights + labels",0.02425,0.0197,0.00455,0.00042365367636785584
+Independent noise,fresh,"Matching, estimated weights","CNN+GRU, seed 0",0.02425,0.021275,0.002975,0.0005400497517590394
+Independent noise,fresh,"Matching, estimated weights","CNN+GRU, seed 1",0.02425,0.020825,0.003425,0.0005434443250002709
+Independent noise,fresh,"Matching, estimated weights","CNN+GRU, seed 2",0.02425,0.02215,0.0021,0.0005278633819465032
+Independent noise,fresh,"Matching, estimated weights + labels","CNN+GRU, seed 0",0.0197,0.021275,-0.001575,0.0003847895325694295
+Independent noise,fresh,"Matching, estimated weights + labels","CNN+GRU, seed 1",0.0197,0.020825,-0.001125,0.0003749578101266861
+Independent noise,fresh,"Matching, estimated weights + labels","CNN+GRU, seed 2",0.0197,0.02215,-0.00245,0.00045535693417362173
+Independent noise,fresh,"CNN+GRU, seed 0","CNN+GRU, seed 1",0.021275,0.020825,0.00045,0.0003372609338479629
+Independent noise,fresh,"CNN+GRU, seed 0","CNN+GRU, seed 2",0.021275,0.02215,-0.000875,0.00043081998488347776
+Independent noise,fresh,"CNN+GRU, seed 1","CNN+GRU, seed 2",0.020825,0.02215,-0.001325,0.00042494836083340767
+Correlated crosstalk,original,"Matching, equal weights","Matching, true weights",0.123425,0.079725,0.0437,0.0014268874342427999
+Correlated crosstalk,original,"Matching, equal weights",Maximum likelihood (true noise),0.123425,0.0769,0.046525,0.0013739580085923295
+Correlated crosstalk,original,"Matching, equal weights","Matching, estimated weights",0.123425,0.08215,0.041275,0.0014745454755194904
+Correlated crosstalk,original,"Matching, equal weights","Matching, estimated weights + labels",0.123425,0.080575,0.04285,0.0014501196286858542
+Correlated crosstalk,original,"Matching, equal weights","CNN+GRU, seed 0",0.123425,0.07985,0.043575,0.0014263258689286259
+Correlated crosstalk,original,"Matching, equal weights","CNN+GRU, seed 1",0.123425,0.080825,0.0426,0.0014377520648568027
+Correlated crosstalk,original,"Matching, equal weights","CNN+GRU, seed 2",0.123425,0.0797,0.043725,0.001405463663484403
+Correlated crosstalk,original,"Matching, true weights",Maximum likelihood (true noise),0.079725,0.0769,0.002825,0.0006484022550662513
+Correlated crosstalk,original,"Matching, true weights","Matching, estimated weights",0.079725,0.08215,-0.002425,0.0003974644441645063
+Correlated crosstalk,original,"Matching, true weights","Matching, estimated weights + labels",0.079725,0.080575,-0.00085,0.0002783557750433787
+Correlated crosstalk,original,"Matching, true weights","CNN+GRU, seed 0",0.079725,0.07985,-0.000125,0.0006777717974178329
+Correlated crosstalk,original,"Matching, true weights","CNN+GRU, seed 1",0.079725,0.080825,-0.0011,0.0007761892488304641
+Correlated crosstalk,original,"Matching, true weights","CNN+GRU, seed 2",0.079725,0.0797,2.5e-05,0.000747077629416783
+Correlated crosstalk,original,Maximum likelihood (true noise),"Matching, estimated weights",0.0769,0.08215,-0.00525,0.0007536981740060142
+Correlated crosstalk,original,Maximum likelihood (true noise),"Matching, estimated weights + labels",0.0769,0.080575,-0.003675,0.0007019881476029349
+Correlated crosstalk,original,Maximum likelihood (true noise),"CNN+GRU, seed 0",0.0769,0.07985,-0.00295,0.0005945859378592803
+Correlated crosstalk,original,Maximum likelihood (true noise),"CNN+GRU, seed 1",0.0769,0.080825,-0.003925,0.0006492225037496775
+Correlated crosstalk,original,Maximum likelihood (true noise),"CNN+GRU, seed 2",0.0769,0.0797,-0.0028,0.0005839982876687226
+Correlated crosstalk,original,"Matching, estimated weights","Matching, estimated weights + labels",0.08215,0.080575,0.001575,0.000286029691422062
+Correlated crosstalk,original,"Matching, estimated weights","CNN+GRU, seed 0",0.08215,0.07985,0.0023,0.0007696543055164442
+Correlated crosstalk,original,"Matching, estimated weights","CNN+GRU, seed 1",0.08215,0.080825,0.001325,0.0008488704903429027
+Correlated crosstalk,original,"Matching, estimated weights","CNN+GRU, seed 2",0.08215,0.0797,0.00245,0.0008275566068251767
+Correlated crosstalk,original,"Matching, estimated weights + labels","CNN+GRU, seed 0",0.080575,0.07985,0.000725,0.0007215343785122091
+Correlated crosstalk,original,"Matching, estimated weights + labels","CNN+GRU, seed 1",0.080575,0.080825,-0.00025,0.0008069996514869137
+Correlated crosstalk,original,"Matching, estimated weights + labels","CNN+GRU, seed 2",0.080575,0.0797,0.000875,0.0007885783787138727
+Correlated crosstalk,original,"CNN+GRU, seed 0","CNN+GRU, seed 1",0.07985,0.080825,-0.000975,0.0006590532864457928
+Correlated crosstalk,original,"CNN+GRU, seed 0","CNN+GRU, seed 2",0.07985,0.0797,0.00015,0.0005905501143002176
+Correlated crosstalk,original,"CNN+GRU, seed 1","CNN+GRU, seed 2",0.080825,0.0797,0.001125,0.0006590473119397423
+Correlated crosstalk,fresh,"Matching, equal weights","Matching, true weights",0.1249,0.079875,0.045025,0.0014361210723246838
+Correlated crosstalk,fresh,"Matching, equal weights",Maximum likelihood (true noise),0.1249,0.076375,0.048525,0.001394366562054254
+Correlated crosstalk,fresh,"Matching, equal weights","Matching, estimated weights",0.1249,0.082025,0.042875,0.0014767932690038239
+Correlated crosstalk,fresh,"Matching, equal weights","Matching, estimated weights + labels",0.1249,0.08075,0.04415,0.001455599339619251
+Correlated crosstalk,fresh,"Matching, equal weights","CNN+GRU, seed 0",0.1249,0.079125,0.045775,0.001442044116653509
+Correlated crosstalk,fresh,"Matching, equal weights","CNN+GRU, seed 1",0.1249,0.07935,0.04555,0.0014354894417932863
+Correlated crosstalk,fresh,"Matching, equal weights","CNN+GRU, seed 2",0.1249,0.079875,0.045025,0.0014203674645580278
+Correlated crosstalk,fresh,"Matching, true weights",Maximum likelihood (true noise),0.079875,0.076375,0.0035,0.0006429959175609127
+Correlated crosstalk,fresh,"Matching, true weights","Matching, estimated weights",0.079875,0.082025,-0.00215,0.00038063688405092855
+Correlated crosstalk,fresh,"Matching, true weights","Matching, estimated weights + labels",0.079875,0.08075,-0.000875,0.0002609709933594153
+Correlated crosstalk,fresh,"Matching, true weights","CNN+GRU, seed 0",0.079875,0.079125,0.00075,0.0006717409750045027
+Correlated crosstalk,fresh,"Matching, true weights","CNN+GRU, seed 1",0.079875,0.07935,0.000525,0.0007701416164414179
+Correlated crosstalk,fresh,"Matching, true weights","CNN+GRU, seed 2",0.079875,0.079875,0.0,0.0007574628703771559
+Correlated crosstalk,fresh,Maximum likelihood (true noise),"Matching, estimated weights",0.076375,0.082025,-0.00565,0.00073939295202213
+Correlated crosstalk,fresh,Maximum likelihood (true noise),"Matching, estimated weights + labels",0.076375,0.08075,-0.004375,0.0006884013977142986
+Correlated crosstalk,fresh,Maximum likelihood (true noise),"CNN+GRU, seed 0",0.076375,0.079125,-0.00275,0.0006111963166610218
+Correlated crosstalk,fresh,Maximum likelihood (true noise),"CNN+GRU, seed 1",0.076375,0.07935,-0.002975,0.0006416024737912097
+Correlated crosstalk,fresh,Maximum likelihood (true noise),"CNN+GRU, seed 2",0.076375,0.079875,-0.0035,0.0005752771071405502
+Correlated crosstalk,fresh,"Matching, estimated weights","Matching, estimated weights + labels",0.082025,0.08075,0.001275,0.00027719011413648934
+Correlated crosstalk,fresh,"Matching, estimated weights","CNN+GRU, seed 0",0.082025,0.079125,0.0029,0.0007548441892205303
+Correlated crosstalk,fresh,"Matching, estimated weights","CNN+GRU, seed 1",0.082025,0.07935,0.002675,0.00083617947198852
+Correlated crosstalk,fresh,"Matching, estimated weights","CNN+GRU, seed 2",0.082025,0.079875,0.00215,0.0008207523606423562
+Correlated crosstalk,fresh,"Matching, estimated weights + labels","CNN+GRU, seed 0",0.08075,0.079125,0.001625,0.0007119051793427268
+Correlated crosstalk,fresh,"Matching, estimated weights + labels","CNN+GRU, seed 1",0.08075,0.07935,0.0014,0.0007984052855536467
+Correlated crosstalk,fresh,"Matching, estimated weights + labels","CNN+GRU, seed 2",0.08075,0.079875,0.000875,0.0007854017184695995
+Correlated crosstalk,fresh,"CNN+GRU, seed 0","CNN+GRU, seed 1",0.079125,0.07935,-0.000225,0.0006523984475571656
+Correlated crosstalk,fresh,"CNN+GRU, seed 0","CNN+GRU, seed 2",0.079125,0.079875,-0.00075,0.0006031052457904839
+Correlated crosstalk,fresh,"CNN+GRU, seed 1","CNN+GRU, seed 2",0.07935,0.079875,-0.000525,0.0006446845037497025

@@ -20,11 +20,14 @@ compared with the textbook decoder.
 | `qchip/repetition.py` | Distance-*d* bit-flip repetition code (encode → idle → syndrome extraction) |
 | `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, a wrapper for any scikit-learn classifier, and a PyMatching (minimum-weight perfect matching) decoder |
 | `qchip/torch_decoder.py` | Space-time decoder in PyTorch: convolution across checks, GRU across rounds, trained with early stopping (optional dependency) |
+| `qchip/dem.py` | Detector error models, read off the simulator or estimated from syndromes; weighted matching and exact maximum-likelihood decoders |
 | `qchip/mps.py` | Matrix-product-state simulator: two-qubit gates split by **truncated SVD**, so low-entanglement circuits scale to 50 qubits |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
 | `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
 | `scripts/ml_study.py` | Learning curves, validation-set hyperparameter search across model families, and a noise-drift test |
 | `scripts/structured_study.py` | Learning curves for the PyTorch decoder, and training on 5 rounds while testing on 3–20 |
+| `scripts/matching_study.py` | Matching with true and estimated weights against the CNN+GRU and the best possible decoder |
+| `scripts/mixed_length_study.py` | Training the CNN+GRU on several history lengths at once |
 | `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
 | `scripts/export_demo_data.py` | Exports the committed results, plus lookup tables and sample shots, for the demo page |
 | `docs/` | The static demo page (plain HTML, CSS and JavaScript; served by GitHub Pages) |
@@ -170,8 +173,10 @@ appeared in training; unseen ones fall back to minimum-weight.
   small, untuned MLP trained on 20,000 shots; tuning it and giving it 5× more
   data narrows the gap but doesn't close it (see the machine-learning study
   below).
-- **Under correlated crosstalk the learned decoders beat matching**, which
-  assumes errors are independent: 25% fewer logical errors at r = 3
+- **Under correlated crosstalk the learned decoders beat matching** with
+  equal weights, whose graph has no edge for a pair flip (a
+  [later section](#learn-the-noise-or-learn-the-decoder) adds one and the lead
+  disappears): 25% fewer logical errors at r = 3
   (0.05765 vs 0.07655) and 14% at r = 5 (0.10785 vs 0.12515), at *p* = 0.04.
 - Using the history matters: at r = 5 and *p* = 0.04 (independent noise),
   minimum-weight on the last round alone makes 2.3× as many logical errors
@@ -249,7 +254,8 @@ baseline), and gradient-boosted trees (scikit-learn's
 - **More data doesn't close the gap to matching under independent noise.**
   With 100,000 shots the best learned decoders are still about 11% behind
   PyMatching (0.0283 vs 0.0256, about 2 standard errors apart).
-- **Under crosstalk, learning wins clearly.** Every learned decoder except
+- **Under crosstalk, learning wins clearly** against equal-weight matching
+  (but see [below](#learn-the-noise-or-learn-the-decoder)). Every learned decoder except
   logistic regression beats PyMatching from about 5,000–10,000 training shots
   on; at 100,000 shots the tuned network makes 27% fewer errors (0.0904 vs
   0.1234).
@@ -476,9 +482,10 @@ same weight. But in this noise model, measurement errors (rate *p*/10) are
 much rarer than memory errors (rate *p*), so the time-direction edges should
 cost much more than the space-direction ones. Under "independent noise",
 PyMatching is therefore not given the true error rates, and the CNN+GRU may
-simply have learned that misreads are rare. The fair comparison is matching
-with weights set from the true (or estimated) error rates. That is the next
-experiment, and it could reverse prediction 2.
+simply have learned that misreads are rare. The
+[next section](#learn-the-noise-or-learn-the-decoder) runs the fair comparison,
+with weights set from the true or estimated error rates, and **it does reverse
+prediction 2**.
 
 
 
@@ -514,7 +521,85 @@ which puts the best possible error at about 0.0190 for independent noise and
 3. Estimated weights get as good as true weights within 5,000-10,000 shots.
 4. At 100,000 shots the CNN+GRU is within about 5% of matching with true weights.
 
-<!-- MATCHING RESULTS -->
+**Results** (data in `results/matching/`). The first run had only the
+syndrome-only estimate. It got *worse* with more data under independent noise,
+and checking on validation shots showed why: a fault during encoding fires two
+distant checks *and* flips the answer, which the rule used to label edges (by
+geometry) cannot know. The "+ labels" version reads that off the training
+labels, which the CNN+GRU also uses. Because it was added after seeing test
+results, the final comparison was repeated on a **fresh test set** of 40,000 shots:
+
+![Weighted matching](results/matching/matching.png)
+
+| Test logical error, 5 rounds, fresh test set | Independent | Crosstalk |
+|---|---|---|
+| Matching, equal weights (used in all sections above) | 0.0237 | 0.1249 |
+| Matching, weights estimated from syndromes | 0.0243 | 0.0820 |
+| Matching, weights estimated, + labels | 0.0197 | 0.0808 |
+| CNN+GRU (mean of 3 seeds) | 0.0214 | **0.0795** |
+| *Matching, true weights* | *0.0195* | *0.0799* |
+| *Maximum likelihood, true noise (best possible)* | *0.0194* | *0.0764* |
+
+(Trained on 100,000 shots; the rows in italics know the true noise.)
+
+How the predictions held up:
+
+1. **Held.** With true weights, matching beats all three CNN+GRU seeds under
+   independent noise, by 3.5 to 5.8 standard errors on the same shots.
+2. **Held.** Under crosstalk, matching with true weights ties the CNN+GRU
+   (within about 1 standard error of every seed).
+3. **Wrong for accuracy, right in spirit.** At 5,000-10,000 shots, estimated
+   weights are still about 4-17% behind true weights; closing the gap took
+   about 50,000. But they need far less data than the network: under
+   independent noise, 500 shots already do as well as the CNN+GRU does with 50,000.
+4. **Half right.** The CNN+GRU is level with true-weight matching under
+   crosstalk, but 10-12% behind it under independent noise.
+
+**What this says.**
+
+- **The CNN+GRU's lead over PyMatching came mostly from an unfairly weak
+  baseline.** Given correct weights, matching is within 1% of the best possible
+  decoder under independent noise.
+- **Crosstalk does not need a learned decoder here.** Plain matching lost
+  because its graph had no edge for a pair flip, not because matching cannot
+  handle correlated errors. A graph with those edges and proper weights makes
+  about 35% fewer errors.
+- **Learning the noise beat learning the decoder** with little data and at
+  other lengths: weights estimated on 5 rounds, repeated for more rounds, stay
+  within 2% of true-weight matching at 20 rounds (0.0519 vs 0.0512 for
+  independent noise), where the CNN+GRU trained on 5 rounds reaches 0.200.
+  The reason is that a few dozen probabilities, plus the knowledge that every
+  round is alike, is much less to learn than a decoder.
+- **What the network does have:** with 100,000 shots under crosstalk it edges
+  out the matching decoder built from the same data (0.0795 vs 0.0808; 1.1 to
+  2.3 standard errors per seed, so suggestive rather than settled), without
+  being told anything about graphs or faults. No decoder here reaches the best
+  possible 0.0764: matching looks for the single likeliest explanation, while
+  the best decoder adds up all of them.
+
+One caveat on the best possible rate: it comes from the error model for a
+stored 0. Storing a 1 takes an X gate whose noise no check can see, which adds
+about 0.0013 on average to every decoder's error.
+
+### Training on a mix of lengths
+
+The CNN+GRU trained on 5 rounds fails at 10 and 20, yet the same model does
+well when retrained at each length. `scripts/mixed_length_study.py` trains one
+model on several lengths at once, with the same total of 50,000 shots and the
+same hyperparameters: 3, 5 and 10 rounds, or 3, 5, 10 and 20. All are tested up
+to 40 rounds, twice the longest training length.
+
+**Predictions, written before the run:**
+
+1. Trained on 3, 5 and 10 rounds, it comes within 10% of the model retrained
+   at 10 rounds, and at 20 rounds makes less than half the errors of the
+   5-round model under independent noise.
+2. Mixing costs little at 5 rounds: less than 10% more errors.
+3. With 20 rounds in the mix it also holds up at 40, because by then the
+   network has seen that later rounds look like earlier ones.
+4. Matching with true weights stays ahead at every length under independent noise.
+
+<!-- MIXED RESULTS -->
 
 ### Cross-checks against standard tools
 
@@ -537,7 +622,7 @@ which puts the best possible error at about 0.0190 for independent noise and
   so the lookup table *is* the optimal decoder for the training noise and the
   neural network cannot beat it. The network only starts to win once the
   syndrome space outgrows the training data (5 rounds, see above), and even
-  then PyMatching wins whenever its independence assumption holds.
+  then matching with well-chosen weights is as good or better in most tests.
 - Repeated rounds are covered only up to r = 5 at d = 5, with 20,000 shots
   per point.
 - Noise is a Pauli approximation, not a full physical model of a device.
@@ -553,7 +638,7 @@ which puts the best possible error at about 0.0190 for independent noise and
 - [x] Noise drift: train on one noise level, test on another
 - [x] Cross-check the simulator against Qiskit
 - [x] Space-time (CNN+GRU) decoder in PyTorch, with round generalization
-- [ ] Matching with edge weights from the true or estimated error rates
+- [x] Matching with edge weights from the true or estimated error rates
 - [ ] Train the space-time decoder on a mix of history lengths
 - [ ] Real hardware data: train and test the CNN+GRU decoder on Google Quantum AI's published repetition-code data ("Exponential suppression of bit or phase flip errors", Nature 2021, raw data on Zenodo; verify the dataset and format first)
   - Use the d=5 subset; convert its detection events back to raw syndromes with a running XOR so they fit `to_grid`

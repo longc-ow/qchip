@@ -1,0 +1,49 @@
+scenario,decoder,rounds,test_error
+Independent noise,"Matching, equal weights",3,0.01955
+Independent noise,"Matching, true weights",3,0.01575
+Independent noise,"Matching, estimated weights",3,0.0208
+Independent noise,"Matching, weights estimated on 5 rounds",3,0.0206
+Independent noise,"Matching, weights estimated on 5 rounds + labels",3,0.01575
+Independent noise,"Matching, estimated weights + labels",3,0.0159
+Independent noise,"Matching, equal weights",5,0.02325
+Independent noise,"Matching, true weights",5,0.0188
+Independent noise,"Matching, estimated weights",5,0.02275
+Independent noise,"Matching, weights estimated on 5 rounds",5,0.02245
+Independent noise,"Matching, weights estimated on 5 rounds + labels",5,0.0188
+Independent noise,"Matching, estimated weights + labels",5,0.0191
+Independent noise,"Matching, equal weights",10,0.04115
+Independent noise,"Matching, true weights",10,0.03125
+Independent noise,"Matching, estimated weights",10,0.0367
+Independent noise,"Matching, weights estimated on 5 rounds",10,0.0361
+Independent noise,"Matching, weights estimated on 5 rounds + labels",10,0.0314
+Independent noise,"Matching, estimated weights + labels",10,0.032
+Independent noise,"Matching, equal weights",20,0.0672
+Independent noise,"Matching, true weights",20,0.0512
+Independent noise,"Matching, estimated weights",20,0.059
+Independent noise,"Matching, weights estimated on 5 rounds",20,0.05575
+Independent noise,"Matching, weights estimated on 5 rounds + labels",20,0.0519
+Independent noise,"Matching, estimated weights + labels",20,0.059
+Correlated crosstalk,"Matching, equal weights",3,0.07385
+Correlated crosstalk,"Matching, true weights",3,0.0527
+Correlated crosstalk,"Matching, estimated weights",3,0.056
+Correlated crosstalk,"Matching, weights estimated on 5 rounds",3,0.055
+Correlated crosstalk,"Matching, weights estimated on 5 rounds + labels",3,0.053
+Correlated crosstalk,"Matching, estimated weights + labels",3,0.054
+Correlated crosstalk,"Matching, equal weights",5,0.1274
+Correlated crosstalk,"Matching, true weights",5,0.07895
+Correlated crosstalk,"Matching, estimated weights",5,0.08075
+Correlated crosstalk,"Matching, weights estimated on 5 rounds",5,0.081
+Correlated crosstalk,"Matching, weights estimated on 5 rounds + labels",5,0.0791
+Correlated crosstalk,"Matching, estimated weights + labels",5,0.07885
+Correlated crosstalk,"Matching, equal weights",10,0.22775
+Correlated crosstalk,"Matching, true weights",10,0.14445
+Correlated crosstalk,"Matching, estimated weights",10,0.14765
+Correlated crosstalk,"Matching, weights estimated on 5 rounds",10,0.14605
+Correlated crosstalk,"Matching, weights estimated on 5 rounds + labels",10,0.1451
+Correlated crosstalk,"Matching, estimated weights + labels",10,0.14735
+Correlated crosstalk,"Matching, equal weights",20,0.35175
+Correlated crosstalk,"Matching, true weights",20,0.2416
+Correlated crosstalk,"Matching, estimated weights",20,0.24585
+Correlated crosstalk,"Matching, weights estimated on 5 rounds",20,0.2424
+Correlated crosstalk,"Matching, weights estimated on 5 rounds + labels",20,0.24185
+Correlated crosstalk,"Matching, estimated weights + labels",20,0.24585

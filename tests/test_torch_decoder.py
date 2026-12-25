@@ -84,3 +84,26 @@ def test_quick_structured_study_writes_consistent_outputs(tmp_path):
     gru5 = [r for r in rounds if r["decoder"] == "CNN+GRU trained on 5 rounds"]
     assert len(gru5) == n_sc * len(cfg["test_rounds"]) * len(cfg["seeds"])
     assert all(0 <= r["test_error"] <= 1 for r in rounds)
+
+
+def test_mixed_lengths_train_one_model():
+    parts = [_history(shots=1500, rounds=r, seed=r) for r in (2, 6)]
+    dec = TorchDecoder(n_checks=4, seed=0).fit_mixed([(h, h[:, -4]) for h in parts])
+    for rounds in (2, 4, 6):
+        test = _history(shots=500, rounds=rounds, seed=50 + rounds)
+        assert (dec.predict_flip(test) == test[:, -4]).mean() > 0.95
+
+
+def test_quick_mixed_length_study_writes_consistent_outputs(tmp_path):
+    pytest.importorskip("pymatching")
+    import importlib.util
+    import os
+    path = os.path.join(os.path.dirname(__file__), "..", "scripts", "mixed_length_study.py")
+    spec = importlib.util.spec_from_file_location("mixed_length_study", path)
+    study = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(study)
+    rows = study.main(["--quick", "--out", str(tmp_path)])
+    assert (tmp_path / "mixed.csv").exists() and (tmp_path / "mixed.png").exists()
+    cfg = study.QUICK
+    per_length = 1 + len(cfg["mixes"]) * len(cfg["seeds"])
+    assert len(rows) == len(study.SCENARIOS) * len(cfg["test_rounds"]) * per_length

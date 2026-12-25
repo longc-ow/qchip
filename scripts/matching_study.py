@@ -11,6 +11,10 @@ structured_study.py; d = 5, p = 0.04).
      The maximum-likelihood decoder for the true noise model shows how good
      any decoder could be. The CNN+GRU is also retrained on 100,000 shots
      (needs PyTorch) to compare decoders shot by shot on the same test set.
+     "+ labels" also uses the training labels, as the CNN+GRU does, to learn
+     which edges flip the answer. It was added after a first run showed that
+     guessing this from geometry mislabels rare encoding faults, so the final
+     comparison is repeated on a fresh test set that no choice was based on.
   B. How close are the estimated edge probabilities to the true ones?
   C. 3, 5, 10 and 20 rounds: weights estimated at each length, and weights
      estimated on 5 rounds only and tiled to the other lengths, next to the
@@ -43,8 +47,8 @@ from qchip import StatevectorSimulator                                     # noq
 from qchip.repetition import RepetitionCode                                 # noqa: E402
 from qchip.decoders import MatchingDecoder, logical_failures                # noqa: E402
 from qchip.dem import (                                                     # noqa: E402
-    LikelihoodDecoder, WeightedMatchingDecoder, estimate_dem, split_ambiguous,
-    tile_dem, true_dem,
+    LikelihoodDecoder, WeightedMatchingDecoder, estimate_dem, learn_flips,
+    split_ambiguous, tile_dem, true_dem,
 )
 from run_experiment import scenarios, batch_size                            # noqa: E402
 from ml_study import Dataset, SCENARIOS, D, P, ROUNDS, write_csv            # noqa: E402
@@ -60,6 +64,7 @@ QUICK = dict(train_sizes=[300, 1000], pool=1000, n_test=800, repeats=2, gru_seed
 UNIFORM, TRUE = "Matching, equal weights", "Matching, true weights"
 ESTIMATED, BEST = "Matching, estimated weights", "Maximum likelihood (true noise)"
 TILED, GRU = "Matching, weights estimated on 5 rounds", "CNN+GRU"
+LABELLED, TILED_LABELLED = ESTIMATED + " + labels", TILED + " + labels"
 
 
 def failures(dataset, decoder):
@@ -100,15 +105,16 @@ def run(cfg, out, log):
         log(f"== {scenario}: simulating")
         pool = Dataset.simulate(sim, code, noise, cfg["pool"], seed0 + 1)
         test = Dataset.simulate(sim, code, noise, cfg["n_test"], seed0 + 3)
+        fresh = Dataset.simulate(sim, code, noise, cfg["n_test"], seed0 + 5)
 
         # A. Accuracy at 5 rounds -------------------------------------------
         dem = true_dem(code, noise)
         kept, _ = split_ambiguous(dem)
         best = LikelihoodDecoder(ROUNDS, N_CHECKS, dem)
-        wrong = {UNIFORM: failures(test, MatchingDecoder(D, ROUNDS)),
-                 TRUE: failures(test, WeightedMatchingDecoder(ROUNDS, N_CHECKS, dem)),
-                 BEST: failures(test, best)}
-        for name, w in wrong.items():
+        final = {UNIFORM: MatchingDecoder(D, ROUNDS),       # decoders for the paired test
+                 TRUE: WeightedMatchingDecoder(ROUNDS, N_CHECKS, dem), BEST: best}
+        for name, dec in final.items():
+            w = failures(test, dec)
             acc_rows.append({"scenario": scenario, "decoder": name, "train_size": 0,
                              "repeat": "", "test_error": float(w.mean())})
             log(f"   {name:34s} {w.mean():.5f}")
@@ -116,16 +122,18 @@ def run(cfg, out, log):
 
         true_p = {f.detectors: f.p for f in kept}
         for n in cfg["train_sizes"]:
-            errs, gaps = [], []
+            errs, errs_labelled, gaps = [], [], []
             for k in range(cfg["repeats"]):              # separate slices of the pool
-                chunk = pool.syn[k * n:(k + 1) * n]
-                if len(chunk) < n:
+                part = slice(k * n, (k + 1) * n)
+                if len(pool.syn[part]) < n:
                     break
-                dec = WeightedMatchingDecoder(ROUNDS, N_CHECKS).fit(chunk)
-                w = failures(test, dec)
-                errs.append(float(w.mean()))
-                acc_rows.append({"scenario": scenario, "decoder": ESTIMATED, "train_size": n,
-                                 "repeat": k, "test_error": errs[-1]})
+                dec = WeightedMatchingDecoder(ROUNDS, N_CHECKS).fit(pool.syn[part])
+                labelled = WeightedMatchingDecoder(ROUNDS, N_CHECKS, use_labels=True).fit(
+                    pool.syn[part], pool.labels[part])
+                for name, d, seen in ((ESTIMATED, dec, errs), (LABELLED, labelled, errs_labelled)):
+                    seen.append(float(failures(test, d).mean()))
+                    acc_rows.append({"scenario": scenario, "decoder": name, "train_size": n,
+                                     "repeat": k, "test_error": seen[-1]})
                 # B. Estimated against true edge probabilities --------------
                 found = {f.detectors: f.p for f in dec.dem}
                 gaps.append(np.mean([abs(found.get(e, 0.0) - p) for e, p in true_p.items()]))
@@ -135,27 +143,33 @@ def run(cfg, out, log):
                                       "true_p": true_p.get(e, 0.0),
                                       "estimated_p": found.get(e, 0.0)})
                 if k == 0:
-                    wrong[ESTIMATED] = w                 # ends as the largest size
+                    final[ESTIMATED], final[LABELLED] = dec, labelled   # ends as the largest
             log(f"   estimated from {n:6d}: " + " ".join(f"{e:.4f}" for e in errs)
+                + "   + labels: " + " ".join(f"{e:.4f}" for e in errs_labelled)
                 + f"   mean edge error {np.mean(gaps):.4f}")
 
         # Shot-by-shot comparison with the CNN+GRU --------------------------
         for seed in cfg["gru_seeds"]:
             from qchip.torch_decoder import TorchDecoder  # optional dependency
             gru = TorchDecoder(N_CHECKS, seed=seed, **selected_gru_params(scenario))
-            wrong[f"{GRU}, seed {seed}"] = failures(test, gru.fit(pool.syn, pool.labels))
-            log(f"   CNN+GRU seed {seed}: {wrong[f'{GRU}, seed {seed}'].mean():.5f}")
-        names = list(wrong)
-        for i, a in enumerate(names):
-            for b in names[i + 1:]:
-                diff, se = compare(wrong[a], wrong[b])
-                pair_rows.append({"scenario": scenario, "a": a, "b": b,
-                                  "error_a": float(wrong[a].mean()),
-                                  "error_b": float(wrong[b].mean()),
-                                  "a_minus_b": diff, "standard_error": se})
+            final[f"{GRU}, seed {seed}"] = gru.fit(pool.syn, pool.labels)
+        names = list(final)
+        for which, dataset in (("original", test), ("fresh", fresh)):
+            wrong = {name: failures(dataset, dec) for name, dec in final.items()}
+            log(f"   {which} test set: "
+                + "  ".join(f"{name}={w.mean():.5f}" for name, w in wrong.items()))
+            for i, a in enumerate(names):
+                for b in names[i + 1:]:
+                    diff, se = compare(wrong[a], wrong[b])
+                    pair_rows.append({"scenario": scenario, "test_set": which, "a": a, "b": b,
+                                      "error_a": float(wrong[a].mean()),
+                                      "error_b": float(wrong[b].mean()),
+                                      "a_minus_b": diff, "standard_error": se})
 
         # C. Other numbers of rounds ----------------------------------------
-        from_5 = estimate_dem(pool.syn[:cfg["rounds_train"]], ROUNDS, N_CHECKS)
+        base = pool.head(cfg["rounds_train"])
+        from_5 = estimate_dem(base.syn, ROUNDS, N_CHECKS)
+        from_5_labelled = learn_flips(from_5, base.syn, base.labels, ROUNDS, N_CHECKS)
         for r in cfg["test_rounds"]:
             code_r, sim_r = load_simulator(r)
             noise_r = scenarios(code_r)[scenario](P)
@@ -169,6 +183,10 @@ def run(cfg, out, log):
                 ESTIMATED: WeightedMatchingDecoder(r, N_CHECKS).fit(train_r.syn),
                 TILED: WeightedMatchingDecoder(r, N_CHECKS,
                                                tile_dem(from_5, ROUNDS, r, N_CHECKS)),
+                TILED_LABELLED: WeightedMatchingDecoder(
+                    r, N_CHECKS, tile_dem(from_5_labelled, ROUNDS, r, N_CHECKS)),
+                LABELLED: WeightedMatchingDecoder(r, N_CHECKS, use_labels=True).fit(
+                    train_r.syn, train_r.labels),
             }
             for name, dec in decoders.items():
                 round_rows.append({"scenario": scenario, "decoder": name, "rounds": r,
@@ -187,6 +205,7 @@ def run(cfg, out, log):
 # ------------------------------------------------------------------ figure
 STYLE = {UNIFORM: ("#ff7f0e", "o--"), TRUE: ("#333333", "s-"),
          ESTIMATED: ("#1f77b4", "o-"), TILED: ("#9467bd", "^--"),
+         LABELLED: ("#d62728", "o-"), TILED_LABELLED: ("#e377c2", "^--"),
          BEST: ("#2ca02c", ":"), GRU: ("#17becf", "D-")}
 
 
@@ -212,8 +231,9 @@ def plot(acc_rows, edge_rows, round_rows, cfg, path):
             ax.axhline(next(r["test_error"] for r in rows if r["decoder"] == name),
                        color=STYLE[name][0], ls=":" if name == BEST else "--", lw=1.3, label=name)
         sizes = cfg["train_sizes"]
-        _band(ax, sizes, [[r["test_error"] for r in rows if r["decoder"] == ESTIMATED
-                           and r["train_size"] == n] for n in sizes], ESTIMATED, ESTIMATED)
+        for name in (ESTIMATED, LABELLED):
+            _band(ax, sizes, [[r["test_error"] for r in rows if r["decoder"] == name
+                               and r["train_size"] == n] for n in sizes], name, name)
         gru = [r for r in curves if r["scenario"] == scenario and r["train_size"] != "0"]
         gru_sizes = sorted({int(r["train_size"]) for r in gru})
         _band(ax, gru_sizes, [[float(r["test_error"]) for r in gru
@@ -234,7 +254,7 @@ def plot(acc_rows, edge_rows, round_rows, cfg, path):
 
         ax = axes[row, 2]
         rows = [r for r in round_rows if r["scenario"] == scenario]
-        for name in (UNIFORM, TRUE, ESTIMATED, TILED):
+        for name in (UNIFORM, TRUE, LABELLED, TILED_LABELLED):
             sub = [r for r in rows if r["decoder"] == name]
             color, style = STYLE[name]
             ax.plot([r["rounds"] for r in sub], [r["test_error"] for r in sub], style,

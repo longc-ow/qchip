@@ -9,7 +9,7 @@ from qchip import NoiseModel, StatevectorSimulator
 from qchip.decoders import MatchingDecoder, detection_events, optimal_flip
 from qchip.dem import (
     Fault, LikelihoodDecoder, WeightedMatchingDecoder, _layout_edges, edge_probabilities,
-    estimate_dem, merge_faults, raw_faults, split_ambiguous, tile_dem, true_dem,
+    estimate_dem, learn_flips, merge_faults, raw_faults, split_ambiguous, tile_dem, true_dem,
 )
 from qchip.repetition import RepetitionCode
 
@@ -181,6 +181,30 @@ def test_estimated_dem_matches_the_true_one():
             assert abs(estimated[f.detectors].p - f.p) < 0.005
 
 
+def test_labels_fix_the_edges_geometry_gets_wrong():
+    """Encoding faults join check 0 to a far check and flip the answer. The
+    geometric rule says they don't; labelled shots say they do."""
+    code = RepetitionCode(5, rounds=4)
+    kept = {f.detectors: f for f in split_ambiguous(true_dem(code, _noise(code, False)))[0]}
+    events, labels = _sample(kept.values(), 16, 200000, seed=7)
+    history = _to_history(events, 4, 4)
+    guessed = {f.detectors: f for f in estimate_dem(history, 4, 4)}
+    assert guessed[(0, 3)].flip == 0 and kept[(0, 3)].flip == 1
+    learned = {f.detectors: f for f in learn_flips(guessed.values(), history, labels, 4, 4)}
+    assert all(learned[e].flip == f.flip for e, f in kept.items())
+    few = learn_flips(guessed.values(), history[:5], labels[:5], 4, 4)    # too little data
+    assert [f.flip for f in few] == [f.flip for f in guessed.values()]
+
+
+def test_label_learning_handles_long_histories():
+    """80 detectors do not fit in a 64-bit key; the last one must still count."""
+    events = np.zeros((40, 80), dtype=np.int8)
+    events[:20, 79] = 1
+    labels = events[:, 79].copy()
+    dem = [Fault((0,), 1, 0.1), Fault((79,), 0, 0.1)]
+    assert [f.flip for f in learn_flips(dem, _to_history(events, 20, 4), labels, 20, 4)] == [1, 1]
+
+
 def test_estimator_works_with_very_little_data():
     pytest.importorskip("pymatching")
     quiet = np.zeros((20, 16), dtype=np.int8)
@@ -216,6 +240,6 @@ def test_quick_matching_study_writes_consistent_outputs(tmp_path):
     for name in ("accuracy.csv", "paired.csv", "edges.csv", "rounds.csv", "matching.png"):
         assert (tmp_path / name).exists()
     n_sc = len(study.SCENARIOS)
-    assert len(rounds) == n_sc * 4 * len(study.QUICK["test_rounds"])
+    assert len(rounds) == n_sc * 6 * len(study.QUICK["test_rounds"])
     assert all(0 <= r["test_error"] <= 1 for r in accuracy + rounds)
     assert all(np.isclose(r["a_minus_b"], r["error_a"] - r["error_b"]) for r in paired)
