@@ -599,7 +599,38 @@ to 40 rounds, twice the longest training length.
    network has seen that later rounds look like earlier ones.
 4. Matching with true weights stays ahead at every length under independent noise.
 
-<!-- MIXED RESULTS -->
+**Results** (mean of 3 seeds, 20,000 test shots per length; data in
+`results/mixed_length/`):
+
+![Mixed lengths](results/mixed_length/mixed.png)
+
+| Independent noise, tested on | 3 | 5 | 10 | 20 | 40 rounds |
+|---|---|---|---|---|---|
+| Trained on 5 | 0.0172 | 0.0231 | 0.0591 | 0.200 | 0.416 |
+| Trained on 3, 5, 10 | **0.0166** | 0.0214 | 0.0418 | 0.0971 | 0.228 |
+| Trained on 3, 5, 10, 20 | 0.0169 | **0.0208** | **0.0369** | 0.0695 | **0.142** |
+| Retrained at each length (1 seed) | 0.0173 | 0.0219 | 0.0370 | **0.0627** | |
+| *Matching, true weights* | *0.0158* | *0.0188* | *0.0312* | *0.0512* | *0.0857* |
+
+How the predictions held up:
+
+1. **Mostly held.** With 3, 5 and 10 rounds in the mix, errors at 20 rounds
+   are just under half those of the 5-round model. At 10 rounds it is within 2% of
+   the retrained model under crosstalk, but 13% worse under independent noise.
+2. **Held, and better than predicted.** Mixing costs nothing at 5 rounds: both
+   mixes do better there than the 5-round model, though a third or a quarter
+   of their shots have 5 rounds. (Longer shots also contain more rounds, so
+   the mixes see 1.2× and 1.9× as many rounds in total.)
+3. **Wrong under independent noise.** At 40 rounds even the widest mix makes
+   65% more errors than matching (0.142 vs 0.086). Under crosstalk it is 8%
+   (0.392 vs 0.363), but there every decoder is close to guessing.
+4. **Held.**
+
+**What this says.** One model trained on a mix can replace a separate model per
+length, inside the range it was trained on. Beyond that range it is better than
+before but still drifts. Nothing in training tells a GRU that every round
+follows the same rules, so it only learns that as far as its examples go.
+Matching has it built in: its 5-round noise estimate can simply be repeated.
 
 ### Cross-checks against standard tools
 
@@ -639,7 +670,7 @@ to 40 rounds, twice the longest training length.
 - [x] Cross-check the simulator against Qiskit
 - [x] Space-time (CNN+GRU) decoder in PyTorch, with round generalization
 - [x] Matching with edge weights from the true or estimated error rates
-- [ ] Train the space-time decoder on a mix of history lengths
+- [x] Train the space-time decoder on a mix of history lengths
 - [ ] Real hardware data: train and test the CNN+GRU decoder on Google Quantum AI's published repetition-code data ("Exponential suppression of bit or phase flip errors", Nature 2021, raw data on Zenodo; verify the dataset and format first)
   - Use the d=5 subset; convert its detection events back to raw syndromes with a running XOR so they fit `to_grid`
   - Write a label adapter: their data gives the logical observable flip, not our flip-relative-to-canonical-correction label
