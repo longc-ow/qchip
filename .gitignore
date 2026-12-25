@@ -6,6 +6,7 @@ __pycache__/
 results_quick/
 results_ml_quick/
 results_structured_quick/
+results_matching_quick/
 
 # Personal notes (not part of the project)
 CLAUDE.md

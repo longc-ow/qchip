@@ -482,6 +482,40 @@ experiment, and it could reverse prediction 2.
 
 
 
+### Learn the noise, or learn the decoder?
+
+The matching graph used so far gives every edge the same cost, although a
+misread here is about 10× rarer than a memory error, and it has no edges for
+crosstalk pairs at all. `qchip/dem.py` gives matching a proper **detector
+error model**: a list of every fault, the detection events it causes, and its
+probability. An edge with probability *p* then costs log((1 − *p*)/*p*).
+
+- **True weights.** Insert each possible fault into the circuit, run it
+  without noise, and record what changes. No fault here causes more than two
+  detection events, *crosstalk included* (a pair flip hits the check between
+  the two qubits twice, which cancels), so matching can represent all of
+  this noise. This uses the exact noise model, which a real chip never gives you.
+- **Estimated weights.** Use only training syndromes, without labels: how much
+  more often two detectors fire together than chance allows gives the
+  probability of the fault they share. This is the fair rival to a learned decoder.
+- **Maximum likelihood.** With only 20 detectors, the probability of every
+  syndrome can be computed exactly from the true model. This is the best any
+  decoder could do, up to one small approximation (see `true_dem`).
+
+`scripts/matching_study.py` compares them with the CNN+GRU on the same shots.
+
+**Predictions, written before the run** (already seen: the error model itself,
+which puts the best possible error at about 0.0190 for independent noise and
+0.0767 for crosstalk):
+
+1. Matching with true weights beats the CNN+GRU under independent noise.
+2. Under crosstalk, matching with the right edges ties or beats the CNN+GRU.
+   That would overturn the claim above that crosstalk needs a learned decoder.
+3. Estimated weights get as good as true weights within 5,000-10,000 shots.
+4. At 100,000 shots the CNN+GRU is within about 5% of matching with true weights.
+
+<!-- MATCHING RESULTS -->
+
 ### Cross-checks against standard tools
 
 - **Simulator vs Qiskit:** for 10 random circuits (2–5 qubits, 25 gates each,
