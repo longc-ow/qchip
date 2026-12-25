@@ -1,0 +1,57 @@
+scenario,decoder,rounds,seed,test_error
+Independent noise,CNN+GRU trained on 5 rounds,3,0,0.0175
+Independent noise,CNN+GRU trained on 5 rounds,3,1,0.01755
+Independent noise,CNN+GRU trained on 5 rounds,3,2,0.0167
+Independent noise,CNN+GRU retrained at this length,3,0,0.01725
+Independent noise,MLP retrained at this length,3,0,0.01775
+Independent noise,Minimum-weight (last round),3,,0.02895
+Independent noise,Matching (PyMatching),3,,0.01955
+Independent noise,CNN+GRU trained on 5 rounds,5,0,0.0232
+Independent noise,CNN+GRU trained on 5 rounds,5,1,0.0223
+Independent noise,CNN+GRU trained on 5 rounds,5,2,0.0237
+Independent noise,CNN+GRU retrained at this length,5,0,0.02185
+Independent noise,MLP retrained at this length,5,0,0.0276
+Independent noise,Minimum-weight (last round),5,,0.0597
+Independent noise,Matching (PyMatching),5,,0.02325
+Independent noise,CNN+GRU trained on 5 rounds,10,0,0.05545
+Independent noise,CNN+GRU trained on 5 rounds,10,1,0.05275
+Independent noise,CNN+GRU trained on 5 rounds,10,2,0.0691
+Independent noise,CNN+GRU retrained at this length,10,0,0.03705
+Independent noise,MLP retrained at this length,10,0,0.0761
+Independent noise,Minimum-weight (last round),10,,0.1755
+Independent noise,Matching (PyMatching),10,,0.04115
+Independent noise,CNN+GRU trained on 5 rounds,20,0,0.19775
+Independent noise,CNN+GRU trained on 5 rounds,20,1,0.17225
+Independent noise,CNN+GRU trained on 5 rounds,20,2,0.23025
+Independent noise,CNN+GRU retrained at this length,20,0,0.0627
+Independent noise,MLP retrained at this length,20,0,0.22175
+Independent noise,Minimum-weight (last round),20,,0.36275
+Independent noise,Matching (PyMatching),20,,0.0672
+Correlated crosstalk,CNN+GRU trained on 5 rounds,3,0,0.05585
+Correlated crosstalk,CNN+GRU trained on 5 rounds,3,1,0.05425
+Correlated crosstalk,CNN+GRU trained on 5 rounds,3,2,0.05645
+Correlated crosstalk,CNN+GRU retrained at this length,3,0,0.0535
+Correlated crosstalk,MLP retrained at this length,3,0,0.05525
+Correlated crosstalk,Minimum-weight (last round),3,,0.08325
+Correlated crosstalk,Matching (PyMatching),3,,0.07385
+Correlated crosstalk,CNN+GRU trained on 5 rounds,5,0,0.08275
+Correlated crosstalk,CNN+GRU trained on 5 rounds,5,1,0.0831
+Correlated crosstalk,CNN+GRU trained on 5 rounds,5,2,0.0835
+Correlated crosstalk,CNN+GRU retrained at this length,5,0,0.0802
+Correlated crosstalk,MLP retrained at this length,5,0,0.0916
+Correlated crosstalk,Minimum-weight (last round),5,,0.15765
+Correlated crosstalk,Matching (PyMatching),5,,0.1274
+Correlated crosstalk,CNN+GRU trained on 5 rounds,10,0,0.1657
+Correlated crosstalk,CNN+GRU trained on 5 rounds,10,1,0.15905
+Correlated crosstalk,CNN+GRU trained on 5 rounds,10,2,0.1696
+Correlated crosstalk,CNN+GRU retrained at this length,10,0,0.1495
+Correlated crosstalk,MLP retrained at this length,10,0,0.21855
+Correlated crosstalk,Minimum-weight (last round),10,,0.30705
+Correlated crosstalk,Matching (PyMatching),10,,0.22775
+Correlated crosstalk,CNN+GRU trained on 5 rounds,20,0,0.3311
+Correlated crosstalk,CNN+GRU trained on 5 rounds,20,1,0.29595
+Correlated crosstalk,CNN+GRU trained on 5 rounds,20,2,0.333
+Correlated crosstalk,CNN+GRU retrained at this length,20,0,0.24965
+Correlated crosstalk,MLP retrained at this length,20,0,0.411
+Correlated crosstalk,Minimum-weight (last round),20,,0.44415
+Correlated crosstalk,Matching (PyMatching),20,,0.35175

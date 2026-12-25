@@ -19,10 +19,12 @@ compared with the textbook decoder.
 | `qchip/entanglement.py` | Schmidt decomposition and entanglement entropy via **SVD** of the reshaped state |
 | `qchip/repetition.py` | Distance-*d* bit-flip repetition code (encode → idle → syndrome extraction) |
 | `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, a wrapper for any scikit-learn classifier, and a PyMatching (minimum-weight perfect matching) decoder |
+| `qchip/torch_decoder.py` | Space-time decoder in PyTorch: convolution across checks, GRU across rounds, trained with early stopping (optional dependency) |
 | `qchip/mps.py` | Matrix-product-state simulator: two-qubit gates split by **truncated SVD**, so low-entanglement circuits scale to 50 qubits |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
 | `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
 | `scripts/ml_study.py` | Learning curves, validation-set hyperparameter search across model families, and a noise-drift test |
+| `scripts/structured_study.py` | Learning curves for the PyTorch decoder, and training on 5 rounds while testing on 3–20 |
 | `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
 | `scripts/export_demo_data.py` | Exports the committed results, plus lookup tables and sample shots, for the demo page |
 | `docs/` | The static demo page (plain HTML, CSS and JavaScript; served by GitHub Pages) |
@@ -33,6 +35,7 @@ compared with the textbook decoder.
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-dev.txt    # optional: Qiskit + PyMatching cross-checks
+pip install -r requirements-ml.txt --index-url https://download.pytorch.org/whl/cpu  # optional: PyTorch decoder
 pytest -q                              # ~30 s
 python scripts/run_experiment.py       # ~2 min, writes results/d5/
 python scripts/run_experiment.py --quick   # ~10 s smoke run, writes results_quick/
@@ -355,6 +358,130 @@ that the same error looks the same at every position and every round) and
 the comparison itself (matching with uniform weights is not optimal either,
 so better-weighted matching could widen the gap further).
 
+### A model with the code's structure built in (PyTorch)
+
+The scikit-learn models see the history as a flat vector: they must learn an
+error at each position and round separately, and only accept the length they
+were trained on. `qchip/torch_decoder.py` builds the structure in:
+
+- each round is a 1D signal over the 4 checks with two channels, the raw
+  syndrome and the detection events (the input-form study above found the
+  models need the raw final state, and events make errors local);
+- two small convolutions (kernel 3: a check and its neighbours, the area one
+  data error touches) are shared by every position and every round;
+- a GRU reads the rounds in order, so one model accepts any number of rounds;
+- a linear head turns the GRU's memory after the last round into one logit.
+
+Two sizes are in the search grid: about 10,000 and about 41,000 parameters
+(16 or 32 filters, GRU memory of 32 or 64; the tuned MLP has about 19,000).
+The search picked the larger one under independent noise and the smaller one
+under crosstalk. Trained with binary
+cross-entropy and Adam, with early stopping on 10% of the training shots held
+out, like the scikit-learn MLP. Tests check the input layout, that one model
+runs on 1-20 rounds, that it can memorise 64 random labels (a standard check
+that the training loop works), that it learns a simple rule, and that a seed
+makes training reproducible.
+
+`scripts/structured_study.py` reuses the ML study's seeds, so its 5-round
+training pool and test set are the same shots as above.
+
+- **A.** Learning curves at 5 rounds, 3 training seeds per point.
+- **B.** Train on 5 rounds, test on 3, 5, 10 and 20. Baselines at each length:
+  PyMatching, minimum-weight, the same model retrained at that length, and
+  the tuned MLP retrained at that length (it cannot take another length, so
+  it gets to train on the test length).
+
+**Predictions, written before the full run** (one timing run had been seen:
+0.0275 test error at 20,000 shots under independent noise):
+
+1. It reaches the tuned MLP's error with fewer training shots.
+2. Under independent noise it narrows the gap to PyMatching but does not
+   close it.
+3. Under crosstalk it keeps or extends the learned decoders' lead over
+   matching.
+4. Trained on 5 rounds, it stays close to PyMatching at 3 and 10 rounds and
+   falls behind by 20, because its memory has never run that long.
+
+**Results** (data in `results/structured/`; mean and range over 3 training
+seeds; PyMatching gives exactly the same error on these test sets as in the
+ML study, 0.02555 and 0.12343, confirming they are the same shots):
+
+![Structured decoder](results/structured/structured.png)
+
+| A. 5 rounds, test error | 2,000 shots | 20,000 shots | 100,000 shots |
+|---|---|---|---|
+| Independent: CNN+GRU | **0.0461** | **0.0275** | **0.0232** (0.0227–0.0241) |
+| Independent: tuned MLP | 0.0682 | 0.0325 | 0.0283 |
+| Independent: best earlier model | 0.0499 (boosting, raw) | 0.0310 (boosting, both) | 0.0271 (boosting, both) |
+| Independent: PyMatching | | | 0.0256 |
+| Crosstalk: CNN+GRU | **0.1182** | **0.0853** | **0.0801** (0.0797–0.0808) |
+| Crosstalk: tuned MLP | 0.1432 | 0.0974 | 0.0904 |
+| Crosstalk: PyMatching | | | 0.1234 |
+
+| B. Trained on 5 rounds, tested on r rounds | r = 3 | r = 5 | r = 10 | r = 20 |
+|---|---|---|---|---|
+| Independent: CNN+GRU trained on 5 | **0.0172** | 0.0231 | 0.0591 (0.053–0.069) | 0.200 (0.17–0.23) |
+| Independent: CNN+GRU retrained at r | 0.0173 | **0.0219** | **0.0370** | **0.0627** |
+| Independent: MLP retrained at r | 0.0177 | 0.0276 | 0.0761 | 0.222 |
+| Independent: PyMatching | 0.0196 | 0.0232 | 0.0411 | 0.0672 |
+| Crosstalk: CNN+GRU trained on 5 | 0.0555 | 0.0831 | 0.165 | 0.320 |
+| Crosstalk: CNN+GRU retrained at r | **0.0535** | **0.0802** | **0.150** | **0.250** |
+| Crosstalk: MLP retrained at r | 0.0553 | 0.0916 | 0.219 | 0.411 |
+| Crosstalk: PyMatching | 0.0738 | 0.1274 | 0.228 | 0.352 |
+
+Experiment B trains on 50,000 shots and tests on 20,000 new shots per length
+(standard error about 0.001 at 2%, 0.003 at 20%).
+
+How the predictions held up:
+
+1. **Held, strongly.** At 20,000 shots the CNN+GRU (0.0275) already beats
+   the tuned MLP at 100,000 (0.0283): the same error from 5× less data. At
+   2,000 shots it makes 32% fewer errors than the MLP under independent noise.
+2. **Wrong, in the good direction.** It does not just narrow the gap to
+   PyMatching under independent noise, it passes it: 0.0232 vs 0.0256 at
+   100,000 shots (9% fewer errors; all three seeds are below PyMatching, and
+   the gap is about 3 standard errors). It is level with PyMatching at
+   50,000 shots.
+3. **Held.** Under crosstalk it makes 35% fewer errors than PyMatching and
+   11% fewer than the tuned MLP at 100,000 shots.
+4. **Partly wrong.** Trained on 5 rounds, it beats PyMatching at 3 rounds
+   and ties it at 5, but it already falls behind at 10 (0.059 vs 0.041), not
+   only at 20 (0.200 vs 0.067). The three seeds also spread apart once the
+   length leaves the training range (0.053–0.069 at 10 rounds), a typical
+   sign of extrapolating. Under crosstalk it stays ahead of PyMatching at
+   every length, but only because PyMatching is so mismatched to that noise.
+
+**What this says.**
+
+- **Structure is what was missing, not data or input form.** Same shots,
+  same labels, half to twice the parameters of the MLP, and from 10,000
+  training shots on it is the best learned decoder in both scenarios. With
+  very little data it is not always ahead: at 500 shots the lookup table is
+  better in both scenarios, and gradient boosting is slightly better at
+  1,000 shots (crosstalk) and 5,000 shots (independent noise).
+- **The architecture can handle long histories; training on 5 rounds can't.**
+  Retrained at each length, the same model beats PyMatching at every length
+  in both scenarios (e.g. 0.0627 vs 0.0672 at 20 rounds). So the failure in
+  B is extrapolation, not capacity: after 10 or 20 rounds the data has had
+  more time to collect errors, and the GRU's memory reaches states it never
+  saw in training. This is the drift result again, in time instead of in *p*.
+  The obvious fix is to train on a mix of lengths.
+- **The MLP gets worse with length even when trained at that length**
+  (0.222 at 20 rounds, 3.3× PyMatching): 80 flat inputs and no notion of
+  "the same thing, one round later". At 10 rounds the CNN+GRU trained only
+  on 5 rounds still beats it.
+
+**Caveat on "beats PyMatching".** Our matching graph gives every edge the
+same weight. But in this noise model, measurement errors (rate *p*/10) are
+much rarer than memory errors (rate *p*), so the time-direction edges should
+cost much more than the space-direction ones. Under "independent noise",
+PyMatching is therefore not given the true error rates, and the CNN+GRU may
+simply have learned that misreads are rare. The fair comparison is matching
+with weights set from the true (or estimated) error rates. That is the next
+experiment, and it could reverse prediction 2.
+
+
+
 ### Cross-checks against standard tools
 
 - **Simulator vs Qiskit:** for 10 random circuits (2–5 qubits, 25 gates each,
@@ -391,3 +518,6 @@ so better-weighted matching could widen the gap further).
 - [x] Compare against minimum-weight perfect matching via PyMatching
 - [x] Noise drift: train on one noise level, test on another
 - [x] Cross-check the simulator against Qiskit
+- [x] Space-time (CNN+GRU) decoder in PyTorch, with round generalization
+- [ ] Matching with edge weights from the true or estimated error rates
+- [ ] Train the space-time decoder on a mix of history lengths

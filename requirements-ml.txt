@@ -1,0 +1,5 @@
+# Optional: the PyTorch space-time decoder (qchip/torch_decoder.py) and its study.
+# The CPU-only build is enough and much smaller:
+#   pip install -r requirements-ml.txt --index-url https://download.pytorch.org/whl/cpu
+# Tests that need it are skipped when it is missing.
+torch>=2.0

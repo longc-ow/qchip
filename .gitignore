@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 results_quick/
 results_ml_quick/
+results_structured_quick/
 
 # Personal notes (not part of the project)
 CLAUDE.md

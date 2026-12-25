@@ -1,0 +1,9 @@
+scenario,params,n_parameters,val_error,selected
+Independent noise,"channels=16, hidden=32, lr=0.001",10337,0.027,False
+Independent noise,"channels=16, hidden=32, lr=0.003",10337,0.0304,False
+Independent noise,"channels=32, hidden=64, lr=0.001",40641,0.0256,True
+Independent noise,"channels=32, hidden=64, lr=0.003",40641,0.02735,False
+Correlated crosstalk,"channels=16, hidden=32, lr=0.001",10337,0.0835,False
+Correlated crosstalk,"channels=16, hidden=32, lr=0.003",10337,0.08195,True
+Correlated crosstalk,"channels=32, hidden=64, lr=0.001",40641,0.0824,False
+Correlated crosstalk,"channels=32, hidden=64, lr=0.003",40641,0.08225,False
