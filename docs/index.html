@@ -22,7 +22,7 @@
       </p>
       <dl class="stats">
         <div><dt>19%</dt><dd>fewer logical errors than minimum-weight decoding (5 qubits, independent noise, <i>p</i> = 0.04)</dd></div>
-        <div><dt>27%</dt><dd>fewer logical errors than PyMatching under correlated crosstalk (5 rounds)</dd></div>
+        <div><dt>35%</dt><dd>fewer logical errors under crosstalk when matching learns the fault rates from data, instead of weighting every fault equally (5 rounds, <i>p</i> = 0.04)</dd></div>
         <div><dt>10<sup>−10</sup></dt><dd>tolerance to which the simulator matches Qiskit on random circuits</dd></div>
         <div><dt>6.5 ms</dt><dd>to simulate 50 qubits with the matrix-product-state backend</dd></div>
       </dl>
@@ -153,9 +153,12 @@
           errors, non-uniform qubits, correlated noise.</li>
         <li>Seven qubits did not outperform five. Gate errors during the non-fault-tolerant encoding
           dominate; with memory noise only, the expected scaling appears.</li>
-        <li>With five measurement rounds, the neural network beats the lookup table by 11–19%.</li>
-        <li>PyMatching beats every learned decoder under independent noise, even with 100,000
-          training shots. The learned decoders win under crosstalk.</li>
+        <li>With five measurement rounds, the neural network beats the lookup table by 11–19% at
+          <i>p</i> = 0.02–0.10, except under crosstalk, where they are about level.</li>
+        <li>The charts above use PyMatching with equal weights, a weak baseline. With the true fault
+          rates, matching beats the best neural network tested (a CNN+GRU, not charted here) under
+          independent noise and ties it under crosstalk. Details are in the
+          <a href="https://github.com/longc-ow/qchip#learn-the-noise-or-learn-the-decoder">write-up</a>.</li>
         <li>Logistic regression performs worse than minimum-weight decoding.</li>
       </ul>
       <p>Methods, limitations and cross-checks are in the

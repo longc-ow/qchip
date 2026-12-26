@@ -453,12 +453,16 @@ const SETTINGS = [
       "independent noise, and by up to 12% with one bad qubit. PyMatching is identical to " +
       "minimum-weight for a single round." },
   { value: "d5_r3", label: "5 qubits, 3 rounds",
-    finding: "Three rounds. PyMatching, which uses the syndrome history, is best under independent " +
-      "noise. Under crosstalk the learned decoders are best: 25% fewer errors than PyMatching at " +
-      "p = 0.04." },
+    finding: "Three rounds. Of the decoders shown, PyMatching, which uses the syndrome history, is best " +
+      "under independent noise. Under crosstalk the lookup table makes 25% fewer errors than " +
+      "PyMatching at p = 0.04, because this version of PyMatching has no edge for a pair of qubits " +
+      "flipping together." },
   { value: "d5_r5", label: "5 qubits, 5 rounds",
     finding: "Five rounds (2^20 possible histories). The lookup table no longer covers the data, " +
-      "and the neural network beats it by 11–19%. PyMatching remains best unless noise is correlated." },
+      "and the neural network beats it by 11–19% at p = 0.02–0.10, except under crosstalk, where " +
+      "they are about level. Of the decoders shown, PyMatching is best unless noise is correlated. " +
+      "Under crosstalk it falls behind because it has no edge for a pair of qubits flipping " +
+      "together; with those edges and proper weights it catches up (see Summary)." },
   { value: "d7_r1", label: "7 qubits, 1 round",
     finding: "Seven qubits, one round. No improvement over five qubits in most settings; see Code size." },
 ];
@@ -480,7 +484,7 @@ function renderComparison() {
     const lines = [
       ["Learned lookup table", "Lookup table", COLOR.lookup, false],
       ["Neural network", "Neural network", COLOR.nn, false],
-      ["Matching (PyMatching)", "PyMatching", COLOR.matching, true],
+      ["Matching (PyMatching)", "PyMatching (equal weights)", COLOR.matching, true],
     ].filter(([key]) => has(key));
     lineChart($("cmp-chart"), {
       xLabel: "Physical error rate p", yLabel: "Error reduction vs minimum-weight",
@@ -504,7 +508,7 @@ function renderComparison() {
     ["Minimum-weight", "Minimum-weight", COLOR.minweight, false],
     ["Learned lookup table", "Lookup table", COLOR.lookup, false],
     ["Neural network", "Neural network", COLOR.nn, false],
-    ["Matching (PyMatching)", "PyMatching", COLOR.matching, true],
+    ["Matching (PyMatching)", "PyMatching (equal weights)", COLOR.matching, true],
   ].filter(([key]) => has(key));
   lineChart($("cmp-chart"), {
     xLabel: "Physical error rate p", yLabel: "Logical error rate", xTicks,
@@ -569,16 +573,18 @@ function renderML() {
     refs: [
       { name: "Minimum-weight", color: COLOR.minweight, y: refRow("Minimum-weight").test_error,
         legend: "Minimum-weight (no training)" },
-      { name: "PyMatching", color: COLOR.matching, y: refRow("Matching (PyMatching)").test_error,
-        legend: "PyMatching (no training)" },
+      { name: "PyMatching (equal weights)", color: COLOR.matching, y: refRow("Matching (PyMatching)").test_error,
+        legend: "PyMatching (equal weights, no training)" },
     ],
   });
   $("ml-finding").textContent = ml.scenario === "Independent noise"
     ? "Five rounds, p = 0.04. Gradient boosting learns fastest. The neural network passes the " +
       "lookup table at about 5,000 shots. Logistic regression fails: decoding depends on parities, " +
-      "which are not linear. With 100,000 shots, PyMatching is still about 11% better."
-    : "Under crosstalk, every non-linear model beats PyMatching after 5,000–10,000 shots. At " +
-      "100,000 shots the tuned neural network has 27% fewer errors.";
+      "which are not linear. With 100,000 shots, equal-weight PyMatching is still about 11% better."
+    : "Under crosstalk, every non-linear model beats equal-weight PyMatching after 5,000–10,000 " +
+      "shots, and at 100,000 the tuned neural network has 27% fewer errors. That is a weak baseline: " +
+      "matching that learns the fault rates from the same number of shots has 35% fewer (separate " +
+      "test set, not charted).";
 }
 
 /* ---------------------------------------------------------------- tabs */
