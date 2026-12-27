@@ -154,7 +154,18 @@ def split_ambiguous(dem: List[Fault]) -> Tuple[List[Fault], List[Fault]]:
 
 
 # ----------------------------------------------- estimating it from syndromes
-def edge_probabilities(events: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def near_links(rounds: int, n_checks: int) -> np.ndarray:
+    """Which detector pairs a single ordinary fault can fire: the same or a
+    neighbouring check, in the same or the next round. (Which of the two
+    diagonals really happens depends on the order of the gates; both are
+    allowed.) True/False matrix."""
+    layer, check = np.divmod(np.arange(rounds * n_checks), n_checks)
+    return ((abs(layer[:, None] - layer) <= 1) & (abs(check[:, None] - check) <= 1)
+            & ~np.eye(len(layer), dtype=bool))
+
+
+def edge_probabilities(events: np.ndarray, allowed: Optional[np.ndarray] = None
+                       ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Estimate every edge's probability from detection events alone.
 
     Write each detector as a sign s = (-1)^x. If detectors i and j share a
@@ -168,11 +179,20 @@ def edge_probabilities(events: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.n
     Returns (pair, pair_se, boundary): a symmetric matrix of pair
     probabilities, the standard error each would have if the true value were
     zero, and one boundary probability per detector.
+
+    `allowed` (a True/False matrix) limits which pairs count as edges when the
+    boundary is worked out. On a real chip this matters: noise that fires many
+    detectors in a row makes *every* pair of them look like an edge, and
+    together those explain more events than there are, which shows up as a
+    negative boundary probability.
     """
-    x = np.asarray(events, dtype=np.float64)
-    n_shots, n_det = x.shape
-    rate = x.mean(axis=0)
-    both = x.T @ x / n_shots
+    events = np.asarray(events)
+    n_shots, n_det = events.shape
+    counts = np.zeros((n_det, n_det))                # shots where i and j both fired
+    for start in range(0, n_shots, 50_000):          # in pieces, to save memory
+        x = events[start:start + 50_000].astype(np.float64)
+        counts += x.T @ x
+    rate, both = np.diag(counts) / n_shots, counts / n_shots
     s = np.clip(1 - 2 * rate, 1e-6, None)
     ss = np.clip(1 - 2 * (rate[:, None] + rate[None, :] - 2 * both), 1e-6, None)
     pair = (1 - np.sqrt(s[:, None] * s[None, :] / ss)) / 2
@@ -181,6 +201,8 @@ def edge_probabilities(events: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.n
     pair_se = np.sqrt(variance[:, None] * variance[None, :] / n_shots) / ss
     np.fill_diagonal(pair_se, np.inf)
     used = np.where(pair > 3 * pair_se, pair, 0.0)
+    if allowed is not None:
+        used = np.where(allowed, used, 0.0)
     boundary = (1 - s / np.prod(1 - 2 * used, axis=1)) / 2
     return pair, pair_se, boundary
 
@@ -201,14 +223,15 @@ def _layout_edges(rounds: int, n_checks: int):
 
 
 def estimate_dem(history: np.ndarray, rounds: int, n_checks: int,
-                 z: float = 3.0) -> List[Fault]:
+                 z: float = 3.0, near_only: bool = False) -> List[Fault]:
     """Estimate a matching-ready DEM from raw syndrome histories only: no
     labels, no knowledge of the noise.
 
     A pair (or boundary) edge is kept if its estimate is more than `z`
     standard errors above zero. The basic layout edges are always kept, with
     probability at least 1/(shots + 2), so that every syndrome can be decoded
-    even when there is little data.
+    even when there is little data. With `near_only`, pairs that no ordinary
+    fault can fire (see `near_links`) are never edges.
 
     The syndrome cannot say whether a fault flips the label, so that comes
     from the code's geometry: errors between two checks never involve qubit 0
@@ -217,7 +240,8 @@ def estimate_dem(history: np.ndarray, rounds: int, n_checks: int,
     """
     events = detection_events(history, rounds, n_checks)
     n_shots, n_det = events.shape
-    pair, pair_se, boundary = edge_probabilities(events)
+    allowed = near_links(rounds, n_checks) if near_only else ~np.eye(n_det, dtype=bool)
+    pair, pair_se, boundary = edge_probabilities(events, allowed)
     rate = events.mean(axis=0)
     boundary_se = np.sqrt(np.maximum(rate * (1 - rate), 1 / n_shots) / n_shots)
     floor = 1 / (n_shots + 2)
@@ -225,7 +249,7 @@ def estimate_dem(history: np.ndarray, rounds: int, n_checks: int,
     p = {}
     for i in range(n_det):
         for j in range(i + 1, n_det):
-            if pair[i, j] > z * pair_se[i, j]:
+            if allowed[i, j] and pair[i, j] > z * pair_se[i, j]:
                 p[i, j] = pair[i, j]
         if boundary[i] > z * boundary_se[i]:
             p[(i,)] = boundary[i]
@@ -295,6 +319,26 @@ def tile_dem(dem: List[Fault], rounds: int, new_rounds: int, n_checks: int) -> L
                 dets += ((r + span) * n_checks + checks[1],)
             out.append(Fault(dets, int(votes[where, span, checks] > 0), p))
     return sorted(out, key=lambda f: f.detectors)
+
+
+def sample_dem(dem: List[Fault], shots: int, n_detectors: int,
+               seed: Optional[int] = None) -> Tuple[np.ndarray, np.ndarray]:
+    """Make up shots from an error model: every fault happens on its own with
+    its own probability. Returns (detection events, labels).
+
+    This is what the chip would produce if the model were the whole story, so
+    comparing it with real shots shows what the model misses."""
+    rng = np.random.default_rng(seed)
+    events = np.zeros((shots, n_detectors), dtype=np.uint8)
+    labels = np.zeros(shots, dtype=np.int8)
+    for f in dem:
+        # How many shots have this fault, then which ones: far fewer random
+        # numbers than one per shot when p is small.
+        hit = rng.choice(shots, size=rng.binomial(shots, f.p), replace=False, shuffle=False)
+        for d in f.detectors:
+            events[hit, d] ^= 1
+        labels[hit] ^= f.flip
+    return events, labels
 
 
 # ---------------------------------------------------------------- the decoders

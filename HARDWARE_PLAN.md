@@ -1,0 +1,233 @@
+# Real hardware data: plan (draft, edit freely)
+
+**Status:** steps 1 to 3 are done (dataset, loader, noise plots). The predictions are written.
+No decoder of ours has been run on it.
+
+## The question
+
+On our simulator, matching with the right weights beat or tied the neural network.
+But our simulator only makes errors that matching can represent: every fault flips
+at most two detectors. Real chips also do things that don't fit that picture.
+
+**Does matching still keep up on a real chip, or does the network finally earn its place?**
+
+## The dataset (this changes the roadmap)
+
+The roadmap says to use the data from the 2021 Nature paper, on Zenodo. **That data
+isn't public**: the paper says it is available "upon reasonable request".
+
+A later Google experiment fits better:
+
+| | |
+|---|---|
+| Paper | "Suppressing quantum errors by scaling a surface code logical qubit" ([arXiv 2207.06431](https://arxiv.org/abs/2207.06431)) |
+| Data | [Zenodo 6804040](https://zenodo.org/records/6804040), one zip, 315.5 MB, CC BY 4.0 |
+| What we use | A distance-25 repetition code: 25 data qubits, 50 rounds, 500,000 shots |
+| Also inside | Distance-3 and distance-5 surface codes, useful for the next roadmap item |
+
+- Stored in `C:/Users/cownt/qchip-data/zenodo-6804040`, outside the repo and OneDrive. The
+  checksum matches Zenodo's.
+- A separate paper that analysed the same archive ([arXiv 2612.09243](https://arxiv.org/abs/2612.09243))
+  says the shots are stored in the order they were taken.
+
+## What opening it showed
+
+- **The logical flip is the parity of all 25 data qubits**, not one qubit's flip as this
+  plan first assumed. The label conversion below is corrected for that.
+- **Column order is a trap.** The qubits snake across the chip, and the detector order in
+  the first and last layers differs from the rest. Reading by position would silently
+  scramble the data, so we read by qubit coordinates.
+- **Raw measurements are included**, so the conversion can be checked against the truth. It
+  gives the right flip for every data qubit, and the right label in all 5 windows, on all
+  500,000 shots.
+- **100 blocks of 5,000 shots**, each with its own starting pattern of 0s and 1s. The split
+  below lands exactly on block edges, and no test pattern appears in training.
+- **The high-energy event is near shot 57,775**, so it falls in the training shots.
+- **Google's weights are included**, but only for the normal links: neighbouring checks,
+  the same check a round later, and the diagonal between them. No crosstalk or long-range
+  links, which our estimate can add.
+- Google's own matching decoder fails 34 times on the full 25-qubit code, 30 of them near
+  that event. Without those, the rate is 1.6 per 10 million rounds, the same as the paper's.
+
+Rejected:
+- Google's newer distance-29 run: 65 GB.
+- IBM repetition-code data ([Zenodo 18230210](https://zenodo.org/records/18230210), 415 MB):
+  the backup if the first choice doesn't work.
+- Our own runs on IBM hardware: a good follow-up, but the free plan gives about 10
+  minutes per 28 days.
+
+## How a 25-qubit code becomes our 5-qubit problem
+
+- Take 5 neighbouring data qubits and the 4 checks between them. That is a complete
+  distance-5 code. Google's papers get their smaller codes the same way.
+- 25 data qubits give **5 separate windows** that share no qubits.
+- Why not use all 25? Google's matching decoder fails only 34 times in the whole dataset.
+  That is too few to compare decoders.
+- Each shot becomes 51 layers × 4 checks: 50 measured rounds, plus one worked out from
+  the final data-qubit readout.
+
+**Labels.** Google records detection events and whether the logical value flipped. We
+need "was the canonical correction wrong?". The conversion is exact:
+1. A running XOR over the rounds turns detection events back into raw syndromes.
+2. The last layer says which neighbours differ, so there are only two options for the 25
+   flips, one the opposite of the other. 25 is odd, so their parities differ, and Google's
+   recorded parity picks the right one.
+3. Compare the window's first qubit with what the canonical correction does to it.
+
+## The experiment
+
+**Split by time, not at random.** First 300,000 shots train, next 100,000 validate,
+last 100,000 test (60, 20 and 20 blocks). A random split would hide drift, and one burst
+of errors could land in both training and test. The test set is opened once.
+
+**Decoders**, all trained on the same shots:
+1. Matching, equal weights
+2. Matching, weights estimated from the training syndromes. Three versions, chosen between
+   on validation shots: near links only; near links with the outer-qubit fix (below); or
+   every link found. The last gives impossible negative probabilities on this chip (see
+   Stage A), so it may do badly
+3. The same, plus edge labels (`learn_flips`)
+4. Matching with Google's weights, cut down to each window. They were estimated from
+   detection events across the whole run, half of the test shots included (no labels),
+   so this is a reference, not a fair rival
+5. CNN+GRU, 3 seeds
+
+**The outer-qubit fix.** Each window's two outer data qubits touch only one check, so their
+flip rate is estimated from whatever the other links leave unexplained. The memory effect
+makes the other links look too strong, so too little is left. In the second window the left
+outer qubit flips about 1.9% of the time (seen from the checks on both sides of it), but the
+near-links estimate is -12%. The code then treats that flip as almost impossible: a cost of
+about 12.6 where 3.3 to 4 is right. All eight outer qubits we can check this
+way come out too low, not only the negative ones. The fix: always give the outer qubits the
+average data-flip rate from inside their window. This needs no labels and nothing from
+outside the window. Found on training shots, before any decoder ran.
+
+**Stage A: look at the noise before decoding anything.**
+- Error rate of each check over rounds and over time: does the chip drift?
+- Map of which detectors fire together: any links our simulator never had?
+- Generate fake shots from the estimated error model and compare them with the real ones
+  (events per shot, long streaks on one check). **Any mismatch is noise that matching
+  can't represent, and so the network's opening.**
+
+**Stage B: the comparison.** Error against training shots (1,000 to 300,000), per window
+and averaged.
+
+**Stage C: simulator to real chip.** Pretrain the network on unlimited fake shots from
+the estimated error model, then fine-tune on a few real ones. Compare with real shots
+only, and with matching given the same real shots.
+
+**Rules fixed in advance**
+- "Better" means more than 3 paired standard errors on the same test shots, averaged over
+  windows. Windows from one shot are not independent, so errors are counted per shot. We
+  also check the gap across the 20 test blocks, in case the chip drifts.
+- The high-energy event is in the training shots. Main results keep it; we also train
+  without it, using a cutoff chosen on training shots only.
+- Settings are chosen on validation shots only.
+
+## Stage A results: what the chip's noise is like
+
+300,000 training shots, no labels used. Run by `scripts/hardware_noise.py`; numbers in
+`results/hardware/`. "Fake" shots are made up from the best error graph we could fit, scaled
+so every detector fires as often as on the chip.
+
+![Noise on the real chip](results/hardware/noise.png)
+
+- **A. The chip drifts.** A check's firing rate moves by about 4% between blocks. Chance
+  alone would give 0.5%.
+- **B. Three bursts**, not one: near shots 38,000, 58,000 (Google's event) and 178,000.
+  They cover 0.4% of the training shots, counting a margin on each side.
+- **C. Extra links** between checks that aren't neighbours in the code but sit close
+  together on the chip. They are weak: 0.4% at most, against 2-7% for normal neighbours.
+- **D. The noise has a memory.** After a check fires, it is still likelier than usual to
+  fire 10 to 20 rounds later. In the fakes that ends after one round. It happens at all 24
+  checks, most strongly at checks 5 and 6, and it isn't drift: it vanishes when we compare with the
+  next shot instead of the same one.
+- **E. Real shots vary more** from one to the next (spread of 22 events, against 15).
+- **F. Long streaks.** A check fires 10 or more rounds in a row 209 times per 1,000
+  shots. In the fakes: 0.1 times.
+
+**No error graph fits this chip.** To explain how often close detectors fire together, the
+graph needs links that add up to 180 events per shot. The chip makes 143. Google's own
+weights have the same problem (171), and our link strengths match theirs, so it isn't
+a bug in our estimate. Matching can still *use* such a graph; it is just a wrong picture.
+
+A memory like this is what leakage would look like, and the paper names leakage as an error
+source. These plots don't prove that is the cause.
+
+**What this doesn't say:** whether any of it matters for decoding. That is Stage B.
+
+## Predictions (made before any decoder ran)
+
+Facts to think with, from the 2021 Google paper on an earlier experiment:
+- The unexpected links (crosstalk and leakage) were about 10 times weaker than the normal ones.
+- *Leakage* is a qubit leaving the 0/1 states. It can disturb the same place for several
+  rounds, so it isn't one fault flipping two detectors.
+- Rare high-energy events hit the whole chip at once.
+
+The picks are the author's, made before any decoder ran on this data, and the wording was
+tidied afterwards. The author gave the reasons for 1 and 3. The reasons for 2, 4 and 5 were
+drafted from the discussion.
+
+1. **With 300,000 training shots, which is best: weighted matching, the CNN+GRU, or a tie?**
+   - **Prediction: weighted matching wins.** Data qubits flip often enough (about 3.5% per
+     round) that a check going bad for several rounds should cause real decoding mistakes, so
+     the network has something to gain. But those cases are subtle, and 300,000 shots
+     probably isn't enough to learn to spot them while also learning ordinary decoding as
+     well as matching does.
+2. **How much does estimating the weights help over equal weights?** (In our simulator: 17%
+   under independent noise, 35% under crosstalk. This assumes the outer-qubit fix above.)
+   - **Prediction: a little (5-20%).** Misreads and data flips are about equally common on
+     average, so equal weights are already a fair guess. What is left to gain comes from
+     uneven spots on the chip and from pricing diagonal errors properly.
+3. **How many real shots does the network need to equal weighted matching, if it ever does?**
+   - **Prediction: it never does with this design.** It may keep improving up to about 1
+     million shots, then level off, because the model is too simple to pick apart the
+     specific edge cases. (We only have 300,000 training shots, so this run can test the
+     trend, not the plateau.)
+4. **Does pretraining on fake shots help at 1,000 real shots? At 100,000?**
+   - **Prediction: it helps at both.** Fake shots teach ordinary decoding for free. At 1,000
+     real shots the network has seen almost nothing else, and at 100,000 it leaves more of the
+     real data for learning the chip's own quirks.
+5. **Will the 5 windows agree on the winner, or does it depend on the qubits?**
+   - **Prediction: don't know.** The second window has the strongest memory effect, which
+     should favour the network, but it is also the quietest, so there is less to gain.
+
+## Build order
+
+1. ~~Download and open the archive, read its README, confirm the format.~~ Done
+2. ~~Loader.~~ Done. `qchip/hardware.py`: read the files, cut windows, convert labels. Tests: the
+   conversion on a 7-qubit code from our simulator, which runs without the download, and the
+   check against raw measurements, skipped if the data isn't there
+3. ~~Stage A plots.~~ Done. *Look at them together before predicting.*
+4. Commit your predictions
+5. Stage B, then Stage C
+6. README section; the dataset stays out of git, with the source and licence credited
+
+**Cost.** Timed on this machine: about 12 seconds per epoch per 100,000 shots at this
+size. Assuming about 40 epochs per fit, Stage B is roughly 5 hours unattended (3 seeds up to
+100,000 shots, 1 seed at 300,000). Matching takes seconds.
+
+**Known risk.** With 204 detectors there are about 20,000 possible pairs, so our "3
+standard errors" cutoff lets in about 28 links that aren't real. We may need a stricter
+cutoff, chosen on validation shots.
+
+## What each result would mean
+
+- **Matching wins or ties:** real noise on this chip is close to what a graph can describe.
+  The simulator's conclusion holds on hardware.
+- **The network wins:** Stage A should show why. If it can't, the claim is only
+  "it wins", not "it learned leakage".
+- **It depends on the window:** probably the most interesting; look at what is different
+  about those qubits.
+
+## Decisions for you
+
+- [x] Download the 315.5 MB zip from Zenodo 6804040
+- [x] Build steps 2 and 3 (the loader and the noise plots)
+- [x] Your five predictions (before Stage B)
+- [ ] OK to replace the roadmap item in the README? Suggested text:
+
+  > Real hardware data: decode Google Quantum AI's distance-25 repetition-code run (50
+  > rounds, 500,000 shots; Zenodo 6804040, from "Suppressing quantum errors by scaling a
+  > surface code logical qubit"), cut into distance-5 windows. Compare the CNN+GRU with
+  > matching weighted from the same data, and test pretraining on simulated shots.
