@@ -223,7 +223,8 @@ def _layout_edges(rounds: int, n_checks: int):
 
 
 def estimate_dem(history: np.ndarray, rounds: int, n_checks: int,
-                 z: float = 3.0, near_only: bool = False) -> List[Fault]:
+                 z: float = 3.0, near_only: bool = False,
+                 outer_from_inner: bool = False) -> List[Fault]:
     """Estimate a matching-ready DEM from raw syndrome histories only: no
     labels, no knowledge of the noise.
 
@@ -232,6 +233,12 @@ def estimate_dem(history: np.ndarray, rounds: int, n_checks: int,
     probability at least 1/(shots + 2), so that every syndrome can be decoded
     even when there is little data. With `near_only`, pairs that no ordinary
     fault can fire (see `near_links`) are never edges.
+
+    The two outer data qubits touch one check each, so their edges are
+    estimated from whatever the other edges leave unexplained. Noise with a
+    memory makes the other edges look too strong and leaves too little, often
+    less than nothing. With `outer_from_inner`, each outer qubit gets the
+    average rate of the inner data qubits in the same round instead.
 
     The syndrome cannot say whether a fault flips the label, so that comes
     from the code's geometry: errors between two checks never involve qubit 0
@@ -257,6 +264,14 @@ def estimate_dem(history: np.ndarray, rounds: int, n_checks: int,
         if edge not in p:
             estimate = boundary[edge[0]] if len(edge) == 1 else pair[edge]
             p[edge] = max(estimate, floor)
+    if outer_from_inner:
+        if n_checks < 2:
+            raise ValueError("there are no inner data qubits to average over")
+        for r in range(rounds):
+            first = r * n_checks
+            last = first + n_checks - 1
+            inner = np.mean([pair[u, u + 1] for u in range(first, last)])
+            p[(first,)] = p[(last,)] = max(inner, floor)
 
     half = (n_checks + 1) // 2                       # checks 0..half-1 are nearer qubit 0
     return [Fault(e, int(len(e) == 1 and e[0] % n_checks < half), float(min(q, 0.499)))

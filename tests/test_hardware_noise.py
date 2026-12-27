@@ -97,3 +97,27 @@ def test_bursts_are_found_and_padded():
     per_shot[8_000:8_050] += 60
     (first, last), = hn.find_bursts(per_shot)
     assert 7_850 < first < 7_950 and 8_100 < last < 8_200
+
+
+def test_bad_neighbours_hide_the_outer_qubits_and_the_fix_brings_them_back():
+    """Outer data qubits flip 4% of the time here. When two neighbouring checks
+    go bad together, every link between them looks too strong and the leftover
+    estimate for the outer qubit falls below zero. (One check going bad alone
+    does not do this.) The inner qubits' average is fooled much less."""
+    plain = _shots(_ordinary_noise(), 40_000, 6).reshape(-1, LAYERS, CHECKS)
+    rng = np.random.default_rng(7)
+    bad = plain.copy()
+    for s in np.flatnonzero(rng.random(len(bad)) < 0.2):      # checks 0 and 1 together
+        bad[s, :, :2] = rng.integers(0, 2, (LAYERS, 2))
+    near = near_links(LAYERS, CHECKS)
+    left = [t * CHECKS for t in range(1, LAYERS - 1)]
+    leftover = lambda x: edge_probabilities(x.reshape(len(x), -1), near)[2][left].mean()
+    assert abs(leftover(plain) - 0.04) < 0.004
+    assert abs(leftover(_with_memory(plain, rng)) - 0.04) < 0.01
+    assert leftover(bad) < 0
+
+    for grid in (plain, bad):
+        history = np.bitwise_xor.accumulate(grid, axis=1).reshape(len(grid), -1)
+        dem = {f.detectors: f.p for f in estimate_dem(history, LAYERS, CHECKS, near_only=True,
+                                                      outer_from_inner=True)}
+        assert 0.03 < np.mean([dem[(u,)] for u in left]) < 0.08

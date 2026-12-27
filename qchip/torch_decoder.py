@@ -146,7 +146,8 @@ class TorchDecoder:
             self.model.eval()
             with torch.no_grad():
                 val_loss = sum(loss_fn(self.model(x), y).item() * len(y)
-                               for x, y in held_out) / n_held_out
+                               for xs, ys in held_out           # in pieces, to save memory
+                               for x, y in zip(xs.split(16384), ys.split(16384))) / n_held_out
             self.history.append({"epoch": epoch, "train_loss": total / n_train,
                                  "val_loss": val_loss})
             if val_loss < best_loss - 1e-5:

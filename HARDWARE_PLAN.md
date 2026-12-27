@@ -1,7 +1,7 @@
 # Real hardware data: plan (draft, edit freely)
 
-**Status:** steps 1 to 3 are done (dataset, loader, noise plots). The predictions are written.
-No decoder of ours has been run on it.
+**Status:** steps 1 to 4 are done, and the predictions were committed (`48c69bb`) before any
+decoder ran. Stage B is running. The test shots have not been opened.
 
 ## The question
 
@@ -86,15 +86,17 @@ of errors could land in both training and test. The test set is opened once.
    on validation shots: near links only; near links with the outer-qubit fix (below); or
    every link found. The last gives impossible negative probabilities on this chip (see
    Stage A), so it may do badly
-3. The same, plus edge labels (`learn_flips`)
+3. ~~The same, plus edge labels (`learn_flips`)~~ Dropped: the labels are read off shots with
+   one or two detection events, and these shots have more than twenty per window
 4. Matching with Google's weights, cut down to each window. They were estimated from
    detection events across the whole run, half of the test shots included (no labels),
    so this is a reference, not a fair rival
 5. CNN+GRU, 3 seeds
 
 **The outer-qubit fix.** Each window's two outer data qubits touch only one check, so their
-flip rate is estimated from whatever the other links leave unexplained. The memory effect
-makes the other links look too strong, so too little is left. In the second window the left
+flip rate is estimated from whatever the other links leave unexplained. On this chip the
+other links look too strong, so too little is left. (In made-up shots, two neighbouring
+checks going bad together causes this, and one going bad alone does not.) In the second window the left
 outer qubit flips about 1.9% of the time (seen from the checks on both sides of it), but the
 near-links estimate is -12%. The code then treats that flip as almost impossible: a cost of
 about 12.6 where 3.3 to 4 is right. All eight outer qubits we can check this
@@ -111,6 +113,24 @@ outside the window. Found on training shots, before any decoder ran.
 
 **Stage B: the comparison.** Error against training shots (1,000 to 300,000), per window
 and averaged.
+
+Added while building it, before the test shots were opened:
+- The network's settings are the best of three on validation shots, at 100,000 training shots.
+- With few shots the network waits longer before it stops training, because the loss hardly
+  moves for the first 1,000 or so steps.
+- Google gives one set of weights from even-numbered shots and one from odd. Each is used on
+  the other half.
+
+**First look, validation shots only** (average error over the five windows; estimated weights
+use all 300,000 training shots):
+
+| Matching | Error |
+|---|---|
+| Equal weights | 12.2% |
+| Estimated, with the outer-qubit fix | **10.3%** |
+| Estimated, no fix | 26.4% |
+| Estimated, every link | 38.7% |
+| Google's weights (reference) | 10.7% |
 
 **Stage C: simulator to real chip.** Pretrain the network on unlimited fake shots from
 the estimated error model, then fine-tune on a few real ones. Compare with real shots
@@ -199,8 +219,8 @@ drafted from the discussion.
    conversion on a 7-qubit code from our simulator, which runs without the download, and the
    check against raw measurements, skipped if the data isn't there
 3. ~~Stage A plots.~~ Done. *Look at them together before predicting.*
-4. Commit your predictions
-5. Stage B, then Stage C
+4. ~~Commit your predictions~~ Done
+5. Stage B (`scripts/hardware_study.py`), then Stage C
 6. README section; the dataset stays out of git, with the source and licence credited
 
 **Cost.** Timed on this machine: about 12 seconds per epoch per 100,000 shots at this

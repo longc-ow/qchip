@@ -31,7 +31,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 
 from .decoders import canonical_correction
-from .dem import Fault
+from .dem import Fault, merge_faults
 
 RUN = "repetition_code_bZ_d25_r50_center_5_5"
 DEFAULT_FOLDER = os.path.join(os.path.expanduser("~"), "qchip-data", "zenodo-6804040", RUN)
@@ -193,3 +193,31 @@ def read_dem(path: str, layout: Layout) -> List[Fault]:
             detectors = sorted(int(index[int(k)]) for k in re.findall(r"D(\d+)", targets))
             faults.append(Fault(tuple(detectors), int("L0" in targets), float(p)))
     return faults
+
+
+def cut_dem(faults: List[Fault], n_checks: int, start: int, d: int = 5) -> List[Fault]:
+    """What a whole-chain error model looks like from inside `window(run, start, d)`.
+
+    Detectors outside the window are dropped, so a flip of an outer data qubit,
+    which fires one check inside and one outside, becomes a boundary edge.
+    `flip` is set for our label: 1 if the window's first data qubit flips, which
+    is what a fault does if it fires the window's first check but none of the
+    others and is not a misread."""
+    out = []
+    for f in faults:
+        places = [divmod(k, n_checks) for k in f.detectors]
+        inside = [(t, c - start) for t, c in places if start <= c < start + d - 1]
+        if not inside:
+            continue
+        others = [c for _, c in places if not start <= c < start + d - 1]
+        if any(c not in (start - 1, start + d - 1) for c in others):
+            raise ValueError(f"{f} reaches further than the next check")
+        if len(inside) == 1:
+            c = inside[0][1]
+            if c not in (0, d - 2):
+                raise ValueError(f"{f} fires a single check in the middle of the window")
+            flip = int(c == 0)
+        else:
+            flip = 0
+        out.append(Fault(tuple(sorted(t * (d - 1) + c for t, c in inside)), flip, f.p))
+    return merge_faults(out)

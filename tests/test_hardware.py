@@ -12,7 +12,7 @@ from qchip import NoiseModel, StatevectorSimulator
 from qchip.decoders import optimal_flip
 from qchip.dem import Fault, edge_probabilities, sample_dem
 from qchip.hardware import (
-    BLOCK, DEFAULT_FOLDER, SPLIT, HardwareRun, data_flips, load_run, parse_layout,
+    BLOCK, DEFAULT_FOLDER, SPLIT, HardwareRun, cut_dem, data_flips, load_run, parse_layout,
     read_01, read_b8, read_dem, window, window_starts,
 )
 from qchip.repetition import RepetitionCode
@@ -156,3 +156,19 @@ def test_googles_weights_sit_on_neighbouring_detectors():
             assert check[0] in (0, 23)
         else:
             assert abs(np.diff(layer)[0]) <= 1 and abs(np.diff(check)[0]) <= 1
+
+
+def test_cut_dem_gives_the_outer_qubits_boundary_edges():
+    """Whole chain of 4 checks; window on data qubits 1-3 (checks 1 and 2)."""
+    n = 4
+    faults = [Fault((0, 1), 0, 0.1),               # data qubit 1: outside check and first check
+              Fault((1, 2), 0, 0.2),               # data qubit 2: inside
+              Fault((2, 3), 0, 0.3),               # data qubit 3: last check and outside
+              Fault((1, 5), 0, 0.05),              # check 1 misread
+              Fault((0, 5), 0, 0.1),               # data qubit 1, mid-round: next layer
+              Fault((3, 7), 0, 0.4)]               # a misread outside: gone
+    cut = {(f.detectors, f.flip): f.p for f in cut_dem(faults, n, 1, d=3)}
+    assert cut == pytest.approx({((0,), 1): 0.1, ((0, 1), 0): 0.2, ((1,), 0): 0.3,
+                                 ((0, 2), 0): 0.05, ((2,), 1): 0.1})
+    with pytest.raises(ValueError):
+        cut_dem([Fault((0, 2), 0, 0.1)], n, 2, d=3)       # skips a check
