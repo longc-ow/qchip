@@ -126,11 +126,11 @@ use all 300,000 training shots):
 
 | Matching | Error |
 |---|---|
-| Equal weights | 12.2% |
+| Equal weights | 12.0% |
 | Estimated, with the outer-qubit fix | **10.3%** |
-| Estimated, no fix | 26.4% |
+| Estimated, no fix | 25.7% |
 | Estimated, every link | 38.7% |
-| Google's weights (reference) | 10.7% |
+| Google's weights (reference) | 10.6% |
 
 **Stage C: simulator to real chip.** Pretrain the network on unlimited fake shots from
 the estimated error model, then fine-tune on a few real ones. Compare with real shots
