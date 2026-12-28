@@ -252,6 +252,12 @@ points, as large as these gaps. More seeds are needed before calling a winner pe
 | 4 | Pretraining helps at both sizes | Stage C |
 | 5 | Don't know | They seem to disagree; needs more seeds |
 
+**Settling it: two more networks per window at 300,000 shots.** Rule, written before they were
+trained: a window goes to one side only if all three networks agree on the sign *and* their
+average gap is more than 3 paired standard errors. Otherwise it is a tie. The test shots have
+been seen by now, but nothing is being chosen with them: the settings and the matching
+version stay fixed, and all three networks count, whatever they show.
+
 **Why would the network do better on some qubits?** Not shown yet. Data qubits 5-9 hold the two
 checks with the strongest memory, which fits, but nothing here proves the network uses it.
 

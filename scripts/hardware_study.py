@@ -58,11 +58,11 @@ D, N_CHECKS, LAYERS = 5, 4, 51
 STARTS = [0, 5, 10, 15, 20]
 NOISE_SUMMARY = os.path.join(HERE, "..", "results", "hardware", "summary.json")
 FULL = dict(split=SPLIT, sizes=[1000, 3000, 10000, 30000, 100000, 300000], seeds=[0, 1, 2],
-            seeds_largest=[0], tune_size=100000, max_epochs=2000, min_steps=1500,
+            seeds_largest=[0, 1, 2], tune_size=100000, max_epochs=2000, min_steps=1500,
             grid=[(32, 64, 1e-3), (32, 64, 3e-3), (64, 128, 1e-3)])
 QUICK = dict(split={"train": slice(0, 3000), "validation": slice(300_000, 305_000),
                     "test": slice(305_000, 315_000)},      # validation shots, not test shots
-             sizes=[300, 1000], seeds=[0, 1], seeds_largest=[0], tune_size=300, max_epochs=2,
+             sizes=[300, 1000], seeds=[0, 1], seeds_largest=[0, 1], tune_size=300, max_epochs=2,
              min_steps=1, grid=[(8, 8, 1e-3), (8, 8, 3e-3)])
 
 EQUAL, GOOGLE, NET = "Matching, equal weights", "Matching, Google's weights", "CNN+GRU"
@@ -232,8 +232,8 @@ def test_stage(cfg, params, data, models, out, log):
             decoders.setdefault(key, []).append(dec)
         add((EQUAL, 0, 0, ALL_SHOTS), MatchingDecoder(D, LAYERS))
         for name, how in VERSIONS.items():
-            for size in cfg["sizes"]:
-                for seed in cfg["seeds_largest"] if size == largest else cfg["seeds"]:
+            for size in cfg["sizes"]:              # the largest set is every shot: one fit
+                for seed in [0] if size == largest else cfg["seeds"]:
                     for bursts in (ALL_SHOTS, NO_BURSTS) if size == largest else (ALL_SHOTS,):
                         pick = training_shots(cfg, size, seed, bursts)
                         dem = estimate_dem(x[pick], LAYERS, N_CHECKS, **how)

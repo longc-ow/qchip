@@ -37,7 +37,7 @@ def test_compare_counts_each_shot_once():
 
 
 def test_every_network_is_trained_once_smallest_first():
-    """5 sizes x 3 seeds, one at 300,000 shots, one without bursts, per window."""
+    """6 sizes x 3 seeds, and one without bursts, per window."""
     jobs = hs.main_jobs(hs.FULL, (32, 64, 1e-3))
-    assert len(jobs) == len({hs.job_name(j) for j in jobs}) == 5 * (5 * 3 + 1 + 1)
+    assert len(jobs) == len({hs.job_name(j) for j in jobs}) == 5 * (5 * 3 + 3 + 1)
     assert [j["size"] for j in jobs] == sorted(j["size"] for j in jobs)
