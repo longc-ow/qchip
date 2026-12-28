@@ -214,35 +214,35 @@ drafted from the discussion.
 
 ## Stage B results
 
-100,000 test shots, opened once. Average error over the five windows; the network's rows are
-the average of 3 training seeds, except at 300,000 shots (1 seed).
+100,000 test shots. Average error over the five windows; the network's rows are the average
+of 3 training seeds. At 300,000 shots, seeds 2 and 3 were added after the test shots had been
+opened, under a rule written first (below). Seed 1 alone gave 10.24%.
 
 | Training shots | Matching, estimated weights | CNN+GRU |
 |---|---|---|
 | 1,000 | 11.7% | 45.6% |
-| 10,000 | 10.6% | 26.6% |
+| 10,000 | 10.5% | 26.6% |
 | 100,000 | 10.3% | 11.7% |
-| 300,000 | 10.28% | 10.24% |
+| 300,000 | 10.28% | 10.32% |
 
 For reference, equal weights get 11.9% wrong and Google's weights 10.6%.
 
 ![Decoding the real chip](results/hardware_decoding/decoding.png)
 
-**At 300,000 shots it is a tie**: the gap is 0.04 points, with a standard error of 0.04.
-Leaving the bursts out of training doesn't change that (0.07 points the other way, 1.9
-standard errors). With less data, matching is far ahead.
+**At 300,000 shots it is a tie on average**: the gap is 0.04 points, with a standard error of
+0.03. Leaving the bursts out of training (1 seed) doesn't change that: 0.07 points, 1.9
+standard errors. With less data, matching is far ahead.
 
-**The tie hides a split.** Network minus matching, in points, at 300,000 shots:
+**The tie hides a split that holds up.** Network minus matching, in points, at 300,000 shots:
 
 | Data qubits | 0-4 | 5-9 | 10-14 | 15-19 | 20-24 |
 |---|---|---|---|---|---|
-| Gap | **-0.69** | **-0.71** | **+0.66** | +0.18 | **+0.34** |
-| Standard error | 0.10 | 0.07 | 0.09 | 0.08 | 0.07 |
-
-Bold is past the 3-standard-error rule: two windows to the network, two to matching, one tie.
-**But this is one network per window.** The standard errors cover the luck of the test
-shots, not of training. At 100,000 shots, three seeds on the same window differ by up to 0.72
-points, as large as these gaps. More seeds are needed before calling a winner per window.
+| Seed 1 | -0.69 | -0.71 | +0.66 | +0.18 | +0.34 |
+| Seed 2 | -0.70 | -0.68 | +0.98 | +0.27 | +0.43 |
+| Seed 3 | -0.68 | -0.64 | +0.94 | +0.45 | +0.40 |
+| **Average** | **-0.69** | **-0.68** | **+0.86** | **+0.30** | **+0.39** |
+| Standard error | 0.09 | 0.06 | 0.07 | 0.06 | 0.06 |
+| Better | network | network | matching | matching | matching |
 
 | | Prediction | Outcome |
 |---|---|---|
@@ -250,13 +250,13 @@ points, as large as these gaps. More seeds are needed before calling a winner pe
 | 2 | Estimated weights help a little (5-20%) | **Right:** 14% fewer errors, with the outer-qubit fix |
 | 3 | The network never catches up | **Wrong:** level at 300,000 shots, and no plateau yet |
 | 4 | Pretraining helps at both sizes | Stage C |
-| 5 | Don't know | They seem to disagree; needs more seeds |
+| 5 | Don't know | They disagree: two windows to the network, three to matching |
 
-**Settling it: two more networks per window at 300,000 shots.** Rule, written before they were
-trained: a window goes to one side only if all three networks agree on the sign *and* their
+**How the winners were called.** Rule, written before the two extra networks per window were
+trained (`e51dad0`): a window goes to one side only if all three networks agree on the sign *and* their
 average gap is more than 3 paired standard errors. Otherwise it is a tie. The test shots have
 been seen by now, but nothing is being chosen with them: the settings and the matching
-version stay fixed, and all three networks count, whatever they show.
+version stay fixed, and all three networks count, whatever they show. All five windows passed.
 
 **Why would the network do better on some qubits?** Not shown yet. Data qubits 5-9 hold the two
 checks with the strongest memory, which fits, but nothing here proves the network uses it.

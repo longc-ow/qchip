@@ -339,6 +339,16 @@ validation,CNN+GRU,300000,0,all shots,5,0.06922
 validation,CNN+GRU,300000,0,all shots,10,0.13837
 validation,CNN+GRU,300000,0,all shots,15,0.09239
 validation,CNN+GRU,300000,0,all shots,20,0.07539
+validation,CNN+GRU,300000,1,all shots,0,0.13951
+validation,CNN+GRU,300000,1,all shots,5,0.06881
+validation,CNN+GRU,300000,1,all shots,10,0.14108
+validation,CNN+GRU,300000,1,all shots,15,0.09276
+validation,CNN+GRU,300000,1,all shots,20,0.07694
+validation,CNN+GRU,300000,2,all shots,0,0.14148
+validation,CNN+GRU,300000,2,all shots,5,0.07073
+validation,CNN+GRU,300000,2,all shots,10,0.13963
+validation,CNN+GRU,300000,2,all shots,15,0.09481
+validation,CNN+GRU,300000,2,all shots,20,0.07523
 validation,CNN+GRU,300000,0,bursts left out,0,0.14255
 validation,CNN+GRU,300000,0,bursts left out,5,0.0684
 validation,CNN+GRU,300000,0,bursts left out,10,0.13964
@@ -689,6 +699,16 @@ test,CNN+GRU,300000,0,all shots,5,0.06382
 test,CNN+GRU,300000,0,all shots,10,0.13791
 test,CNN+GRU,300000,0,all shots,15,0.09308
 test,CNN+GRU,300000,0,all shots,20,0.07536
+test,CNN+GRU,300000,1,all shots,0,0.14155
+test,CNN+GRU,300000,1,all shots,5,0.06405
+test,CNN+GRU,300000,1,all shots,10,0.14114
+test,CNN+GRU,300000,1,all shots,15,0.09396
+test,CNN+GRU,300000,1,all shots,20,0.07622
+test,CNN+GRU,300000,2,all shots,0,0.14175
+test,CNN+GRU,300000,2,all shots,5,0.06447
+test,CNN+GRU,300000,2,all shots,10,0.14067
+test,CNN+GRU,300000,2,all shots,15,0.09577
+test,CNN+GRU,300000,2,all shots,20,0.07596
 test,CNN+GRU,300000,0,bursts left out,0,0.14259
 test,CNN+GRU,300000,0,bursts left out,5,0.0636
 test,CNN+GRU,300000,0,bursts left out,10,0.13924

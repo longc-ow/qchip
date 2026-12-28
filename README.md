@@ -4,7 +4,8 @@
 
 A from-scratch quantum circuit simulator (NumPy) used to study **how well
 machine-learned decoders correct errors on a small noisy quantum chip**,
-compared with the textbook decoder.
+compared with standard decoders, in simulation and on real data from a Google
+chip.
 
 **[Interactive demo](https://longc-ow.github.io/qchip/)**: step through noisy runs and watch the decoders at work, or explore the results.
 
@@ -21,6 +22,7 @@ compared with the textbook decoder.
 | `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, a wrapper for any scikit-learn classifier, and a PyMatching (minimum-weight perfect matching) decoder |
 | `qchip/torch_decoder.py` | Space-time decoder in PyTorch: convolution across checks, GRU across rounds, trained with early stopping (optional dependency) |
 | `qchip/dem.py` | Detector error models, read off the simulator or estimated from syndromes; weighted matching and exact maximum-likelihood decoders |
+| `qchip/hardware.py` | Loads Google's repetition-code data and cuts it into distance-5 codes |
 | `qchip/mps.py` | Matrix-product-state simulator: two-qubit gates split by **truncated SVD**, so low-entanglement circuits scale to 50 qubits |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
 | `scripts/distance_scaling.py` | Logical error rate vs code distance, with and without gate/readout noise |
@@ -28,6 +30,8 @@ compared with the textbook decoder.
 | `scripts/structured_study.py` | Learning curves for the PyTorch decoder, and training on 5 rounds while testing on 3–20 |
 | `scripts/matching_study.py` | Matching with true and estimated weights against the CNN+GRU and the best possible decoder |
 | `scripts/mixed_length_study.py` | Training the CNN+GRU on several history lengths at once |
+| `scripts/hardware_noise.py` | What the noise on the real chip looks like, before decoding anything |
+| `scripts/hardware_study.py` | Matching against the CNN+GRU on the real data |
 | `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
 | `scripts/export_demo_data.py` | Exports the committed results, plus lookup tables and sample shots, for the demo page |
 | `docs/` | The static demo page (plain HTML, CSS and JavaScript; served by GitHub Pages) |
@@ -68,9 +72,26 @@ by the simulator.
 
 ## Results
 
-*PyMatching gives every edge equal weight in every section before
+**Main results:**
+
+- **On real hardware data, the neural network and weighted matching tie on
+  average.** On 100,000 held-out shots from a Google Quantum AI chip, the CNN+GRU
+  decodes 10.32% wrongly (mean of 3 training runs) and weighted matching 10.28%.
+  The average hides a split: the network is better on two of the five qubit
+  groups and matching on three
+  ([details](#real-hardware-googles-repetition-code-data)).
+- **Properly weighted matching ties or beats the neural network in most
+  tests.** In simulation with 5 rounds it wins under independent noise (0.0197
+  vs 0.0214), and under crosstalk the two are too close to call (0.0808 vs
+  0.0795) ([details](#learn-the-noise-or-learn-the-decoder)).
+- **The network's clear wins are over weaker baselines:** minimum-weight
+  decoding, or matching with equal or poorly estimated weights.
+
+*PyMatching gives every edge equal weight in every section below, up to
 [Learn the noise, or learn the decoder?](#learn-the-noise-or-learn-the-decoder).
 That section gives it proper weights, which changes some of the conclusions.*
+
+**One round, distance 5:**
 
 - The code works: every decoder gives a logical error rate well below a single
   unprotected qubit (e.g. ~0.002 vs ~0.013 at *p* = 0.01).
@@ -83,6 +104,10 @@ That section gives it proper weights, which changes some of the conclusions.*
   - One bad qubit, high *p*: up to ~12% fewer logical errors (0.0709 vs 0.0801
     at *p* = 0.10).
   - Correlated crosstalk: small gains (≤ 4%).
+  - These gains are over a basic decoder only. With one round, equal-weight
+    PyMatching makes the same decisions as minimum-weight, and properly
+    weighted matching was not tested. Where it was tested (3 rounds or more),
+    it ties or beats the neural network in most cases.
 - The neural network tracks the lookup-table decoder closely, but is
   sometimes worse because of training noise: e.g. independent noise at
   *p* = 0.13 (0.0721 vs 0.0691), and one bad qubit at *p* = 0.02 (0.0077 vs
@@ -636,6 +661,59 @@ before but still drifts. Nothing in training tells a GRU that every round
 follows the same rules, so it only learns that as far as its examples go.
 Matching has it built in: its 5-round noise estimate can simply be repeated.
 
+### Real hardware: Google's repetition-code data
+
+Every result above comes from our own simulator, whose errors all fit a
+matching graph. Real chips are messier. `scripts/hardware_study.py` runs the
+same comparison on a distance-25 repetition code measured by Google Quantum AI:
+50 rounds, 500,000 shots
+([Zenodo 6804040](https://zenodo.org/records/6804040), CC BY 4.0, from
+["Suppressing quantum errors by scaling a surface code logical qubit"](https://arxiv.org/abs/2207.06431)).
+The data is not in this repository.
+
+- **Five qubit groups.** The full code almost never fails, so it is cut into five
+  separate groups of 5 neighbouring data qubits, each a distance-5 code.
+- **Split by time.** The first 300,000 shots train, the next 100,000 choose the
+  settings, and the last 100,000 are held out for the final numbers.
+- **Matching** gets its weights from the training syndromes, without labels.
+
+**Results** (share of held-out shots decoded wrongly, averaged over the five
+groups; the CNN+GRU is the mean of 3 training runs per group; data in
+`results/hardware_decoding/`):
+
+![Decoding the real chip](results/hardware_decoding/decoding.png)
+
+| Training shots | Matching, estimated weights | CNN+GRU |
+|---|---|---|
+| 1,000 | **11.7%** | 45.6% |
+| 10,000 | **10.5%** | 26.6% |
+| 100,000 | **10.3%** | 11.7% |
+| 300,000 | 10.28% | 10.32% |
+
+For reference, equal weights give 11.9%, and the weights Google published with
+the data 10.6%.
+
+- **With 300,000 training shots it is a tie on average, not a win for the
+  network.** The gap is 0.04 percentage points, with a standard error of 0.03.
+- **Which decoder is better depends on the qubits.** Network minus matching at
+  300,000 shots, in percentage points (negative: the network is better):
+
+  | Data qubits | 0–4 | 5–9 | 10–14 | 15–19 | 20–24 |
+  |---|---|---|---|---|---|
+  | Mean of 3 runs | −0.69 | −0.68 | +0.86 | +0.30 | +0.39 |
+  | Range over runs | −0.70 to −0.68 | −0.71 to −0.64 | +0.66 to +0.98 | +0.18 to +0.45 | +0.34 to +0.43 |
+
+  In every group all three runs agree on the winner, and the mean gap is more than
+  3 standard errors. That rule was written down before runs 2 and 3 were trained,
+  though after the held-out shots had been used to score run 1. Why the network
+  does better on some qubits is not known yet.
+- **With less data, matching is clearly ahead.** It is close to its best by
+  10,000 shots, while the network is still behind at 100,000.
+
+The predictions, written before any decoder ran, and a study of the chip's noise
+are in [HARDWARE_PLAN.md](HARDWARE_PLAN.md). The main prediction, that matching
+would still win at 300,000 shots, was wrong.
+
 ### Cross-checks against standard tools
 
 - **Simulator vs Qiskit:** for 10 random circuits (2–5 qubits, 25 gates each,
@@ -662,7 +740,8 @@ Matching has it built in: its 5-round noise estimate can simply be repeated.
   r = 5; longer histories (up to 40 rounds) are tested at *p* = 0.04 only.
 - The maximum-likelihood decoder needs a table that doubles with every
   detector, so the best possible error is known only for 5 rounds.
-- Noise is a Pauli approximation, not a full physical model of a device.
+- Simulated noise is a Pauli approximation, not a full physical model of a device.
+- The hardware result covers one run on one chip, and only five groups of qubits.
 - Differences under ~5% at a single point are within statistical noise
   (standard error ≈ √(rate/20000)).
 
@@ -677,9 +756,5 @@ Matching has it built in: its 5-round noise estimate can simply be repeated.
 - [x] Space-time (CNN+GRU) decoder in PyTorch, with round generalization
 - [x] Matching with edge weights from the true or estimated error rates
 - [x] Train the space-time decoder on a mix of history lengths
-- [ ] Real hardware data: train and test the CNN+GRU decoder on Google Quantum AI's published repetition-code data ("Exponential suppression of bit or phase flip errors", Nature 2021, raw data on Zenodo; verify the dataset and format first)
-  - Use the d=5 subset; convert its detection events back to raw syndromes with a running XOR so they fit `to_grid`
-  - Write a label adapter: their data gives the logical observable flip, not our flip-relative-to-canonical-correction label
-  - Compare against PyMatching with the device-estimated edge weights that ship with the data
-  - Sim-to-real: does pretraining on our simulator and fine-tuning on a little real data beat training on real data alone?
-  - Alternative if the format doesn't fit: run our circuit on IBM hardware (free plan) via Qiskit and collect our own data
+- [x] Real hardware data: CNN+GRU against weighted matching on Google Quantum AI's distance-25 repetition-code run, cut into distance-5 codes
+- [ ] Sim-to-real: does pretraining on simulated shots and fine-tuning on a little real data beat training on real data alone?
