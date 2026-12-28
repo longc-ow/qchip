@@ -368,14 +368,20 @@ def plot(rows, pairs, blocks, best_matching, cfg, path):
     c.axhline(0, color="#999999", lw=1)
     c.plot(range(1, len(gaps) + 1), gaps, "o-", color=ORANGE, lw=1.5, ms=6, mec="white", mew=0.8)
     c.set(xlabel="Test block (5,000 shots each, in time order)",
-          ylabel="Network minus matching (points)", title="C. The same gap over time")
+          ylabel="Network minus matching (points)", title="C. The same gap over time",
+          xticks=[k for k in (1, 5, 10, 15, 20) if k <= max(len(gaps), 1)])
     for ax in (a, b, c):
         ax.grid(axis="y", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
     for ax in (b, c):                                  # above the line: matching is better
         low, high = ax.get_ylim()
-        ax.set_ylim(min(low, -0.1 * high), max(high, -0.1 * low))
+        room = 0.1 * (high - low)                      # for the two labels
+        ax.set_ylim(min(low, 0) - room, max(high, 0) + room)
+        ax.text(0.99, 0.98, "matching better", transform=ax.transAxes, ha="right", va="top",
+                color=MUTED, fontsize=9)
+        ax.text(0.99, 0.02, "network better", transform=ax.transAxes, ha="right", va="bottom",
+                color=MUTED, fontsize=9)
     a.legend(frameon=False, fontsize=9)
     fig.tight_layout()
     fig.savefig(path, dpi=150)

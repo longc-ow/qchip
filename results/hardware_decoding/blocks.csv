@@ -1,0 +1,81 @@
+comparison,block,a_minus_b
+"CNN+GRU - Matching, estimated weights",0,-0.0009600000000000001
+"CNN+GRU - Matching, estimated weights",1,-0.00128
+"CNN+GRU - Matching, estimated weights",2,-0.0016400000000000002
+"CNN+GRU - Matching, estimated weights",3,-0.0015999999999999999
+"CNN+GRU - Matching, estimated weights",4,0.0003200000000000003
+"CNN+GRU - Matching, estimated weights",5,-0.0027199999999999998
+"CNN+GRU - Matching, estimated weights",6,-0.00011999999999999994
+"CNN+GRU - Matching, estimated weights",7,-0.0006000000000000002
+"CNN+GRU - Matching, estimated weights",8,0.0016
+"CNN+GRU - Matching, estimated weights",9,0.0007599999999999998
+"CNN+GRU - Matching, estimated weights",10,-0.0005200000000000002
+"CNN+GRU - Matching, estimated weights",11,-0.00236
+"CNN+GRU - Matching, estimated weights",12,-0.0018800000000000004
+"CNN+GRU - Matching, estimated weights",13,0.0012800000000000003
+"CNN+GRU - Matching, estimated weights",14,-0.00027999999999999976
+"CNN+GRU - Matching, estimated weights",15,0.00112
+"CNN+GRU - Matching, estimated weights",16,0.0013599999999999999
+"CNN+GRU - Matching, estimated weights",17,0.00228
+"CNN+GRU - Matching, estimated weights",18,-0.0038
+"CNN+GRU - Matching, estimated weights",19,0.0006400000000000004
+"Matching, estimated weights - Matching, equal weights",0,-0.0152
+"Matching, estimated weights - Matching, equal weights",1,-0.0194
+"Matching, estimated weights - Matching, equal weights",2,-0.014440000000000003
+"Matching, estimated weights - Matching, equal weights",3,-0.017440000000000004
+"Matching, estimated weights - Matching, equal weights",4,-0.020720000000000002
+"Matching, estimated weights - Matching, equal weights",5,-0.016440000000000003
+"Matching, estimated weights - Matching, equal weights",6,-0.01516
+"Matching, estimated weights - Matching, equal weights",7,-0.01672
+"Matching, estimated weights - Matching, equal weights",8,-0.01672
+"Matching, estimated weights - Matching, equal weights",9,-0.015360000000000002
+"Matching, estimated weights - Matching, equal weights",10,-0.01544
+"Matching, estimated weights - Matching, equal weights",11,-0.01676
+"Matching, estimated weights - Matching, equal weights",12,-0.015
+"Matching, estimated weights - Matching, equal weights",13,-0.01944
+"Matching, estimated weights - Matching, equal weights",14,-0.01676
+"Matching, estimated weights - Matching, equal weights",15,-0.014760000000000002
+"Matching, estimated weights - Matching, equal weights",16,-0.01548
+"Matching, estimated weights - Matching, equal weights",17,-0.014760000000000002
+"Matching, estimated weights - Matching, equal weights",18,-0.013960000000000002
+"Matching, estimated weights - Matching, equal weights",19,-0.014719999999999999
+"Matching, estimated weights - Matching, Google's weights",0,-0.0044800000000000005
+"Matching, estimated weights - Matching, Google's weights",1,-0.00492
+"Matching, estimated weights - Matching, Google's weights",2,-0.0014
+"Matching, estimated weights - Matching, Google's weights",3,-0.0030800000000000003
+"Matching, estimated weights - Matching, Google's weights",4,-0.003360000000000001
+"Matching, estimated weights - Matching, Google's weights",5,-0.0004
+"Matching, estimated weights - Matching, Google's weights",6,-0.00296
+"Matching, estimated weights - Matching, Google's weights",7,-0.0034400000000000008
+"Matching, estimated weights - Matching, Google's weights",8,-0.0011600000000000002
+"Matching, estimated weights - Matching, Google's weights",9,-0.00372
+"Matching, estimated weights - Matching, Google's weights",10,-0.0036400000000000004
+"Matching, estimated weights - Matching, Google's weights",11,-0.0029200000000000003
+"Matching, estimated weights - Matching, Google's weights",12,-0.0022000000000000006
+"Matching, estimated weights - Matching, Google's weights",13,-0.00792
+"Matching, estimated weights - Matching, Google's weights",14,-0.0028000000000000004
+"Matching, estimated weights - Matching, Google's weights",15,-0.005520000000000001
+"Matching, estimated weights - Matching, Google's weights",16,-0.0038800000000000006
+"Matching, estimated weights - Matching, Google's weights",17,-0.0033200000000000005
+"Matching, estimated weights - Matching, Google's weights",18,-0.0032
+"Matching, estimated weights - Matching, Google's weights",19,-0.005000000000000001
+"CNN+GRU - Matching, equal weights",0,-0.01616
+"CNN+GRU - Matching, equal weights",1,-0.02068
+"CNN+GRU - Matching, equal weights",2,-0.01608
+"CNN+GRU - Matching, equal weights",3,-0.019040000000000005
+"CNN+GRU - Matching, equal weights",4,-0.0204
+"CNN+GRU - Matching, equal weights",5,-0.019160000000000003
+"CNN+GRU - Matching, equal weights",6,-0.015280000000000002
+"CNN+GRU - Matching, equal weights",7,-0.017320000000000002
+"CNN+GRU - Matching, equal weights",8,-0.015119999999999998
+"CNN+GRU - Matching, equal weights",9,-0.0146
+"CNN+GRU - Matching, equal weights",10,-0.015960000000000002
+"CNN+GRU - Matching, equal weights",11,-0.01912
+"CNN+GRU - Matching, equal weights",12,-0.016880000000000003
+"CNN+GRU - Matching, equal weights",13,-0.018160000000000003
+"CNN+GRU - Matching, equal weights",14,-0.01704
+"CNN+GRU - Matching, equal weights",15,-0.013640000000000003
+"CNN+GRU - Matching, equal weights",16,-0.014120000000000002
+"CNN+GRU - Matching, equal weights",17,-0.012480000000000002
+"CNN+GRU - Matching, equal weights",18,-0.01776
+"CNN+GRU - Matching, equal weights",19,-0.01408

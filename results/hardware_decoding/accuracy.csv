@@ -1,0 +1,701 @@
+shots,decoder,train_size,seed,bursts,window,error
+validation,"Matching, equal weights",0,0,all shots,0,0.1655
+validation,"Matching, equal weights",0,0,all shots,5,0.08611
+validation,"Matching, equal weights",0,0,all shots,10,0.15114
+validation,"Matching, equal weights",0,0,all shots,15,0.10712
+validation,"Matching, equal weights",0,0,all shots,20,0.08859
+validation,"Matching, estimated weights",1000,0,all shots,0,0.16829
+validation,"Matching, estimated weights",1000,0,all shots,5,0.09162
+validation,"Matching, estimated weights",1000,0,all shots,10,0.14532
+validation,"Matching, estimated weights",1000,0,all shots,15,0.10134
+validation,"Matching, estimated weights",1000,0,all shots,20,0.08093
+validation,"Matching, estimated weights",1000,1,all shots,0,0.17237
+validation,"Matching, estimated weights",1000,1,all shots,5,0.08972
+validation,"Matching, estimated weights",1000,1,all shots,10,0.14643
+validation,"Matching, estimated weights",1000,1,all shots,15,0.10335
+validation,"Matching, estimated weights",1000,1,all shots,20,0.07959
+validation,"Matching, estimated weights",1000,2,all shots,0,0.16913
+validation,"Matching, estimated weights",1000,2,all shots,5,0.09087
+validation,"Matching, estimated weights",1000,2,all shots,10,0.14587
+validation,"Matching, estimated weights",1000,2,all shots,15,0.10368
+validation,"Matching, estimated weights",1000,2,all shots,20,0.08178
+validation,"Matching, estimated weights",3000,0,all shots,0,0.15497
+validation,"Matching, estimated weights",3000,0,all shots,5,0.08564
+validation,"Matching, estimated weights",3000,0,all shots,10,0.14248
+validation,"Matching, estimated weights",3000,0,all shots,15,0.09566
+validation,"Matching, estimated weights",3000,0,all shots,20,0.0768
+validation,"Matching, estimated weights",3000,1,all shots,0,0.15855
+validation,"Matching, estimated weights",3000,1,all shots,5,0.08616
+validation,"Matching, estimated weights",3000,1,all shots,10,0.14296
+validation,"Matching, estimated weights",3000,1,all shots,15,0.09596
+validation,"Matching, estimated weights",3000,1,all shots,20,0.07717
+validation,"Matching, estimated weights",3000,2,all shots,0,0.15591
+validation,"Matching, estimated weights",3000,2,all shots,5,0.08469
+validation,"Matching, estimated weights",3000,2,all shots,10,0.14136
+validation,"Matching, estimated weights",3000,2,all shots,15,0.09673
+validation,"Matching, estimated weights",3000,2,all shots,20,0.07745
+validation,"Matching, estimated weights",10000,0,all shots,0,0.14732
+validation,"Matching, estimated weights",10000,0,all shots,5,0.0786
+validation,"Matching, estimated weights",10000,0,all shots,10,0.13602
+validation,"Matching, estimated weights",10000,0,all shots,15,0.09225
+validation,"Matching, estimated weights",10000,0,all shots,20,0.07342
+validation,"Matching, estimated weights",10000,1,all shots,0,0.14754
+validation,"Matching, estimated weights",10000,1,all shots,5,0.07898
+validation,"Matching, estimated weights",10000,1,all shots,10,0.13537
+validation,"Matching, estimated weights",10000,1,all shots,15,0.0923
+validation,"Matching, estimated weights",10000,1,all shots,20,0.0734
+validation,"Matching, estimated weights",10000,2,all shots,0,0.14755
+validation,"Matching, estimated weights",10000,2,all shots,5,0.07904
+validation,"Matching, estimated weights",10000,2,all shots,10,0.13596
+validation,"Matching, estimated weights",10000,2,all shots,15,0.09271
+validation,"Matching, estimated weights",10000,2,all shots,20,0.07348
+validation,"Matching, estimated weights",30000,0,all shots,0,0.14647
+validation,"Matching, estimated weights",30000,0,all shots,5,0.07761
+validation,"Matching, estimated weights",30000,0,all shots,10,0.13099
+validation,"Matching, estimated weights",30000,0,all shots,15,0.09111
+validation,"Matching, estimated weights",30000,0,all shots,20,0.07227
+validation,"Matching, estimated weights",30000,1,all shots,0,0.14636
+validation,"Matching, estimated weights",30000,1,all shots,5,0.07772
+validation,"Matching, estimated weights",30000,1,all shots,10,0.13178
+validation,"Matching, estimated weights",30000,1,all shots,15,0.09082
+validation,"Matching, estimated weights",30000,1,all shots,20,0.07235
+validation,"Matching, estimated weights",30000,2,all shots,0,0.14663
+validation,"Matching, estimated weights",30000,2,all shots,5,0.07744
+validation,"Matching, estimated weights",30000,2,all shots,10,0.1318
+validation,"Matching, estimated weights",30000,2,all shots,15,0.09051
+validation,"Matching, estimated weights",30000,2,all shots,20,0.07206
+validation,"Matching, estimated weights",100000,0,all shots,0,0.14611
+validation,"Matching, estimated weights",100000,0,all shots,5,0.07758
+validation,"Matching, estimated weights",100000,0,all shots,10,0.12983
+validation,"Matching, estimated weights",100000,0,all shots,15,0.09024
+validation,"Matching, estimated weights",100000,0,all shots,20,0.07163
+validation,"Matching, estimated weights",100000,1,all shots,0,0.14649
+validation,"Matching, estimated weights",100000,1,all shots,5,0.07769
+validation,"Matching, estimated weights",100000,1,all shots,10,0.12987
+validation,"Matching, estimated weights",100000,1,all shots,15,0.09002
+validation,"Matching, estimated weights",100000,1,all shots,20,0.07178
+validation,"Matching, estimated weights",100000,2,all shots,0,0.14629
+validation,"Matching, estimated weights",100000,2,all shots,5,0.0775
+validation,"Matching, estimated weights",100000,2,all shots,10,0.1295
+validation,"Matching, estimated weights",100000,2,all shots,15,0.09006
+validation,"Matching, estimated weights",100000,2,all shots,20,0.0716
+validation,"Matching, estimated weights",300000,0,all shots,0,0.14622
+validation,"Matching, estimated weights",300000,0,all shots,5,0.07753
+validation,"Matching, estimated weights",300000,0,all shots,10,0.12948
+validation,"Matching, estimated weights",300000,0,all shots,15,0.08989
+validation,"Matching, estimated weights",300000,0,all shots,20,0.07164
+validation,"Matching, estimated weights",300000,0,bursts left out,0,0.14623
+validation,"Matching, estimated weights",300000,0,bursts left out,5,0.07759
+validation,"Matching, estimated weights",300000,0,bursts left out,10,0.12959
+validation,"Matching, estimated weights",300000,0,bursts left out,15,0.08996
+validation,"Matching, estimated weights",300000,0,bursts left out,20,0.07164
+validation,"Matching, estimated, no outer-qubit fix",1000,0,all shots,0,0.21737
+validation,"Matching, estimated, no outer-qubit fix",1000,0,all shots,5,0.16367
+validation,"Matching, estimated, no outer-qubit fix",1000,0,all shots,10,0.17229
+validation,"Matching, estimated, no outer-qubit fix",1000,0,all shots,15,0.11598
+validation,"Matching, estimated, no outer-qubit fix",1000,0,all shots,20,0.08826
+validation,"Matching, estimated, no outer-qubit fix",1000,1,all shots,0,0.19417
+validation,"Matching, estimated, no outer-qubit fix",1000,1,all shots,5,0.15807
+validation,"Matching, estimated, no outer-qubit fix",1000,1,all shots,10,0.17728
+validation,"Matching, estimated, no outer-qubit fix",1000,1,all shots,15,0.11406
+validation,"Matching, estimated, no outer-qubit fix",1000,1,all shots,20,0.10798
+validation,"Matching, estimated, no outer-qubit fix",1000,2,all shots,0,0.21689
+validation,"Matching, estimated, no outer-qubit fix",1000,2,all shots,5,0.16561
+validation,"Matching, estimated, no outer-qubit fix",1000,2,all shots,10,0.17963
+validation,"Matching, estimated, no outer-qubit fix",1000,2,all shots,15,0.11409
+validation,"Matching, estimated, no outer-qubit fix",1000,2,all shots,20,0.10565
+validation,"Matching, estimated, no outer-qubit fix",3000,0,all shots,0,0.26178
+validation,"Matching, estimated, no outer-qubit fix",3000,0,all shots,5,0.21433
+validation,"Matching, estimated, no outer-qubit fix",3000,0,all shots,10,0.18992
+validation,"Matching, estimated, no outer-qubit fix",3000,0,all shots,15,0.11527
+validation,"Matching, estimated, no outer-qubit fix",3000,0,all shots,20,0.10193
+validation,"Matching, estimated, no outer-qubit fix",3000,1,all shots,0,0.26071
+validation,"Matching, estimated, no outer-qubit fix",3000,1,all shots,5,0.21432
+validation,"Matching, estimated, no outer-qubit fix",3000,1,all shots,10,0.19105
+validation,"Matching, estimated, no outer-qubit fix",3000,1,all shots,15,0.11396
+validation,"Matching, estimated, no outer-qubit fix",3000,1,all shots,20,0.12409
+validation,"Matching, estimated, no outer-qubit fix",3000,2,all shots,0,0.25385
+validation,"Matching, estimated, no outer-qubit fix",3000,2,all shots,5,0.21062
+validation,"Matching, estimated, no outer-qubit fix",3000,2,all shots,10,0.19708
+validation,"Matching, estimated, no outer-qubit fix",3000,2,all shots,15,0.11476
+validation,"Matching, estimated, no outer-qubit fix",3000,2,all shots,20,0.12393
+validation,"Matching, estimated, no outer-qubit fix",10000,0,all shots,0,0.28692
+validation,"Matching, estimated, no outer-qubit fix",10000,0,all shots,5,0.24416
+validation,"Matching, estimated, no outer-qubit fix",10000,0,all shots,10,0.22539
+validation,"Matching, estimated, no outer-qubit fix",10000,0,all shots,15,0.12994
+validation,"Matching, estimated, no outer-qubit fix",10000,0,all shots,20,0.18078
+validation,"Matching, estimated, no outer-qubit fix",10000,1,all shots,0,0.28734
+validation,"Matching, estimated, no outer-qubit fix",10000,1,all shots,5,0.2458
+validation,"Matching, estimated, no outer-qubit fix",10000,1,all shots,10,0.23388
+validation,"Matching, estimated, no outer-qubit fix",10000,1,all shots,15,0.11367
+validation,"Matching, estimated, no outer-qubit fix",10000,1,all shots,20,0.17238
+validation,"Matching, estimated, no outer-qubit fix",10000,2,all shots,0,0.28308
+validation,"Matching, estimated, no outer-qubit fix",10000,2,all shots,5,0.24336
+validation,"Matching, estimated, no outer-qubit fix",10000,2,all shots,10,0.25294
+validation,"Matching, estimated, no outer-qubit fix",10000,2,all shots,15,0.11527
+validation,"Matching, estimated, no outer-qubit fix",10000,2,all shots,20,0.15651
+validation,"Matching, estimated, no outer-qubit fix",30000,0,all shots,0,0.30258
+validation,"Matching, estimated, no outer-qubit fix",30000,0,all shots,5,0.26415
+validation,"Matching, estimated, no outer-qubit fix",30000,0,all shots,10,0.24116
+validation,"Matching, estimated, no outer-qubit fix",30000,0,all shots,15,0.11377
+validation,"Matching, estimated, no outer-qubit fix",30000,0,all shots,20,0.2134
+validation,"Matching, estimated, no outer-qubit fix",30000,1,all shots,0,0.29923
+validation,"Matching, estimated, no outer-qubit fix",30000,1,all shots,5,0.26547
+validation,"Matching, estimated, no outer-qubit fix",30000,1,all shots,10,0.25178
+validation,"Matching, estimated, no outer-qubit fix",30000,1,all shots,15,0.1123
+validation,"Matching, estimated, no outer-qubit fix",30000,1,all shots,20,0.19847
+validation,"Matching, estimated, no outer-qubit fix",30000,2,all shots,0,0.30981
+validation,"Matching, estimated, no outer-qubit fix",30000,2,all shots,5,0.26493
+validation,"Matching, estimated, no outer-qubit fix",30000,2,all shots,10,0.26684
+validation,"Matching, estimated, no outer-qubit fix",30000,2,all shots,15,0.11418
+validation,"Matching, estimated, no outer-qubit fix",30000,2,all shots,20,0.21042
+validation,"Matching, estimated, no outer-qubit fix",100000,0,all shots,0,0.32407
+validation,"Matching, estimated, no outer-qubit fix",100000,0,all shots,5,0.3119
+validation,"Matching, estimated, no outer-qubit fix",100000,0,all shots,10,0.26541
+validation,"Matching, estimated, no outer-qubit fix",100000,0,all shots,15,0.1153
+validation,"Matching, estimated, no outer-qubit fix",100000,0,all shots,20,0.2215
+validation,"Matching, estimated, no outer-qubit fix",100000,1,all shots,0,0.32202
+validation,"Matching, estimated, no outer-qubit fix",100000,1,all shots,5,0.31206
+validation,"Matching, estimated, no outer-qubit fix",100000,1,all shots,10,0.26781
+validation,"Matching, estimated, no outer-qubit fix",100000,1,all shots,15,0.11357
+validation,"Matching, estimated, no outer-qubit fix",100000,1,all shots,20,0.23488
+validation,"Matching, estimated, no outer-qubit fix",100000,2,all shots,0,0.32793
+validation,"Matching, estimated, no outer-qubit fix",100000,2,all shots,5,0.30936
+validation,"Matching, estimated, no outer-qubit fix",100000,2,all shots,10,0.25481
+validation,"Matching, estimated, no outer-qubit fix",100000,2,all shots,15,0.1135
+validation,"Matching, estimated, no outer-qubit fix",100000,2,all shots,20,0.21806
+validation,"Matching, estimated, no outer-qubit fix",300000,0,all shots,0,0.3388
+validation,"Matching, estimated, no outer-qubit fix",300000,0,all shots,5,0.33131
+validation,"Matching, estimated, no outer-qubit fix",300000,0,all shots,10,0.24699
+validation,"Matching, estimated, no outer-qubit fix",300000,0,all shots,15,0.11332
+validation,"Matching, estimated, no outer-qubit fix",300000,0,all shots,20,0.25549
+validation,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,0,0.33846
+validation,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,5,0.33092
+validation,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,10,0.24339
+validation,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,15,0.11285
+validation,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,20,0.25433
+validation,"Matching, estimated, every link",1000,0,all shots,0,0.39561
+validation,"Matching, estimated, every link",1000,0,all shots,5,0.32252
+validation,"Matching, estimated, every link",1000,0,all shots,10,0.32145
+validation,"Matching, estimated, every link",1000,0,all shots,15,0.24256
+validation,"Matching, estimated, every link",1000,0,all shots,20,0.1944
+validation,"Matching, estimated, every link",1000,1,all shots,0,0.39093
+validation,"Matching, estimated, every link",1000,1,all shots,5,0.31883
+validation,"Matching, estimated, every link",1000,1,all shots,10,0.35576
+validation,"Matching, estimated, every link",1000,1,all shots,15,0.23391
+validation,"Matching, estimated, every link",1000,1,all shots,20,0.25687
+validation,"Matching, estimated, every link",1000,2,all shots,0,0.38909
+validation,"Matching, estimated, every link",1000,2,all shots,5,0.32431
+validation,"Matching, estimated, every link",1000,2,all shots,10,0.34428
+validation,"Matching, estimated, every link",1000,2,all shots,15,0.19786
+validation,"Matching, estimated, every link",1000,2,all shots,20,0.21248
+validation,"Matching, estimated, every link",3000,0,all shots,0,0.40074
+validation,"Matching, estimated, every link",3000,0,all shots,5,0.37082
+validation,"Matching, estimated, every link",3000,0,all shots,10,0.37359
+validation,"Matching, estimated, every link",3000,0,all shots,15,0.27887
+validation,"Matching, estimated, every link",3000,0,all shots,20,0.24954
+validation,"Matching, estimated, every link",3000,1,all shots,0,0.41125
+validation,"Matching, estimated, every link",3000,1,all shots,5,0.36861
+validation,"Matching, estimated, every link",3000,1,all shots,10,0.37533
+validation,"Matching, estimated, every link",3000,1,all shots,15,0.24051
+validation,"Matching, estimated, every link",3000,1,all shots,20,0.25145
+validation,"Matching, estimated, every link",3000,2,all shots,0,0.39544
+validation,"Matching, estimated, every link",3000,2,all shots,5,0.35796
+validation,"Matching, estimated, every link",3000,2,all shots,10,0.3749
+validation,"Matching, estimated, every link",3000,2,all shots,15,0.23691
+validation,"Matching, estimated, every link",3000,2,all shots,20,0.2611
+validation,"Matching, estimated, every link",10000,0,all shots,0,0.39824
+validation,"Matching, estimated, every link",10000,0,all shots,5,0.38044
+validation,"Matching, estimated, every link",10000,0,all shots,10,0.39352
+validation,"Matching, estimated, every link",10000,0,all shots,15,0.3786
+validation,"Matching, estimated, every link",10000,0,all shots,20,0.31284
+validation,"Matching, estimated, every link",10000,1,all shots,0,0.39337
+validation,"Matching, estimated, every link",10000,1,all shots,5,0.3875
+validation,"Matching, estimated, every link",10000,1,all shots,10,0.39672
+validation,"Matching, estimated, every link",10000,1,all shots,15,0.3921
+validation,"Matching, estimated, every link",10000,1,all shots,20,0.32171
+validation,"Matching, estimated, every link",10000,2,all shots,0,0.39975
+validation,"Matching, estimated, every link",10000,2,all shots,5,0.38639
+validation,"Matching, estimated, every link",10000,2,all shots,10,0.38936
+validation,"Matching, estimated, every link",10000,2,all shots,15,0.35971
+validation,"Matching, estimated, every link",10000,2,all shots,20,0.31656
+validation,"Matching, estimated, every link",30000,0,all shots,0,0.38997
+validation,"Matching, estimated, every link",30000,0,all shots,5,0.36844
+validation,"Matching, estimated, every link",30000,0,all shots,10,0.39632
+validation,"Matching, estimated, every link",30000,0,all shots,15,0.41849
+validation,"Matching, estimated, every link",30000,0,all shots,20,0.32179
+validation,"Matching, estimated, every link",30000,1,all shots,0,0.38497
+validation,"Matching, estimated, every link",30000,1,all shots,5,0.37862
+validation,"Matching, estimated, every link",30000,1,all shots,10,0.39682
+validation,"Matching, estimated, every link",30000,1,all shots,15,0.42525
+validation,"Matching, estimated, every link",30000,1,all shots,20,0.32605
+validation,"Matching, estimated, every link",30000,2,all shots,0,0.39019
+validation,"Matching, estimated, every link",30000,2,all shots,5,0.37421
+validation,"Matching, estimated, every link",30000,2,all shots,10,0.39386
+validation,"Matching, estimated, every link",30000,2,all shots,15,0.42929
+validation,"Matching, estimated, every link",30000,2,all shots,20,0.33073
+validation,"Matching, estimated, every link",100000,0,all shots,0,0.39228
+validation,"Matching, estimated, every link",100000,0,all shots,5,0.35648
+validation,"Matching, estimated, every link",100000,0,all shots,10,0.40029
+validation,"Matching, estimated, every link",100000,0,all shots,15,0.44007
+validation,"Matching, estimated, every link",100000,0,all shots,20,0.33498
+validation,"Matching, estimated, every link",100000,1,all shots,0,0.38832
+validation,"Matching, estimated, every link",100000,1,all shots,5,0.35597
+validation,"Matching, estimated, every link",100000,1,all shots,10,0.39772
+validation,"Matching, estimated, every link",100000,1,all shots,15,0.44117
+validation,"Matching, estimated, every link",100000,1,all shots,20,0.33293
+validation,"Matching, estimated, every link",100000,2,all shots,0,0.39105
+validation,"Matching, estimated, every link",100000,2,all shots,5,0.35882
+validation,"Matching, estimated, every link",100000,2,all shots,10,0.40069
+validation,"Matching, estimated, every link",100000,2,all shots,15,0.44138
+validation,"Matching, estimated, every link",100000,2,all shots,20,0.3367
+validation,"Matching, estimated, every link",300000,0,all shots,0,0.40039
+validation,"Matching, estimated, every link",300000,0,all shots,5,0.36315
+validation,"Matching, estimated, every link",300000,0,all shots,10,0.40608
+validation,"Matching, estimated, every link",300000,0,all shots,15,0.42367
+validation,"Matching, estimated, every link",300000,0,all shots,20,0.33995
+validation,"Matching, estimated, every link",300000,0,bursts left out,0,0.40159
+validation,"Matching, estimated, every link",300000,0,bursts left out,5,0.3653
+validation,"Matching, estimated, every link",300000,0,bursts left out,10,0.40525
+validation,"Matching, estimated, every link",300000,0,bursts left out,15,0.42993
+validation,"Matching, estimated, every link",300000,0,bursts left out,20,0.33796
+validation,CNN+GRU,1000,0,all shots,0,0.45608
+validation,CNN+GRU,1000,0,all shots,5,0.4256
+validation,CNN+GRU,1000,0,all shots,10,0.48162
+validation,CNN+GRU,1000,0,all shots,15,0.48122
+validation,CNN+GRU,1000,0,all shots,20,0.44104
+validation,CNN+GRU,1000,1,all shots,0,0.44854
+validation,CNN+GRU,1000,1,all shots,5,0.42295
+validation,CNN+GRU,1000,1,all shots,10,0.48329
+validation,CNN+GRU,1000,1,all shots,15,0.47765
+validation,CNN+GRU,1000,1,all shots,20,0.46692
+validation,CNN+GRU,1000,2,all shots,0,0.48477
+validation,CNN+GRU,1000,2,all shots,5,0.36385
+validation,CNN+GRU,1000,2,all shots,10,0.48297
+validation,CNN+GRU,1000,2,all shots,15,0.46999
+validation,CNN+GRU,1000,2,all shots,20,0.43976
+validation,CNN+GRU,3000,0,all shots,0,0.44854
+validation,CNN+GRU,3000,0,all shots,5,0.31933
+validation,CNN+GRU,3000,0,all shots,10,0.48481
+validation,CNN+GRU,3000,0,all shots,15,0.46549
+validation,CNN+GRU,3000,0,all shots,20,0.33999
+validation,CNN+GRU,3000,1,all shots,0,0.45502
+validation,CNN+GRU,3000,1,all shots,5,0.29771
+validation,CNN+GRU,3000,1,all shots,10,0.49281
+validation,CNN+GRU,3000,1,all shots,15,0.46655
+validation,CNN+GRU,3000,1,all shots,20,0.35368
+validation,CNN+GRU,3000,2,all shots,0,0.49228
+validation,CNN+GRU,3000,2,all shots,5,0.25622
+validation,CNN+GRU,3000,2,all shots,10,0.48813
+validation,CNN+GRU,3000,2,all shots,15,0.4603
+validation,CNN+GRU,3000,2,all shots,20,0.36366
+validation,CNN+GRU,10000,0,all shots,0,0.38156
+validation,CNN+GRU,10000,0,all shots,5,0.17226
+validation,CNN+GRU,10000,0,all shots,10,0.48297
+validation,CNN+GRU,10000,0,all shots,15,0.17883
+validation,CNN+GRU,10000,0,all shots,20,0.21471
+validation,CNN+GRU,10000,1,all shots,0,0.33629
+validation,CNN+GRU,10000,1,all shots,5,0.14046
+validation,CNN+GRU,10000,1,all shots,10,0.29638
+validation,CNN+GRU,10000,1,all shots,15,0.18257
+validation,CNN+GRU,10000,1,all shots,20,0.15747
+validation,CNN+GRU,10000,2,all shots,0,0.35049
+validation,CNN+GRU,10000,2,all shots,5,0.13441
+validation,CNN+GRU,10000,2,all shots,10,0.4848
+validation,CNN+GRU,10000,2,all shots,15,0.28501
+validation,CNN+GRU,10000,2,all shots,20,0.19218
+validation,CNN+GRU,30000,0,all shots,0,0.26337
+validation,CNN+GRU,30000,0,all shots,5,0.08835
+validation,CNN+GRU,30000,0,all shots,10,0.21663
+validation,CNN+GRU,30000,0,all shots,15,0.13119
+validation,CNN+GRU,30000,0,all shots,20,0.15298
+validation,CNN+GRU,30000,1,all shots,0,0.22843
+validation,CNN+GRU,30000,1,all shots,5,0.09823
+validation,CNN+GRU,30000,1,all shots,10,0.20888
+validation,CNN+GRU,30000,1,all shots,15,0.12139
+validation,CNN+GRU,30000,1,all shots,20,0.13384
+validation,CNN+GRU,30000,2,all shots,0,0.24481
+validation,CNN+GRU,30000,2,all shots,5,0.094
+validation,CNN+GRU,30000,2,all shots,10,0.19185
+validation,CNN+GRU,30000,2,all shots,15,0.13357
+validation,CNN+GRU,30000,2,all shots,20,0.1377
+validation,CNN+GRU,100000,0,all shots,0,0.15731
+validation,CNN+GRU,100000,0,all shots,5,0.07621
+validation,CNN+GRU,100000,0,all shots,10,0.15402
+validation,CNN+GRU,100000,0,all shots,15,0.10746
+validation,CNN+GRU,100000,0,all shots,20,0.08548
+validation,CNN+GRU,100000,1,all shots,0,0.15871
+validation,CNN+GRU,100000,1,all shots,5,0.07894
+validation,CNN+GRU,100000,1,all shots,10,0.15903
+validation,CNN+GRU,100000,1,all shots,15,0.1066
+validation,CNN+GRU,100000,1,all shots,20,0.08401
+validation,CNN+GRU,100000,2,all shots,0,0.1641
+validation,CNN+GRU,100000,2,all shots,5,0.07849
+validation,CNN+GRU,100000,2,all shots,10,0.15252
+validation,CNN+GRU,100000,2,all shots,15,0.10667
+validation,CNN+GRU,100000,2,all shots,20,0.08718
+validation,CNN+GRU,300000,0,all shots,0,0.14182
+validation,CNN+GRU,300000,0,all shots,5,0.06922
+validation,CNN+GRU,300000,0,all shots,10,0.13837
+validation,CNN+GRU,300000,0,all shots,15,0.09239
+validation,CNN+GRU,300000,0,all shots,20,0.07539
+validation,CNN+GRU,300000,0,bursts left out,0,0.14255
+validation,CNN+GRU,300000,0,bursts left out,5,0.0684
+validation,CNN+GRU,300000,0,bursts left out,10,0.13964
+validation,CNN+GRU,300000,0,bursts left out,15,0.09378
+validation,CNN+GRU,300000,0,bursts left out,20,0.0774
+validation,"Matching, Google's weights",0,0,all shots,0,0.15293
+validation,"Matching, Google's weights",0,0,all shots,5,0.07993
+validation,"Matching, Google's weights",0,0,all shots,10,0.13089
+validation,"Matching, Google's weights",0,0,all shots,15,0.09082
+validation,"Matching, Google's weights",0,0,all shots,20,0.07624
+test,"Matching, equal weights",0,0,all shots,0,0.16923
+test,"Matching, equal weights",0,0,all shots,5,0.07891
+test,"Matching, equal weights",0,0,all shots,10,0.15093
+test,"Matching, equal weights",0,0,all shots,15,0.10729
+test,"Matching, equal weights",0,0,all shots,20,0.08875
+test,"Matching, estimated weights",1000,0,all shots,0,0.17014
+test,"Matching, estimated weights",1000,0,all shots,5,0.08324
+test,"Matching, estimated weights",1000,0,all shots,10,0.14482
+test,"Matching, estimated weights",1000,0,all shots,15,0.10144
+test,"Matching, estimated weights",1000,0,all shots,20,0.08101
+test,"Matching, estimated weights",1000,1,all shots,0,0.17592
+test,"Matching, estimated weights",1000,1,all shots,5,0.0822
+test,"Matching, estimated weights",1000,1,all shots,10,0.14652
+test,"Matching, estimated weights",1000,1,all shots,15,0.10615
+test,"Matching, estimated weights",1000,1,all shots,20,0.07963
+test,"Matching, estimated weights",1000,2,all shots,0,0.17139
+test,"Matching, estimated weights",1000,2,all shots,5,0.08388
+test,"Matching, estimated weights",1000,2,all shots,10,0.14497
+test,"Matching, estimated weights",1000,2,all shots,15,0.10411
+test,"Matching, estimated weights",1000,2,all shots,20,0.0814
+test,"Matching, estimated weights",3000,0,all shots,0,0.15758
+test,"Matching, estimated weights",3000,0,all shots,5,0.0788
+test,"Matching, estimated weights",3000,0,all shots,10,0.14165
+test,"Matching, estimated weights",3000,0,all shots,15,0.09709
+test,"Matching, estimated weights",3000,0,all shots,20,0.07672
+test,"Matching, estimated weights",3000,1,all shots,0,0.16191
+test,"Matching, estimated weights",3000,1,all shots,5,0.07809
+test,"Matching, estimated weights",3000,1,all shots,10,0.14262
+test,"Matching, estimated weights",3000,1,all shots,15,0.09889
+test,"Matching, estimated weights",3000,1,all shots,20,0.07656
+test,"Matching, estimated weights",3000,2,all shots,0,0.15938
+test,"Matching, estimated weights",3000,2,all shots,5,0.07776
+test,"Matching, estimated weights",3000,2,all shots,10,0.14138
+test,"Matching, estimated weights",3000,2,all shots,15,0.09782
+test,"Matching, estimated weights",3000,2,all shots,20,0.07717
+test,"Matching, estimated weights",10000,0,all shots,0,0.14949
+test,"Matching, estimated weights",10000,0,all shots,5,0.07205
+test,"Matching, estimated weights",10000,0,all shots,10,0.13763
+test,"Matching, estimated weights",10000,0,all shots,15,0.09411
+test,"Matching, estimated weights",10000,0,all shots,20,0.07377
+test,"Matching, estimated weights",10000,1,all shots,0,0.15036
+test,"Matching, estimated weights",10000,1,all shots,5,0.07201
+test,"Matching, estimated weights",10000,1,all shots,10,0.13681
+test,"Matching, estimated weights",10000,1,all shots,15,0.09458
+test,"Matching, estimated weights",10000,1,all shots,20,0.07387
+test,"Matching, estimated weights",10000,2,all shots,0,0.1493
+test,"Matching, estimated weights",10000,2,all shots,5,0.07279
+test,"Matching, estimated weights",10000,2,all shots,10,0.13695
+test,"Matching, estimated weights",10000,2,all shots,15,0.09373
+test,"Matching, estimated weights",10000,2,all shots,20,0.07434
+test,"Matching, estimated weights",30000,0,all shots,0,0.14831
+test,"Matching, estimated weights",30000,0,all shots,5,0.07108
+test,"Matching, estimated weights",30000,0,all shots,10,0.13299
+test,"Matching, estimated weights",30000,0,all shots,15,0.09223
+test,"Matching, estimated weights",30000,0,all shots,20,0.07254
+test,"Matching, estimated weights",30000,1,all shots,0,0.14879
+test,"Matching, estimated weights",30000,1,all shots,5,0.07111
+test,"Matching, estimated weights",30000,1,all shots,10,0.13271
+test,"Matching, estimated weights",30000,1,all shots,15,0.09237
+test,"Matching, estimated weights",30000,1,all shots,20,0.07219
+test,"Matching, estimated weights",30000,2,all shots,0,0.14869
+test,"Matching, estimated weights",30000,2,all shots,5,0.07121
+test,"Matching, estimated weights",30000,2,all shots,10,0.13316
+test,"Matching, estimated weights",30000,2,all shots,15,0.09177
+test,"Matching, estimated weights",30000,2,all shots,20,0.07236
+test,"Matching, estimated weights",100000,0,all shots,0,0.14802
+test,"Matching, estimated weights",100000,0,all shots,5,0.07088
+test,"Matching, estimated weights",100000,0,all shots,10,0.13118
+test,"Matching, estimated weights",100000,0,all shots,15,0.09175
+test,"Matching, estimated weights",100000,0,all shots,20,0.07198
+test,"Matching, estimated weights",100000,1,all shots,0,0.14833
+test,"Matching, estimated weights",100000,1,all shots,5,0.07086
+test,"Matching, estimated weights",100000,1,all shots,10,0.13101
+test,"Matching, estimated weights",100000,1,all shots,15,0.09156
+test,"Matching, estimated weights",100000,1,all shots,20,0.07196
+test,"Matching, estimated weights",100000,2,all shots,0,0.14872
+test,"Matching, estimated weights",100000,2,all shots,5,0.07072
+test,"Matching, estimated weights",100000,2,all shots,10,0.13119
+test,"Matching, estimated weights",100000,2,all shots,15,0.09132
+test,"Matching, estimated weights",100000,2,all shots,20,0.07193
+test,"Matching, estimated weights",300000,0,all shots,0,0.14855
+test,"Matching, estimated weights",300000,0,all shots,5,0.07089
+test,"Matching, estimated weights",300000,0,all shots,10,0.13131
+test,"Matching, estimated weights",300000,0,all shots,15,0.09125
+test,"Matching, estimated weights",300000,0,all shots,20,0.07194
+test,"Matching, estimated weights",300000,0,bursts left out,0,0.14846
+test,"Matching, estimated weights",300000,0,bursts left out,5,0.07083
+test,"Matching, estimated weights",300000,0,bursts left out,10,0.13133
+test,"Matching, estimated weights",300000,0,bursts left out,15,0.09126
+test,"Matching, estimated weights",300000,0,bursts left out,20,0.07194
+test,"Matching, estimated, no outer-qubit fix",1000,0,all shots,0,0.21855
+test,"Matching, estimated, no outer-qubit fix",1000,0,all shots,5,0.15448
+test,"Matching, estimated, no outer-qubit fix",1000,0,all shots,10,0.17194
+test,"Matching, estimated, no outer-qubit fix",1000,0,all shots,15,0.11532
+test,"Matching, estimated, no outer-qubit fix",1000,0,all shots,20,0.0885
+test,"Matching, estimated, no outer-qubit fix",1000,1,all shots,0,0.19632
+test,"Matching, estimated, no outer-qubit fix",1000,1,all shots,5,0.14975
+test,"Matching, estimated, no outer-qubit fix",1000,1,all shots,10,0.17583
+test,"Matching, estimated, no outer-qubit fix",1000,1,all shots,15,0.11522
+test,"Matching, estimated, no outer-qubit fix",1000,1,all shots,20,0.11046
+test,"Matching, estimated, no outer-qubit fix",1000,2,all shots,0,0.21952
+test,"Matching, estimated, no outer-qubit fix",1000,2,all shots,5,0.15709
+test,"Matching, estimated, no outer-qubit fix",1000,2,all shots,10,0.17932
+test,"Matching, estimated, no outer-qubit fix",1000,2,all shots,15,0.11384
+test,"Matching, estimated, no outer-qubit fix",1000,2,all shots,20,0.10566
+test,"Matching, estimated, no outer-qubit fix",3000,0,all shots,0,0.26611
+test,"Matching, estimated, no outer-qubit fix",3000,0,all shots,5,0.20551
+test,"Matching, estimated, no outer-qubit fix",3000,0,all shots,10,0.19027
+test,"Matching, estimated, no outer-qubit fix",3000,0,all shots,15,0.115
+test,"Matching, estimated, no outer-qubit fix",3000,0,all shots,20,0.10282
+test,"Matching, estimated, no outer-qubit fix",3000,1,all shots,0,0.26414
+test,"Matching, estimated, no outer-qubit fix",3000,1,all shots,5,0.2052
+test,"Matching, estimated, no outer-qubit fix",3000,1,all shots,10,0.19125
+test,"Matching, estimated, no outer-qubit fix",3000,1,all shots,15,0.11484
+test,"Matching, estimated, no outer-qubit fix",3000,1,all shots,20,0.12625
+test,"Matching, estimated, no outer-qubit fix",3000,2,all shots,0,0.2578
+test,"Matching, estimated, no outer-qubit fix",3000,2,all shots,5,0.19992
+test,"Matching, estimated, no outer-qubit fix",3000,2,all shots,10,0.19852
+test,"Matching, estimated, no outer-qubit fix",3000,2,all shots,15,0.11624
+test,"Matching, estimated, no outer-qubit fix",3000,2,all shots,20,0.12372
+test,"Matching, estimated, no outer-qubit fix",10000,0,all shots,0,0.2901
+test,"Matching, estimated, no outer-qubit fix",10000,0,all shots,5,0.23482
+test,"Matching, estimated, no outer-qubit fix",10000,0,all shots,10,0.225
+test,"Matching, estimated, no outer-qubit fix",10000,0,all shots,15,0.13117
+test,"Matching, estimated, no outer-qubit fix",10000,0,all shots,20,0.1843
+test,"Matching, estimated, no outer-qubit fix",10000,1,all shots,0,0.29177
+test,"Matching, estimated, no outer-qubit fix",10000,1,all shots,5,0.23596
+test,"Matching, estimated, no outer-qubit fix",10000,1,all shots,10,0.23425
+test,"Matching, estimated, no outer-qubit fix",10000,1,all shots,15,0.11405
+test,"Matching, estimated, no outer-qubit fix",10000,1,all shots,20,0.17503
+test,"Matching, estimated, no outer-qubit fix",10000,2,all shots,0,0.28656
+test,"Matching, estimated, no outer-qubit fix",10000,2,all shots,5,0.2333
+test,"Matching, estimated, no outer-qubit fix",10000,2,all shots,10,0.25203
+test,"Matching, estimated, no outer-qubit fix",10000,2,all shots,15,0.11701
+test,"Matching, estimated, no outer-qubit fix",10000,2,all shots,20,0.15832
+test,"Matching, estimated, no outer-qubit fix",30000,0,all shots,0,0.3077
+test,"Matching, estimated, no outer-qubit fix",30000,0,all shots,5,0.2553
+test,"Matching, estimated, no outer-qubit fix",30000,0,all shots,10,0.24131
+test,"Matching, estimated, no outer-qubit fix",30000,0,all shots,15,0.11451
+test,"Matching, estimated, no outer-qubit fix",30000,0,all shots,20,0.21702
+test,"Matching, estimated, no outer-qubit fix",30000,1,all shots,0,0.3049
+test,"Matching, estimated, no outer-qubit fix",30000,1,all shots,5,0.25635
+test,"Matching, estimated, no outer-qubit fix",30000,1,all shots,10,0.25205
+test,"Matching, estimated, no outer-qubit fix",30000,1,all shots,15,0.11315
+test,"Matching, estimated, no outer-qubit fix",30000,1,all shots,20,0.20182
+test,"Matching, estimated, no outer-qubit fix",30000,2,all shots,0,0.3155
+test,"Matching, estimated, no outer-qubit fix",30000,2,all shots,5,0.25567
+test,"Matching, estimated, no outer-qubit fix",30000,2,all shots,10,0.26353
+test,"Matching, estimated, no outer-qubit fix",30000,2,all shots,15,0.11516
+test,"Matching, estimated, no outer-qubit fix",30000,2,all shots,20,0.21315
+test,"Matching, estimated, no outer-qubit fix",100000,0,all shots,0,0.32922
+test,"Matching, estimated, no outer-qubit fix",100000,0,all shots,5,0.30532
+test,"Matching, estimated, no outer-qubit fix",100000,0,all shots,10,0.26566
+test,"Matching, estimated, no outer-qubit fix",100000,0,all shots,15,0.11565
+test,"Matching, estimated, no outer-qubit fix",100000,0,all shots,20,0.22521
+test,"Matching, estimated, no outer-qubit fix",100000,1,all shots,0,0.32568
+test,"Matching, estimated, no outer-qubit fix",100000,1,all shots,5,0.30531
+test,"Matching, estimated, no outer-qubit fix",100000,1,all shots,10,0.26778
+test,"Matching, estimated, no outer-qubit fix",100000,1,all shots,15,0.11414
+test,"Matching, estimated, no outer-qubit fix",100000,1,all shots,20,0.23962
+test,"Matching, estimated, no outer-qubit fix",100000,2,all shots,0,0.33148
+test,"Matching, estimated, no outer-qubit fix",100000,2,all shots,5,0.30239
+test,"Matching, estimated, no outer-qubit fix",100000,2,all shots,10,0.25402
+test,"Matching, estimated, no outer-qubit fix",100000,2,all shots,15,0.11434
+test,"Matching, estimated, no outer-qubit fix",100000,2,all shots,20,0.22271
+test,"Matching, estimated, no outer-qubit fix",300000,0,all shots,0,0.34319
+test,"Matching, estimated, no outer-qubit fix",300000,0,all shots,5,0.32602
+test,"Matching, estimated, no outer-qubit fix",300000,0,all shots,10,0.24569
+test,"Matching, estimated, no outer-qubit fix",300000,0,all shots,15,0.1144
+test,"Matching, estimated, no outer-qubit fix",300000,0,all shots,20,0.26105
+test,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,0,0.3428
+test,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,5,0.32543
+test,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,10,0.24246
+test,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,15,0.11395
+test,"Matching, estimated, no outer-qubit fix",300000,0,bursts left out,20,0.25971
+test,"Matching, estimated, every link",1000,0,all shots,0,0.40185
+test,"Matching, estimated, every link",1000,0,all shots,5,0.31501
+test,"Matching, estimated, every link",1000,0,all shots,10,0.3226
+test,"Matching, estimated, every link",1000,0,all shots,15,0.23541
+test,"Matching, estimated, every link",1000,0,all shots,20,0.19305
+test,"Matching, estimated, every link",1000,1,all shots,0,0.40017
+test,"Matching, estimated, every link",1000,1,all shots,5,0.31423
+test,"Matching, estimated, every link",1000,1,all shots,10,0.35252
+test,"Matching, estimated, every link",1000,1,all shots,15,0.23002
+test,"Matching, estimated, every link",1000,1,all shots,20,0.26205
+test,"Matching, estimated, every link",1000,2,all shots,0,0.39834
+test,"Matching, estimated, every link",1000,2,all shots,5,0.31855
+test,"Matching, estimated, every link",1000,2,all shots,10,0.34894
+test,"Matching, estimated, every link",1000,2,all shots,15,0.19275
+test,"Matching, estimated, every link",1000,2,all shots,20,0.21858
+test,"Matching, estimated, every link",3000,0,all shots,0,0.40911
+test,"Matching, estimated, every link",3000,0,all shots,5,0.36501
+test,"Matching, estimated, every link",3000,0,all shots,10,0.37318
+test,"Matching, estimated, every link",3000,0,all shots,15,0.2724
+test,"Matching, estimated, every link",3000,0,all shots,20,0.2522
+test,"Matching, estimated, every link",3000,1,all shots,0,0.42015
+test,"Matching, estimated, every link",3000,1,all shots,5,0.36172
+test,"Matching, estimated, every link",3000,1,all shots,10,0.37535
+test,"Matching, estimated, every link",3000,1,all shots,15,0.23523
+test,"Matching, estimated, every link",3000,1,all shots,20,0.25302
+test,"Matching, estimated, every link",3000,2,all shots,0,0.40517
+test,"Matching, estimated, every link",3000,2,all shots,5,0.35332
+test,"Matching, estimated, every link",3000,2,all shots,10,0.37773
+test,"Matching, estimated, every link",3000,2,all shots,15,0.23219
+test,"Matching, estimated, every link",3000,2,all shots,20,0.26007
+test,"Matching, estimated, every link",10000,0,all shots,0,0.40705
+test,"Matching, estimated, every link",10000,0,all shots,5,0.37762
+test,"Matching, estimated, every link",10000,0,all shots,10,0.39317
+test,"Matching, estimated, every link",10000,0,all shots,15,0.37439
+test,"Matching, estimated, every link",10000,0,all shots,20,0.317
+test,"Matching, estimated, every link",10000,1,all shots,0,0.40275
+test,"Matching, estimated, every link",10000,1,all shots,5,0.38436
+test,"Matching, estimated, every link",10000,1,all shots,10,0.39851
+test,"Matching, estimated, every link",10000,1,all shots,15,0.38786
+test,"Matching, estimated, every link",10000,1,all shots,20,0.32578
+test,"Matching, estimated, every link",10000,2,all shots,0,0.40779
+test,"Matching, estimated, every link",10000,2,all shots,5,0.38303
+test,"Matching, estimated, every link",10000,2,all shots,10,0.38738
+test,"Matching, estimated, every link",10000,2,all shots,15,0.35486
+test,"Matching, estimated, every link",10000,2,all shots,20,0.31959
+test,"Matching, estimated, every link",30000,0,all shots,0,0.39957
+test,"Matching, estimated, every link",30000,0,all shots,5,0.36549
+test,"Matching, estimated, every link",30000,0,all shots,10,0.39785
+test,"Matching, estimated, every link",30000,0,all shots,15,0.41337
+test,"Matching, estimated, every link",30000,0,all shots,20,0.32558
+test,"Matching, estimated, every link",30000,1,all shots,0,0.39434
+test,"Matching, estimated, every link",30000,1,all shots,5,0.376
+test,"Matching, estimated, every link",30000,1,all shots,10,0.39567
+test,"Matching, estimated, every link",30000,1,all shots,15,0.42078
+test,"Matching, estimated, every link",30000,1,all shots,20,0.32943
+test,"Matching, estimated, every link",30000,2,all shots,0,0.39893
+test,"Matching, estimated, every link",30000,2,all shots,5,0.3702
+test,"Matching, estimated, every link",30000,2,all shots,10,0.39514
+test,"Matching, estimated, every link",30000,2,all shots,15,0.42487
+test,"Matching, estimated, every link",30000,2,all shots,20,0.33423
+test,"Matching, estimated, every link",100000,0,all shots,0,0.40262
+test,"Matching, estimated, every link",100000,0,all shots,5,0.35388
+test,"Matching, estimated, every link",100000,0,all shots,10,0.40091
+test,"Matching, estimated, every link",100000,0,all shots,15,0.43614
+test,"Matching, estimated, every link",100000,0,all shots,20,0.3416
+test,"Matching, estimated, every link",100000,1,all shots,0,0.3966
+test,"Matching, estimated, every link",100000,1,all shots,5,0.35306
+test,"Matching, estimated, every link",100000,1,all shots,10,0.39932
+test,"Matching, estimated, every link",100000,1,all shots,15,0.43412
+test,"Matching, estimated, every link",100000,1,all shots,20,0.33838
+test,"Matching, estimated, every link",100000,2,all shots,0,0.39963
+test,"Matching, estimated, every link",100000,2,all shots,5,0.35655
+test,"Matching, estimated, every link",100000,2,all shots,10,0.40145
+test,"Matching, estimated, every link",100000,2,all shots,15,0.43682
+test,"Matching, estimated, every link",100000,2,all shots,20,0.34287
+test,"Matching, estimated, every link",300000,0,all shots,0,0.40924
+test,"Matching, estimated, every link",300000,0,all shots,5,0.35969
+test,"Matching, estimated, every link",300000,0,all shots,10,0.40761
+test,"Matching, estimated, every link",300000,0,all shots,15,0.41602
+test,"Matching, estimated, every link",300000,0,all shots,20,0.34403
+test,"Matching, estimated, every link",300000,0,bursts left out,0,0.41041
+test,"Matching, estimated, every link",300000,0,bursts left out,5,0.36182
+test,"Matching, estimated, every link",300000,0,bursts left out,10,0.4069
+test,"Matching, estimated, every link",300000,0,bursts left out,15,0.42318
+test,"Matching, estimated, every link",300000,0,bursts left out,20,0.34242
+test,CNN+GRU,1000,0,all shots,0,0.46674
+test,CNN+GRU,1000,0,all shots,5,0.43029
+test,CNN+GRU,1000,0,all shots,10,0.48022
+test,CNN+GRU,1000,0,all shots,15,0.47932
+test,CNN+GRU,1000,0,all shots,20,0.443
+test,CNN+GRU,1000,1,all shots,0,0.45743
+test,CNN+GRU,1000,1,all shots,5,0.4192
+test,CNN+GRU,1000,1,all shots,10,0.48318
+test,CNN+GRU,1000,1,all shots,15,0.47443
+test,CNN+GRU,1000,1,all shots,20,0.46648
+test,CNN+GRU,1000,2,all shots,0,0.48574
+test,CNN+GRU,1000,2,all shots,5,0.36113
+test,CNN+GRU,1000,2,all shots,10,0.4831
+test,CNN+GRU,1000,2,all shots,15,0.46872
+test,CNN+GRU,1000,2,all shots,20,0.43998
+test,CNN+GRU,3000,0,all shots,0,0.45743
+test,CNN+GRU,3000,0,all shots,5,0.31546
+test,CNN+GRU,3000,0,all shots,10,0.48599
+test,CNN+GRU,3000,0,all shots,15,0.46541
+test,CNN+GRU,3000,0,all shots,20,0.3451
+test,CNN+GRU,3000,1,all shots,0,0.45927
+test,CNN+GRU,3000,1,all shots,5,0.29609
+test,CNN+GRU,3000,1,all shots,10,0.4946
+test,CNN+GRU,3000,1,all shots,15,0.46493
+test,CNN+GRU,3000,1,all shots,20,0.35785
+test,CNN+GRU,3000,2,all shots,0,0.48516
+test,CNN+GRU,3000,2,all shots,5,0.25176
+test,CNN+GRU,3000,2,all shots,10,0.48631
+test,CNN+GRU,3000,2,all shots,15,0.46091
+test,CNN+GRU,3000,2,all shots,20,0.3657
+test,CNN+GRU,10000,0,all shots,0,0.385
+test,CNN+GRU,10000,0,all shots,5,0.16659
+test,CNN+GRU,10000,0,all shots,10,0.4831
+test,CNN+GRU,10000,0,all shots,15,0.18032
+test,CNN+GRU,10000,0,all shots,20,0.2128
+test,CNN+GRU,10000,1,all shots,0,0.34001
+test,CNN+GRU,10000,1,all shots,5,0.13707
+test,CNN+GRU,10000,1,all shots,10,0.29956
+test,CNN+GRU,10000,1,all shots,15,0.18506
+test,CNN+GRU,10000,1,all shots,20,0.1592
+test,CNN+GRU,10000,2,all shots,0,0.35119
+test,CNN+GRU,10000,2,all shots,5,0.13007
+test,CNN+GRU,10000,2,all shots,10,0.47841
+test,CNN+GRU,10000,2,all shots,15,0.28667
+test,CNN+GRU,10000,2,all shots,20,0.19437
+test,CNN+GRU,30000,0,all shots,0,0.27036
+test,CNN+GRU,30000,0,all shots,5,0.08426
+test,CNN+GRU,30000,0,all shots,10,0.21701
+test,CNN+GRU,30000,0,all shots,15,0.13544
+test,CNN+GRU,30000,0,all shots,20,0.15435
+test,CNN+GRU,30000,1,all shots,0,0.23374
+test,CNN+GRU,30000,1,all shots,5,0.09218
+test,CNN+GRU,30000,1,all shots,10,0.20931
+test,CNN+GRU,30000,1,all shots,15,0.12322
+test,CNN+GRU,30000,1,all shots,20,0.13553
+test,CNN+GRU,30000,2,all shots,0,0.25019
+test,CNN+GRU,30000,2,all shots,5,0.0877
+test,CNN+GRU,30000,2,all shots,10,0.19563
+test,CNN+GRU,30000,2,all shots,15,0.13601
+test,CNN+GRU,30000,2,all shots,20,0.13917
+test,CNN+GRU,100000,0,all shots,0,0.1588
+test,CNN+GRU,100000,0,all shots,5,0.07067
+test,CNN+GRU,100000,0,all shots,10,0.15418
+test,CNN+GRU,100000,0,all shots,15,0.10969
+test,CNN+GRU,100000,0,all shots,20,0.0858
+test,CNN+GRU,100000,1,all shots,0,0.16215
+test,CNN+GRU,100000,1,all shots,5,0.07331
+test,CNN+GRU,100000,1,all shots,10,0.16019
+test,CNN+GRU,100000,1,all shots,15,0.10923
+test,CNN+GRU,100000,1,all shots,20,0.08548
+test,CNN+GRU,100000,2,all shots,0,0.16572
+test,CNN+GRU,100000,2,all shots,5,0.07453
+test,CNN+GRU,100000,2,all shots,10,0.15303
+test,CNN+GRU,100000,2,all shots,15,0.10562
+test,CNN+GRU,100000,2,all shots,20,0.08828
+test,CNN+GRU,300000,0,all shots,0,0.14167
+test,CNN+GRU,300000,0,all shots,5,0.06382
+test,CNN+GRU,300000,0,all shots,10,0.13791
+test,CNN+GRU,300000,0,all shots,15,0.09308
+test,CNN+GRU,300000,0,all shots,20,0.07536
+test,CNN+GRU,300000,0,bursts left out,0,0.14259
+test,CNN+GRU,300000,0,bursts left out,5,0.0636
+test,CNN+GRU,300000,0,bursts left out,10,0.13924
+test,CNN+GRU,300000,0,bursts left out,15,0.09336
+test,CNN+GRU,300000,0,bursts left out,20,0.07861
+test,"Matching, Google's weights",0,0,all shots,0,0.15598
+test,"Matching, Google's weights",0,0,all shots,5,0.07247
+test,"Matching, Google's weights",0,0,all shots,10,0.13296
+test,"Matching, Google's weights",0,0,all shots,15,0.09317
+test,"Matching, Google's weights",0,0,all shots,20,0.07669

@@ -1,0 +1,21 @@
+{
+ "network": {
+  "channels": 64,
+  "hidden": 128,
+  "lr": 0.001
+ },
+ "matching_version": "Matching, estimated weights",
+ "validation_error_of_each_version": {
+  "Matching, estimated weights": 0.10295200000000002,
+  "Matching, estimated, no outer-qubit fix": 0.257182,
+  "Matching, estimated, every link": 0.386648
+ },
+ "test_shots": 100000,
+ "windows": [
+  0,
+  5,
+  10,
+  15,
+  20
+ ]
+}

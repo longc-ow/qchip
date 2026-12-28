@@ -1,7 +1,7 @@
 # Real hardware data: plan (draft, edit freely)
 
 **Status:** steps 1 to 4 are done, and the predictions were committed (`48c69bb`) before any
-decoder ran. Stage B is running. The test shots have not been opened.
+decoder ran. Stage B is done and the test shots have been opened. Stage C is next.
 
 ## The question
 
@@ -212,6 +212,49 @@ drafted from the discussion.
    - **Prediction: don't know.** The second window has the strongest memory effect, which
      should favour the network, but it is also the quietest, so there is less to gain.
 
+## Stage B results
+
+100,000 test shots, opened once. Average error over the five windows; the network's rows are
+the average of 3 training seeds, except at 300,000 shots (1 seed).
+
+| Training shots | Matching, estimated weights | CNN+GRU |
+|---|---|---|
+| 1,000 | 11.7% | 45.6% |
+| 10,000 | 10.6% | 26.6% |
+| 100,000 | 10.3% | 11.7% |
+| 300,000 | 10.28% | 10.24% |
+
+For reference, equal weights get 11.9% wrong and Google's weights 10.6%.
+
+![Decoding the real chip](results/hardware_decoding/decoding.png)
+
+**At 300,000 shots it is a tie**: the gap is 0.04 points, with a standard error of 0.04.
+Leaving the bursts out of training doesn't change that (0.07 points the other way, 1.9
+standard errors). With less data, matching is far ahead.
+
+**The tie hides a split.** Network minus matching, in points, at 300,000 shots:
+
+| Data qubits | 0-4 | 5-9 | 10-14 | 15-19 | 20-24 |
+|---|---|---|---|---|---|
+| Gap | **-0.69** | **-0.71** | **+0.66** | +0.18 | **+0.34** |
+| Standard error | 0.10 | 0.07 | 0.09 | 0.08 | 0.07 |
+
+Bold is past the 3-standard-error rule: two windows to the network, two to matching, one tie.
+**But this is one network per window.** The standard errors cover the luck of the test
+shots, not of training. At 100,000 shots, three seeds on the same window differ by up to 0.72
+points, as large as these gaps. More seeds are needed before calling a winner per window.
+
+| | Prediction | Outcome |
+|---|---|---|
+| 1 | Matching wins at 300,000 | **Wrong:** a tie. Right at 100,000 and below |
+| 2 | Estimated weights help a little (5-20%) | **Right:** 14% fewer errors, with the outer-qubit fix |
+| 3 | The network never catches up | **Wrong:** level at 300,000 shots, and no plateau yet |
+| 4 | Pretraining helps at both sizes | Stage C |
+| 5 | Don't know | They seem to disagree; needs more seeds |
+
+**Why would the network do better on some qubits?** Not shown yet. Data qubits 5-9 hold the two
+checks with the strongest memory, which fits, but nothing here proves the network uses it.
+
 ## Build order
 
 1. ~~Download and open the archive, read its README, confirm the format.~~ Done
@@ -220,7 +263,7 @@ drafted from the discussion.
    check against raw measurements, skipped if the data isn't there
 3. ~~Stage A plots.~~ Done. *Look at them together before predicting.*
 4. ~~Commit your predictions~~ Done
-5. Stage B (`scripts/hardware_study.py`), then Stage C
+5. ~~Stage B~~ Done (`scripts/hardware_study.py`). Then Stage C
 6. README section; the dataset stays out of git, with the source and licence credited
 
 **Cost.** Timed on this machine: about 12 seconds per epoch per 100,000 shots at this
