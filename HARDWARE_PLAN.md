@@ -258,8 +258,62 @@ average gap is more than 3 paired standard errors. Otherwise it is a tie. The te
 been seen by now, but nothing is being chosen with them: the settings and the matching
 version stay fixed, and all three networks count, whatever they show. All five windows passed.
 
-**Why would the network do better on some qubits?** Not shown yet. Data qubits 5-9 hold the two
-checks with the strongest memory, which fits, but nothing here proves the network uses it.
+## Why does the network win on data qubits 0-9?
+
+Written before looking at which shots either decoder gets wrong. Everything in the table is
+from training shots, without labels.
+
+| Data qubits | 0-4 | 5-9 | 10-14 | 15-19 | 20-24 |
+|---|---|---|---|---|---|
+| Already known: better decoder | network | network | matching | matching | matching |
+| Memory: extra chance of firing again 5-15 rounds later, in points | 3.4 | 4.6 | 1.2 | 1.1 | 1.3 |
+| Shots with a streak of 8 or more rounds | 6.9% | 10.5% | 4.6% | 3.5% | 3.2% |
+| The same in made-up shots with no memory | 0.3% | 0.2% | 0.2% | 0.04% | 0.04% |
+| Left outer qubit: flip rate matching assumes / measured | 5.3% / ? | 3.3% / 1.9% | 4.6% / 3.5% | 3.0% / 2.8% | 2.9% / 2.4% |
+| Right outer qubit: assumes / measured | 5.3% / 3.4% | 3.3% / 2.8% | 4.6% / 3.0% | 3.0% / 3.1% | 2.9% / ? |
+
+"Measured" uses the checks on both sides of the qubit, one of which is outside the group. The
+two ends of the whole code (?) have a check on one side only.
+
+**Two explanations fit:**
+- **Memory.** The two groups the network wins have about three times the memory of the others.
+  Matching treats every round as independent, so it can't use a long streak as a clue.
+- **Wrong weights.** The outer-qubit fix gives outer qubits an average rate, and that average is
+  too high in the same two groups. The network may just be avoiding our mistake. Against this:
+  the rate is also well off at 10-14, where matching wins.
+
+**The tests,** on the 100,000 test shots, with the three networks per group already trained:
+1. **Where the wins come from.** Split shots by whether any check in the group fires 8 or more
+   rounds in a row. What share of the network's lead comes from those shots?
+2. **The same split where matching wins.** If memory is the reason, the network should gain on
+   streak shots in every group, even the three it loses.
+3. **Better weights.** Give matching the measured outer rates and score it again. This uses checks
+   outside the group, so it is a diagnosis, not a new rival.
+
+Streak shots also have more events, which makes them harder for both decoders. So 1 and 2 are
+repeated against shots without a streak but with the same number of events.
+
+**What counts:** a difference is real past 3 paired standard errors. For 1, more than half of the
+lead is "most", 20-50% is "some", less is "little" (streak shots are 7-10% of shots, so that much
+is expected by chance). For 3, the lead "survives" if at least half of it is left.
+
+**What this can't show:** that the network detects leakage, or that the pattern holds beyond these
+five groups.
+
+**Predictions.** The picks are the author's, made before any of this ran. The reasons were
+drafted from the discussion.
+
+1. **Do streak shots explain most, some or little of the lead on 0-9?**
+   - **Prediction: most.** A long streak is where matching's independence assumption fails
+     worst, so it is where a decoder without that assumption has the most to gain.
+2. **Does the network also do better on streak shots in the three groups it loses?**
+   - **Prediction: only some of them.** These groups have a third to a half as many streak shots
+     to learn from as 5-9 does, and they differ from each other, so it may not have learned the
+     pattern everywhere.
+3. **Does the lead survive once matching has the measured outer rates?**
+   - **Prediction: no, less than half is left.** The two causes work together: a streak at the
+     edge of a group is where an outer qubit priced too cheaply does the most damage, so fixing
+     the price should remove much of the network's advantage on those shots.
 
 ## Build order
 
