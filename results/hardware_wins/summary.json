@@ -1,0 +1,28 @@
+{
+ "shots": "test",
+ "streak_rounds": 8,
+ "lead": [
+  0.006835000000000004,
+  0.0005352850175114396
+ ],
+ "share_from_streaks": [
+  0.4715922945623016,
+  0.0375641993699468
+ ],
+ "lead_left": {
+  "measured, same round": [
+   1.5179224579370882,
+   0.08546211809372879
+  ],
+  "measured, with diagonals": [
+   1.1923920994879298,
+   0.0557971700082119
+  ]
+ },
+ "error_0_to_9": {
+  "assumed": 0.10971999999999998,
+  "measured, same round": 0.11326,
+  "measured, with diagonals": 0.111035
+ },
+ "judged_on": "measured, with diagonals"
+}

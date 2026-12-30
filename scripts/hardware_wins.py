@@ -17,6 +17,7 @@ be worked out again without decoding.
 
 Usage:  python scripts/hardware_wins.py --shots validation    # trial run
         python scripts/hardware_wins.py --shots test
+        python scripts/hardware_wins.py --shots made-up       # checks test 3's code
 """
 
 import argparse
@@ -36,9 +37,9 @@ from hardware_study import (                                                # no
     D, FULL, LAYERS, N_CHECKS, STARTS, VERSIONS, load_network, make_job, write_csv,
 )
 from qchip.dem import (                                                     # noqa: E402
-    Fault, WeightedMatchingDecoder, edge_probabilities, estimate_dem,
+    Fault, WeightedMatchingDecoder, edge_probabilities, estimate_dem, sample_dem,
 )
-from qchip.hardware import DEFAULT_FOLDER, SPLIT, load_run, window          # noqa: E402
+from qchip.hardware import DEFAULT_FOLDER, SPLIT, load_run, read_dem, window  # noqa: E402
 
 STREAK = 8
 MATCHING = "Matching, estimated weights"                # chosen earlier, on validation shots
@@ -106,6 +107,34 @@ def decode_window(start, which, data, models, cache, threads):
                               != y for s in SEEDS], axis=0)
     np.savez_compressed(os.path.join(cache, f"{which}_w{start}.npz"), **out)
     return start
+
+
+def check_on_made_up_shots(start, data, shots=100_000):
+    """Where every fault really is independent, measured outer rates should
+    help. Makes up shots of the whole chain from Google's weights and returns
+    {rates: (change in error against the assumed rates, standard error)}."""
+    layout = load_run(data, slice(0, 1)).layout
+    checks = len(layout.checks)
+    faults = []
+    for f in read_dem(os.path.join(data, "pij_from_odd_for_even.dem"), layout):
+        fired = [k % checks for k in f.detectors]
+        inside = [c for c in fired if start <= c < start + N_CHECKS]
+        first = inside == [start] and (start == 0 or start - 1 in fired)
+        faults.append(Fault(f.detectors, int(first), f.p))    # did the window's first qubit flip?
+
+    def made_up(seed):
+        events, labels = sample_dem(faults, shots, LAYERS * checks, seed)
+        events = events.reshape(shots, LAYERS, checks)
+        raw = np.bitwise_xor.accumulate(events[:, :, start:start + N_CHECKS], axis=1)
+        return events, raw.reshape(shots, -1), labels
+    events, x, _ = made_up(1)
+    dems = {ASSUMED: estimate_dem(x, LAYERS, N_CHECKS, **VERSIONS[MATCHING])}
+    for name, diagonals in ((SAME, False), (DIAGONAL, True)):
+        dems[name] = measured_dem(dems[ASSUMED], events, start, diagonals)
+    _, x, y = made_up(2)
+    wrong = {name: (WeightedMatchingDecoder(LAYERS, N_CHECKS, dem).predict_flip(x) != y)
+             .astype(float) for name, dem in dems.items()}
+    return {name: mean_se(wrong[name] - wrong[ASSUMED]) for name in (SAME, DIAGONAL)}
 
 
 # ------------------------------------------------------------- working it out
@@ -182,18 +211,26 @@ def analyse(cache, which):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--shots", choices=["validation", "test"], required=True)
+    parser.add_argument("--shots", choices=["validation", "test", "made-up"], required=True)
     home = os.path.join(os.path.expanduser("~"), "qchip-data")
     parser.add_argument("--data", default=DEFAULT_FOLDER)
     parser.add_argument("--models", default=os.path.join(home, "models"))
     parser.add_argument("--cache", default=os.path.join(home, "wins"))
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
-    out = args.out or (os.path.join("results", "hardware_wins") if args.shots == "test"
-                       else "results_wins_validation")
+    out = args.out or ("results_wins_validation" if args.shots == "validation"
+                       else os.path.join("results", "hardware_wins"))
     os.makedirs(args.cache, exist_ok=True)
     os.makedirs(out, exist_ok=True)
     t0 = time.time()
+    if args.shots == "made-up":
+        with ProcessPoolExecutor(len(STARTS)) as pool:
+            found = dict(zip(STARTS, pool.map(check_on_made_up_shots, STARTS,
+                                              [args.data] * len(STARTS))))
+        with open(os.path.join(out, "made_up.json"), "w") as f:
+            json.dump(found, f, indent=1)
+        print(json.dumps(found, indent=1))
+        return found
     best = None
     if args.shots == "test":                            # the version was picked before this
         errors = analyse(args.cache, "validation")[2]["error_0_to_9"]

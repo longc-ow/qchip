@@ -330,6 +330,47 @@ So the assumed rate is too high at qubits 4 and 5 but too low at 9. Test 3 score
 versions. Prediction 3 is judged on whichever gets fewer validation shots wrong over 0-9, which
 gives matching its best chance.
 
+### Results
+
+100,000 test shots per group. Gaps are network minus matching in points, so negative means the
+network is better. Standard errors are in brackets.
+
+| Data qubits | 0-4 | 5-9 | 10-14 | 15-19 | 20-24 |
+|---|---|---|---|---|---|
+| Shots with a streak | 7.1% | 10.5% | 4.6% | 3.6% | 3.3% |
+| Gap on streak shots | -3.70 (0.46) | -3.64 (0.31) | -0.85 (0.47) | -4.53 (0.62) | -3.50 (0.59) |
+| Gap on all other shots | -0.46 (0.09) | -0.33 (0.06) | +0.94 (0.07) | +0.48 (0.06) | +0.52 (0.06) |
+| Streak shots minus equally busy shots | -0.92 (0.58) | -1.83 (0.80) | -3.52 (0.84) | -5.15 (0.97) | -4.36 (0.89) |
+| Matching's error, assumed rates | 14.86% | 7.09% | 13.13% | 9.13% | 7.19% |
+| Change with measured rates | +0.13 (0.06) | +0.13 (0.03) | +0.01 (0.04) | +0.01 (0.04) | +0.03 (0.02) |
+
+| | Prediction | Outcome |
+|---|---|---|
+| 1 | Streak shots explain most of the lead on 0-9 | **Wrong, narrowly:** 47% (standard error 4), and "most" needed over 50%. By group: 38% and 56% |
+| 2 | The network does better on streak shots in only some of the groups it loses | **Right:** yes in 15-19 and 20-24, not proven in 10-14 (1.8 standard errors) |
+| 3 | Less than half the lead is left with measured rates | **Wrong:** the lead grew to 119% (standard error 6) of its size |
+
+**What this says:**
+- **The network is better on streaks.** They are 9% of the shots on 0-9 and 47% of the lead. In
+  15-19 and 20-24 it beats matching by about 4 points on them while losing on everything else.
+- **On 0-9, being busy explains much of that.** Against shots with equally many events, the
+  extra gain from streaks passes 3 standard errors in the three groups matching wins, but not
+  in 0-4 or 5-9.
+- **Our outer-qubit rates are not the reason.** More accurate ones make matching slightly worse
+  on 0-9. The code is not to blame: on made-up shots with independent faults, the same change
+  helps in 0-4, 5-9 and 10-14 and makes no clear difference in the other two. So something about
+  the real chip breaks the link between accurate rates and good decoding. We don't know what.
+- **Streaks don't settle who wins a group.** On ordinary shots the network wins in 0-9 and loses
+  in 10-24. With this cutoff, that is about four fifths of the difference between the two sets
+  of groups, and it is still unexplained.
+
+**The cutoff matters** (checked after seeing the results, so it doesn't change the scoring):
+counting streaks of 5 or more rounds gives 73% of the lead from 21% of the shots. Counting 10 or
+more gives 29% from 5%.
+
+Not tested: qubit 0's rate, which has no check on its other side. Files: `results/hardware_wins/`.
+Script: `scripts/hardware_wins.py`.
+
 ## Build order
 
 1. ~~Download and open the archive, read its README, confirm the format.~~ Done
