@@ -315,6 +315,21 @@ drafted from the discussion.
      edge of a group is where an outer qubit priced too cheaply does the most damage, so fixing
      the price should remove much of the network's advantage on those shots.
 
+**Correction, found on training shots after the predictions were committed but before any
+decoding.** The measured rates in the table are too low. They count flips that fire both checks
+in the same round, but a flip can also land between the two readings and fire one check a round
+later (a diagonal). Adding those gives the full rate:
+
+| Data qubit | 4 | 5 | 9 | 10 | 14 | 15 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|
+| Matching assumes | 5.3% | 3.3% | 3.3% | 4.6% | 4.6% | 3.0% | 3.0% | 2.9% |
+| Measured, same round only | 3.4% | 1.9% | 2.8% | 3.5% | 3.0% | 2.8% | 3.1% | 2.4% |
+| Measured, with diagonals | 4.1% | 2.5% | 3.7% | 5.7% | 4.3% | 3.8% | 4.1% | 3.2% |
+
+So the assumed rate is too high at qubits 4 and 5 but too low at 9. Test 3 scores both measured
+versions. Prediction 3 is judged on whichever gets fewer validation shots wrong over 0-9, which
+gives matching its best chance.
+
 ## Build order
 
 1. ~~Download and open the archive, read its README, confirm the format.~~ Done
