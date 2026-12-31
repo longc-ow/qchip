@@ -371,6 +371,42 @@ more gives 29% from 5%.
 Not tested: qubit 0's rate, which has no check on its other side. Files: `results/hardware_wins/`.
 Script: `scripts/hardware_wins.py`.
 
+## Stage C: can pretraining turn the tie into a win?
+
+Rules written before any network was pretrained. The 300,000-shot test comes first, because the
+network and matching are tied there. The 1,000 and 100,000 tests (prediction 4) come after.
+
+**Every group is trained the same way, 3 seeds each:**
+1. **Pretrain** on 10 million made-up shots, never repeated. They come from the error rates
+   that matching uses, estimated from the same 300,000 training shots, so the network gets no
+   extra real data.
+2. **Fine-tune** on the 300,000 real training shots: 10 passes, with a learning rate that falls
+   to zero. A tenth of the shots is held out, and the pass with the lowest loss on them is kept.
+   Keeping the pretrained network unchanged is allowed.
+
+**What it is compared with,** on the 100,000 test shots:
+- Matching, the version used so far.
+- **Real only:** the 300,000-shot networks from Stage B.
+- **Real, then real again:** those same networks, given step 2 as well. Without this, a gain
+  could come from the extra passes and the falling learning rate, not from the made-up shots.
+- **Fake only:** step 1 without step 2.
+
+**The one choice:** the starting learning rate for step 2, 0.001 or 0.0003. Each of the two
+starting points gets its own, whichever has the lower validation error averaged over the groups
+(seed 0).
+
+**What counts:**
+- **The network wins** if "fake, then real" has a lower error than matching by more than 3 paired
+  standard errors, averaged over groups and seeds.
+- **Pretraining helped** if it also beats "real, then real again" by more than 3.
+- **The leftover puzzle:** on shots without a streak of 8 or more rounds, the network loses to
+  matching in 10-24. If lack of practice is the reason, that gap should shrink by at least half.
+
+**Caveat.** The test shots have been used for earlier results, and those results are part of why
+300,000 comes first. No setting is chosen with them.
+
+**Guess.** The author skipped this one. Claude's: yes, it becomes a win (about 65% sure).
+
 ## Build order
 
 1. ~~Download and open the archive, read its README, confirm the format.~~ Done
