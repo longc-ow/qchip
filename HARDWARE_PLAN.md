@@ -379,7 +379,11 @@ network and matching are tied there. The 1,000 and 100,000 tests (prediction 4) 
 **Every group is trained the same way, 3 seeds each:**
 1. **Pretrain** on 10 million made-up shots, never repeated. They come from the error rates
    that matching uses, estimated from the same 300,000 training shots, so the network gets no
-   extra real data.
+   extra real data. The rates are scaled down until every check fires as often as on the chip.
+   (Added before any training: unscaled, the made-up shots have 19-51% more events than real
+   ones, and matching gets 1.6 to 2.6 times as many wrong. Same cause as in Stage A. Scaled ones are
+   still harder than real ones in 0-4 and 10-14: matching gets 21% and 18% wrong, against 15%
+   and 13% on real shots.)
 2. **Fine-tune** on the 300,000 real training shots: 10 passes, with a learning rate that falls
    to zero. A tenth of the shots is held out, and the pass with the lowest loss on them is kept.
    Keeping the pretrained network unchanged is allowed.
