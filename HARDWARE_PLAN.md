@@ -1,7 +1,8 @@
 # Real hardware data: plan (draft, edit freely)
 
 **Status:** steps 1 to 4 are done, and the predictions were committed (`48c69bb`) before any
-decoder ran. Stage B is done and the test shots have been opened. Stage C is next.
+decoder ran. Stage B is done and the test shots have been opened. Stage C is done at
+300,000 real shots: pretraining turns the tie into a win for the network. 1,000 and 100,000 are next.
 
 ## The question
 
@@ -411,6 +412,55 @@ starting points gets its own, whichever has the lower validation error averaged 
 
 **Guess.** The author skipped this one. Claude's: yes, it becomes a win (about 65% sure).
 
+### Results
+
+**It is a win: the pretrained network gets 9.61% of test shots wrong, matching 10.28%.** That is
+6.5% fewer mistakes. All numbers except the extra check are in `results/hardware_pretraining/`, from
+`scripts/hardware_pretrain.py`.
+
+| Decoder | Test error | Minus matching, points (SE) |
+|---|---|---|
+| Matching | 10.28% | |
+| Fake only | 10.40% | +0.12 (0.02) |
+| Real only | 10.32% | +0.04 (0.03) |
+| Real, then real again | 10.10% | -0.18 (0.03) |
+| **Fake, then real** | **9.61%** | **-0.67 (0.03)** |
+
+Against the rules:
+- **The network wins:** yes, by 24 standard errors. It wins in every group (-1.28, -1.28, -0.23,
+  -0.28 and -0.30 points, from 0-4 to 20-24), and all 15 networks beat matching. The narrowest
+  group, 10-14, is 3.5 standard errors.
+- **Pretraining helped:** yes. It beats "real, then real again" by 0.49 points (SE 0.02), and in
+  every group. About 30% of the total gain over "real only" comes from the extra passes
+  alone, so the control was needed.
+- **The leftover puzzle:** on shots without a streak in 10-24, the average gap to matching goes
+  from +0.65 to -0.14 points. It had to halve; it changed sign. That fits lack of practice as the
+  reason. The control only gets it to +0.46.
+
+**The two kinds of shots seem to teach different things.** Gap to matching on shots with a streak,
+averaged over the five groups:
+
+| | Shots with a streak | Shots without, 10-24 |
+|---|---|---|
+| Fake only | -0.10 | +0.19 |
+| Real, then real again | -3.95 | +0.46 |
+| Fake, then real | -3.77 | -0.14 |
+
+Made-up shots give no lead on streaks, which makes sense, since matching's error model has none.
+That lead comes from real shots. What the made-up shots add is ordinary decoding. This split was
+looked at after the result, so it is a description, not a test.
+
+**One extra check, not in the rules.** The made-up shots use scaled rates and matching does not. Is
+matching just missing the better rates? No: with the scaled ones it gets 10.30% wrong, 0.02
+points worse (SE 0.01), and on the validation shots there is no difference.
+
+**What this does not show:**
+- Only that the network beats *our* matching, which uses links between pairs of checks. Stronger
+  fixed decoders exist and were not tried.
+- One chip and one run. Nothing here says that it holds on another chip or another day.
+- The idea is not new: AlphaQubit (Google DeepMind) also pretrained on simulated shots and
+  fine-tuned on real ones.
+
 ## Build order
 
 1. ~~Download and open the archive, read its README, confirm the format.~~ Done
@@ -419,7 +469,8 @@ starting points gets its own, whichever has the lower validation error averaged 
    check against raw measurements, skipped if the data isn't there
 3. ~~Stage A plots.~~ Done. *Look at them together before predicting.*
 4. ~~Commit your predictions~~ Done
-5. ~~Stage B~~ Done (`scripts/hardware_study.py`). Then Stage C
+5. ~~Stage B~~ Done (`scripts/hardware_study.py`). Then Stage C: done at 300,000
+   shots (`scripts/hardware_pretrain.py`), 1,000 and 100,000 still to do
 6. README section; the dataset stays out of git, with the source and licence credited
 
 **Cost.** Timed on this machine: about 12 seconds per epoch per 100,000 shots at this
