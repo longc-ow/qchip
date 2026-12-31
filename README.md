@@ -32,6 +32,8 @@ chip.
 | `scripts/mixed_length_study.py` | Training the CNN+GRU on several history lengths at once |
 | `scripts/hardware_noise.py` | What the noise on the real chip looks like, before decoding anything |
 | `scripts/hardware_study.py` | Matching against the CNN+GRU on the real data |
+| `scripts/hardware_wins.py` | Why the network does better on some qubits of the real chip |
+| `scripts/hardware_pretrain.py` | Pretraining on simulated shots, then fine-tuning on real ones (slow without a graphics card) |
 | `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
 | `scripts/export_demo_data.py` | Exports the committed results, plus lookup tables and sample shots, for the demo page |
 | `docs/` | The static demo page (plain HTML, CSS and JavaScript; served by GitHub Pages) |
@@ -43,7 +45,7 @@ chip.
 pip install -r requirements.txt
 pip install -r requirements-dev.txt    # optional: Qiskit + PyMatching cross-checks
 pip install -r requirements-ml.txt --index-url https://download.pytorch.org/whl/cpu  # optional: PyTorch decoder
-pytest -q                              # ~30 s
+pytest -q                              # ~3 min with everything installed
 python scripts/run_experiment.py       # ~2 min, writes results/d5/
 python scripts/run_experiment.py --quick   # ~10 s smoke run, writes results_quick/
 ```
@@ -74,18 +76,18 @@ by the simulator.
 
 **Main results:**
 
-- **On real hardware data, the neural network and weighted matching tie on
-  average.** On 100,000 held-out shots from a Google Quantum AI chip, the CNN+GRU
-  decodes 10.32% wrongly (mean of 3 training runs) and weighted matching 10.28%.
-  The average hides a split: the network is better on two of the five qubit
-  groups and matching on three
-  ([details](#real-hardware-googles-repetition-code-data)).
+- **On real hardware data, a pretrained neural network beats weighted matching.**
+  On 100,000 held-out shots from a Google Quantum AI chip, it decodes 9.61%
+  wrongly (mean of 3 training runs) and matching 10.28%, or 6.5% fewer mistakes.
+  It is better in all five qubit groups. It first trains on 10 million simulated
+  shots, then on 300,000 real ones. With the real shots alone, the two tie
+  (10.32%) ([details](#pretraining-on-simulated-shots)).
 - **Properly weighted matching ties or beats the neural network in most
   tests.** In simulation with 5 rounds it wins under independent noise (0.0197
   vs 0.0214), and under crosstalk the two are too close to call (0.0808 vs
   0.0795) ([details](#learn-the-noise-or-learn-the-decoder)).
-- **The network's clear wins are over weaker baselines:** minimum-weight
-  decoding, or matching with equal or poorly estimated weights.
+- **In simulation, the network's clear wins are over weaker baselines:**
+  minimum-weight decoding, or matching with equal or poorly estimated weights.
 
 *PyMatching gives every edge equal weight in every section below, up to
 [Learn the noise, or learn the decoder?](#learn-the-noise-or-learn-the-decoder).
@@ -693,8 +695,8 @@ groups; the CNN+GRU is the mean of 3 training runs per group; data in
 For reference, equal weights give 11.9%, and the weights Google published with
 the data 10.6%.
 
-- **With 300,000 training shots it is a tie on average, not a win for the
-  network.** The gap is 0.04 percentage points, with a standard error of 0.03.
+- **With 300,000 real training shots and nothing else, it is a tie on average.**
+  The gap is 0.04 percentage points, with a standard error of 0.03.
 - **Which decoder is better depends on the qubits.** Network minus matching at
   300,000 shots, in percentage points (negative: the network is better):
 
@@ -705,14 +707,55 @@ the data 10.6%.
 
   In every group all three runs agree on the winner, and the mean gap is more than
   3 standard errors. That rule was written down before runs 2 and 3 were trained,
-  though after the held-out shots had been used to score run 1. Why the network
-  does better on some qubits is not known yet.
+  though after the held-out shots had been used to score run 1.
+- **Part of the reason is long streaks,** where one check keeps firing for 8 or
+  more rounds in a row. Matching has no way to represent these. They account for
+  47% (standard error 4) of the network's lead on qubits 0–9, though that share
+  depends on where the cutoff is set. The rest is not explained
+  (`results/hardware_wins/`).
 - **With less data, matching is clearly ahead.** It is close to its best by
   10,000 shots, while the network is still behind at 100,000.
 
 The predictions, written before any decoder ran, and a study of the chip's noise
 are in [HARDWARE_PLAN.md](HARDWARE_PLAN.md). The main prediction, that matching
 would still win at 300,000 shots, was wrong.
+
+#### Pretraining on simulated shots
+
+Can the tie become a win? `scripts/hardware_pretrain.py` first trains the network
+on 10 million simulated shots, drawn from the error rates that matching estimates
+from the same 300,000 training shots, scaled so that each check fires as often as
+on the chip. It then fine-tunes on the real shots. What counts as a win was
+written down before training.
+
+| Decoder | Held-out shots decoded wrongly | Minus matching, points (standard error) |
+|---|---|---|
+| Matching, estimated weights | 10.28% | |
+| CNN+GRU, simulated shots only | 10.40% | +0.12 (0.02) |
+| CNN+GRU, real shots only | 10.32% | +0.04 (0.03) |
+| CNN+GRU, real shots, then fine-tuned on them again | 10.10% | −0.18 (0.03) |
+| **CNN+GRU, simulated shots, then real** | **9.61%** | **−0.67 (0.03)** |
+
+(Mean of 3 training runs per group; data in `results/hardware_pretraining/`.)
+
+- **It wins in every group.** Pretrained network minus matching, in points:
+
+  | Data qubits | 0–4 | 5–9 | 10–14 | 15–19 | 20–24 |
+  |---|---|---|---|---|---|
+  | Mean of 3 runs | −1.28 | −1.28 | −0.23 | −0.28 | −0.30 |
+  | Range over runs | −1.31 to −1.23 | −1.33 to −1.25 | −0.25 to −0.21 | −0.41 to −0.07 | −0.32 to −0.27 |
+
+- **The simulated shots are what helps most.** Fine-tuning the real-only network
+  in the same way gives about 30% of the improvement; the simulated shots give the rest.
+- **The two kinds of data seem to teach different things.** Trained on simulated
+  shots only, the network has almost no lead over matching on shots with a long
+  streak (0.10 points); with real shots it has one of 3.77. What pretraining adds
+  is better decoding of the other shots.
+
+This beats the matching decoder used here, not every fixed decoder: stronger ones
+exist and were not tried. The approach is not new either.
+[AlphaQubit](https://www.nature.com/articles/s41586-024-08148-8) (Google DeepMind)
+also pretrained on simulated shots and fine-tuned on real ones.
 
 ### Cross-checks against standard tools
 
@@ -741,7 +784,8 @@ would still win at 300,000 shots, was wrong.
 - The maximum-likelihood decoder needs a table that doubles with every
   detector, so the best possible error is known only for 5 rounds.
 - Simulated noise is a Pauli approximation, not a full physical model of a device.
-- The hardware result covers one run on one chip, and only five groups of qubits.
+- The hardware results cover one run on one chip, and only five groups of qubits.
+  The same held-out shots were used for all of them, though never to choose a setting.
 - Differences under ~5% at a single point are within statistical noise
   (standard error ≈ √(rate/20000)).
 
@@ -757,4 +801,6 @@ would still win at 300,000 shots, was wrong.
 - [x] Matching with edge weights from the true or estimated error rates
 - [x] Train the space-time decoder on a mix of history lengths
 - [x] Real hardware data: CNN+GRU against weighted matching on Google Quantum AI's distance-25 repetition-code run, cut into distance-5 codes
-- [ ] Sim-to-real: does pretraining on simulated shots and fine-tuning on a little real data beat training on real data alone?
+- [x] Sim-to-real: pretrain on simulated shots, then fine-tune on 300,000 real ones
+- [ ] Sim-to-real with less data: does pretraining also help with only 1,000 or 100,000 real shots?
+- [ ] Compare against a stronger fixed decoder than matching on the real data
