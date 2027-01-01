@@ -461,6 +461,71 @@ points worse (SE 0.01), and on the validation shots there is no difference.
 - The idea is not new: AlphaQubit (Google DeepMind) also pretrained on simulated shots and
   fine-tuned on real ones.
 
+## Stage D: does the network beat the best fixed decoder?
+
+Rules written before any stronger decoder has seen a real shot. So far the network has only beaten
+matching, which picks the single likeliest set of errors. A better fixed decoder adds up *every*
+set that explains the checks and picks the likelier answer. For a given list of errors and rates,
+no decoder can do better.
+
+Our brute-force version stops at 5 rounds. This code is only 4 checks wide, so the sum can be done
+one round at a time instead, which makes 50 rounds easy.
+
+**The network has a real chance of losing.** Published results for this kind of decoder on other
+repetition-code chips:
+- Up to 8.76% fewer errors than matching at distance 9 ([Cao et al., 2025](https://arxiv.org/abs/2501.03582)).
+- Up to 30.6% fewer when the error rates are also learned from the checks, at larger distances
+  ([2026 preprint](https://arxiv.org/abs/2602.19722)).
+
+Our network makes 6.5% fewer. The numbers are from other chips and distances, so they are not
+directly comparable.
+
+**Three versions.** All use the same links between checks as our matching, and the same 300,000
+training shots as the network:
+
+| | Where the error rates come from | What it shows |
+|---|---|---|
+| A | Estimated, as for matching | What adding everything up is worth |
+| B | Learned from the checks only, no answers | What better rates are worth |
+| C | Learned from the checks and the answers | The fairest rival: the network sees the answers too |
+
+B and C start from the estimated rates and improve them by gradient descent. A tenth of the
+training shots is held out to decide when to stop. Each has about 750 numbers to learn per group;
+the network has about 160,000.
+
+**Choices, all made on the validation shots:** scaled or unscaled starting rates, and a learning
+rate of 0.03 or 0.01. Then the version with the lowest validation error, averaged over the five
+groups, becomes **the rival**. The network is not retrained or changed.
+
+**What counts,** on the 100,000 test shots, averaged over the groups:
+- **The network still wins** if its error is lower than the rival's by more than 3 paired standard
+  errors.
+- **The rival wins** if it is lower than the network's by more than 3. The README headline then
+  changes to say so.
+- **Anything else is a tie,** and is reported as one.
+
+All three versions are reported whichever wins, and so is each group. Shots with and without a
+streak are also compared: these decoders treat errors as independent, so they should have little
+answer to streaks. Matching with the best version's rates is reported too, but not judged.
+
+**Checked on made-up shots only, before writing this:**
+- The round-by-round sum agrees with brute force on 5 layers, to about 1 part in a million.
+- With the exact rates, it gets 1.8% to 2.7% fewer wrong than matching. 100,000 shots take about
+  a second on the graphics card.
+- Learning works: starting from badly wrong rates in group 10-14, error fell from 21.3% to 17.5%
+  (B) and 17.9% (C) after 100,000 shots. The exact rates give 17.7% on the same 20,000 shots.
+
+**What it can't settle.** A win would be over the best decoder *that assumes independent errors
+on these links*. A fixed decoder built to handle streaks could still do better.
+
+**Caveat.** These test shots have been used for every earlier result. No setting is chosen with
+them.
+
+**Guess.** Claude's: the network still wins on average (about 65% sure), because of 0-9. In
+10-24 its lead over matching is only 1.7% to 4.1%, and there the rival could catch up or pass it.
+The author did not give
+one.
+
 ## Build order
 
 1. ~~Download and open the archive, read its README, confirm the format.~~ Done
