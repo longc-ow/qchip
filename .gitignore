@@ -11,6 +11,7 @@ results_mixed_quick/
 results_hardware_quick/
 results_wins_validation/
 results_pretrain_quick/
+results_likelihood_quick/
 
 # Personal notes (not part of the project)
 CLAUDE.md
