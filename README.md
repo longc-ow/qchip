@@ -22,6 +22,7 @@ chip.
 | `qchip/decoders.py` | Minimum-weight decoder, data-driven lookup-table decoder, neural-network (MLP) decoder, a wrapper for any scikit-learn classifier, and a PyMatching (minimum-weight perfect matching) decoder |
 | `qchip/torch_decoder.py` | Space-time decoder in PyTorch: convolution across checks, GRU across rounds, trained with early stopping (optional dependency) |
 | `qchip/dem.py` | Detector error models, read off the simulator or estimated from syndromes; weighted matching and exact maximum-likelihood decoders |
+| `qchip/sweep_decoder.py` | Exact maximum-likelihood decoder for any number of rounds, with error rates that can be learned by gradient descent (needs PyTorch) |
 | `qchip/hardware.py` | Loads Google's repetition-code data and cuts it into distance-5 codes |
 | `qchip/mps.py` | Matrix-product-state simulator: two-qubit gates split by **truncated SVD**, so low-entanglement circuits scale to 50 qubits |
 | `scripts/run_experiment.py` | Generates data with the simulator, trains decoders, plots logical error rates |
@@ -34,6 +35,7 @@ chip.
 | `scripts/hardware_study.py` | Matching against the CNN+GRU on the real data |
 | `scripts/hardware_wins.py` | Why the network does better on some qubits of the real chip |
 | `scripts/hardware_pretrain.py` | Pretraining on simulated shots, then fine-tuning on real ones (slow without a graphics card) |
+| `scripts/hardware_likelihood.py` | The pretrained network against the maximum-likelihood decoder on the real data (slow without a graphics card) |
 | `scripts/mps_benchmark.py` | MPS accuracy vs bond dimension, and runtime vs qubit count against the exact simulator |
 | `scripts/export_demo_data.py` | Exports the committed results, plus lookup tables and sample shots, for the demo page |
 | `docs/` | The static demo page (plain HTML, CSS and JavaScript; served by GitHub Pages) |
@@ -82,6 +84,9 @@ by the simulator.
   It is better in all five qubit groups. It first trains on 10 million simulated
   shots, then on 300,000 real ones. With the real shots alone, the two tie
   (10.32%) ([details](#pretraining-on-simulated-shots)).
+- **Against a much stronger fixed decoder, it only just wins:** 9.61% against
+  9.69%, averaged over the groups. It wins in two groups, loses in one and ties in
+  two ([details](#against-a-stronger-fixed-decoder)).
 - **Properly weighted matching ties or beats the neural network in most
   tests.** In simulation with 5 rounds it wins under independent noise (0.0197
   vs 0.0214), and under crosstalk the two are too close to call (0.0808 vs
@@ -752,10 +757,48 @@ written down before training.
   streak (0.10 points); with real shots it has one of 3.77. What pretraining adds
   is better decoding of the other shots.
 
-This beats the matching decoder used here, not every fixed decoder: stronger ones
-exist and were not tried. The approach is not new either.
+The approach is not new.
 [AlphaQubit](https://www.nature.com/articles/s41586-024-08148-8) (Google DeepMind)
 also pretrained on simulated shots and fine-tuned on real ones.
+
+#### Against a stronger fixed decoder
+
+Matching picks the single likeliest set of errors. A maximum-likelihood decoder adds
+up every set that explains the checks, then picks the likelier answer. For a given
+list of independent errors and their rates, nothing does better.
+`scripts/hardware_likelihood.py` runs one on the same shots, with three sources for
+the rates. The rival was the version with the lowest error on the validation shots,
+and the rules were written down before it decoded any real shot.
+
+| Decoder | Held-out shots decoded wrongly | Network minus this, points (standard error) |
+|---|---|---|
+| Matching, estimated weights | 10.28% | −0.67 (0.03) |
+| Maximum likelihood, estimated rates | 10.14% | −0.54 (0.03) |
+| Maximum likelihood, rates learned from the checks | 9.76% | −0.15 (0.02) |
+| Maximum likelihood, rates learned from checks and answers (the rival) | 9.69% | −0.08 (0.02) |
+| **CNN+GRU, simulated shots, then real** | **9.61%** | |
+
+(The network is the mean of 3 training runs per group; data in
+`results/hardware_likelihood/`.)
+
+- **The network wins narrowly,** by 3.4 standard errors where the rule asked for more
+  than 3. That covers the luck of the shots, not of training: all three training runs
+  are ahead of the rival, but only one would pass the rule alone.
+- **It depends on the qubits.** Network minus rival, in points:
+
+  | Data qubits | 0–4 | 5–9 | 10–14 | 15–19 | 20–24 |
+  |---|---|---|---|---|---|
+  | Gap | −0.39 | −0.46 | +0.35 | +0.02 | +0.06 |
+  | Standard error | 0.07 | 0.05 | 0.06 | 0.05 | 0.05 |
+
+- **Its edge is mostly on long streaks,** which a decoder that assumes independent
+  errors cannot represent. On shots without one, the rival is better in all three
+  groups from 10 to 24.
+- **The rival is far smaller:** about 750 learned numbers per group, against about
+  160,000. It still closes 88% of the network's lead over matching.
+
+So the network is not better everywhere, and a fixed decoder that also modelled
+streaks might beat it.
 
 ### Cross-checks against standard tools
 
@@ -781,8 +824,8 @@ also pretrained on simulated shots and fine-tuned on real ones.
   then matching with well-chosen weights is as good or better in most tests.
 - Repeated rounds are covered only at d = 5. The full sweep over *p* stops at
   r = 5; longer histories (up to 40 rounds) are tested at *p* = 0.04 only.
-- The maximum-likelihood decoder needs a table that doubles with every
-  detector, so the best possible error is known only for 5 rounds.
+- In simulation, the best possible error was worked out only for 5 rounds. The newer
+  round-by-round decoder can go further, but has not been run on the simulator's shots.
 - Simulated noise is a Pauli approximation, not a full physical model of a device.
 - The hardware results cover one run on one chip, and only five groups of qubits.
   The same held-out shots were used for all of them, though never to choose a setting.
@@ -803,4 +846,5 @@ also pretrained on simulated shots and fine-tuned on real ones.
 - [x] Real hardware data: CNN+GRU against weighted matching on Google Quantum AI's distance-25 repetition-code run, cut into distance-5 codes
 - [x] Sim-to-real: pretrain on simulated shots, then fine-tune on 300,000 real ones
 - [ ] Sim-to-real with less data: does pretraining also help with only 1,000 or 100,000 real shots?
-- [ ] Compare against a stronger fixed decoder than matching on the real data
+- [x] Compare against a stronger fixed decoder than matching on the real data
+- [ ] A fixed decoder that also models long streaks
