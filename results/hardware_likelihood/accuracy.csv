@@ -1,0 +1,31 @@
+decoder,window,error
+network,0,0.13573666666666664
+matching,0,0.14855
+A,0,0.14576
+B,0,0.13985
+C,0,0.1396
+"matching, rival's rates",0,0.14766
+network,5,0.0581
+matching,5,0.07089
+A,5,0.07011
+B,5,0.06445
+C,5,0.06269
+"matching, rival's rates",5,0.06653
+network,10,0.12904
+matching,10,0.13131
+A,10,0.12864
+B,10,0.12495
+C,10,0.1255
+"matching, rival's rates",10,0.13174
+network,15,0.08846666666666667
+matching,15,0.09125
+A,15,0.09012
+B,15,0.08829
+C,15,0.08822
+"matching, rival's rates",15,0.09091
+network,20,0.06898666666666665
+matching,20,0.07194
+A,20,0.0725
+B,20,0.07026
+C,20,0.06839
+"matching, rival's rates",20,0.07101

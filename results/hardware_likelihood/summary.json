@@ -1,0 +1,26 @@
+{
+ "verdict": "network wins",
+ "rival": "C: learned from checks and answers",
+ "settings": {
+  "A": [
+   "scaled",
+   null
+  ],
+  "B": [
+   "scaled",
+   0.01
+  ],
+  "C": [
+   "scaled",
+   0.03
+  ]
+ },
+ "errors": {
+  "network": 0.096066,
+  "matching": 0.102788,
+  "A": 0.101426,
+  "B": 0.09756,
+  "C": 0.09688,
+  "matching, rival's rates": 0.10157
+ }
+}

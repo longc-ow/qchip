@@ -2,7 +2,8 @@
 
 **Status:** steps 1 to 4 are done, and the predictions were committed (`48c69bb`) before any
 decoder ran. Stage B is done and the test shots have been opened. Stage C is done at
-300,000 real shots: pretraining turns the tie into a win for the network. 1,000 and 100,000 are next.
+300,000 real shots: pretraining turns the tie into a win for the network. Stage D is done: the
+network narrowly beats a much stronger fixed decoder too. Stage C at 1,000 and 100,000 is next.
 
 ## The question
 
@@ -456,7 +457,7 @@ points worse (SE 0.01), and on the validation shots there is no difference.
 
 **What this does not show:**
 - Only that the network beats *our* matching, which uses links between pairs of checks. Stronger
-  fixed decoders exist and were not tried.
+  fixed decoders exist and were not tried here (Stage D, below, tries one).
 - One chip and one run. Nothing here says that it holds on another chip or another day.
 - The idea is not new: AlphaQubit (Google DeepMind) also pretrained on simulated shots and
   fine-tuned on real ones.
@@ -526,6 +527,56 @@ them.
 The author did not give
 one.
 
+### Results
+
+**The network still wins, but only just: 9.61% of test shots wrong, against 9.69% for the rival.**
+The gap is 0.08 points, 3.4 standard errors, and the rule asked for more than 3. All numbers except
+the extra check are in `results/hardware_likelihood/`, from `scripts/hardware_likelihood.py`.
+
+| Decoder | Test error | Minus matching, points (SE) | Network minus this, points (SE) |
+|---|---|---|---|
+| Matching | 10.28% | | -0.67 (0.03) |
+| A: estimated rates | 10.14% | -0.14 (0.02) | -0.54 (0.03) |
+| B: learned from checks | 9.76% | -0.52 (0.03) | -0.15 (0.02) |
+| **C: learned from checks and answers** | **9.69%** | -0.59 (0.03) | **-0.08 (0.02)** |
+| **Network (fake, then real)** | **9.61%** | -0.67 (0.03) | |
+
+C had the lowest validation error, so it is the rival. It closes 88% of the network's lead over
+matching, with about 750 learned numbers per group instead of about 160,000.
+
+**The win depends on the group.** Network minus rival:
+
+| Group | All shots | With a streak | Without |
+|---|---|---|---|
+| 0-4 | -0.39 (0.07) | -1.59 (0.37) | -0.29 (0.07) |
+| 5-9 | -0.46 (0.05) | -3.12 (0.27) | -0.15 (0.04) |
+| 10-14 | **+0.35 (0.06)** | -0.26 (0.38) | +0.38 (0.06) |
+| 15-19 | +0.02 (0.05) | -3.98 (0.52) | +0.17 (0.04) |
+| 20-24 | +0.06 (0.05) | -3.32 (0.50) | +0.18 (0.04) |
+
+- **The network wins 0-9, loses 10-14, and ties in 15-24.** The average win comes entirely from 0-9.
+- **Its edge is mostly streaks.** It leads on streak shots in every group, clearly in four of
+  five. Without a streak, the rival is better in all of 10-24. Over all groups, the 6% of shots with
+  a streak move the average by -0.14 points and the other 94% by +0.06.
+
+**Better rates and adding everything up work together.** Adding up with the estimated rates gains
+0.14 points over matching. Matching with the rival's rates gains 0.12 (SE 0.03). Both together gain
+0.59. Those rates were tuned for adding up, not for matching, so this is not the best that matching
+could do.
+
+**One extra check, not in the rules: the win is not safe against training luck.** The result
+averages three trained networks per group. Taken one at a time, they beat the rival by 0.04, 0.13
+and 0.08 points: 1.3, 4.6 and 2.7 standard errors. All three are ahead, but only one would
+have passed the rule alone. The standard error covers the luck of the shots, not of training.
+
+**The guess was right:** the network won because of 0-9, and the rival caught up in 15-24 and
+passed it in 10-14.
+
+**What this does not show:**
+- That the network is better in general. It is a small win on average, on one chip and one run.
+- That no fixed decoder can win. This one assumes independent errors. One that also handled streaks
+  could well come out ahead, since streaks are most of the network's edge.
+
 ## Build order
 
 1. ~~Download and open the archive, read its README, confirm the format.~~ Done
@@ -535,7 +586,8 @@ one.
 3. ~~Stage A plots.~~ Done. *Look at them together before predicting.*
 4. ~~Commit your predictions~~ Done
 5. ~~Stage B~~ Done (`scripts/hardware_study.py`). Then Stage C: done at 300,000
-   shots (`scripts/hardware_pretrain.py`), 1,000 and 100,000 still to do
+   shots (`scripts/hardware_pretrain.py`), 1,000 and 100,000 still to do. Stage D: done
+   (`scripts/hardware_likelihood.py`)
 6. README section; the dataset stays out of git, with the source and licence credited
 
 **Cost.** Timed on this machine: about 12 seconds per epoch per 100,000 shots at this
